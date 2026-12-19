@@ -255,10 +255,12 @@ The sliders button above the preview opens the inspector:
 ## Problems
 
 The Problems panel and the status bar run the checks behind
-`npm run lint:slides` and `npm run check:vocab` (`scripts/lib/lint.js`), and
-they include unsaved edits. Unknown classes, unregistered `<deck-*>` tags,
-tier-1 custom properties in slides and deck.css / shared-styles.js drift show
-up as warnings in the editor and as counts in the Slides panel.
+`deck lint` (`scripts/lib/lint.js` and the `deck.config.js` schema in
+`scripts/lib/schema.js`), and they include unsaved edits. Unknown classes,
+unregistered `<deck-*>` tags, tier-1 custom properties in slides and deck.css /
+shared-styles.js drift show up as warnings in the editor and as counts in the
+Slides panel. Unknown or invalid `deck.config.js` keys show up as errors on
+their line.
 
 ## Saves and recovery
 
@@ -343,14 +345,15 @@ Monaco comes from the `monaco-editor` dev dependency, pinned to md-doc's
 version (0.52.2) and loaded through its AMD loader. Nothing is bundled.
 
 When a new framework-level `deck.config.js` key appears, add it to `SCHEMA` in
-`editor/server/config.js`. That list drives both the Deck form and
-autocomplete.
+`scripts/lib/schema.js`. That list drives the Deck form, autocomplete and
+`deck lint` ([`docs/cli.md`](../docs/cli.md#the-deckconfigjs-schema)).
 
 ## Verification
 
 ```
 npm run test:editor           # API, planner, deck model, config, animation markup edits, lint parity, Git, build
 npm run test:editor:browser   # drives the editor in Chromium (playwright-core)
+npm test                      # every suite, editor included (deck test)
 ```
 
 The browser test needs a Chromium for `playwright-core`. Set `CHROMIUM_PATH`

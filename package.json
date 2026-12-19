@@ -5,6 +5,9 @@
 	"license": "MIT",
 	"private": true,
 	"_comment": "package name kept as 'reveal.js' so plugin/*/index.ts self-reference imports still resolve under tsc; the project/repo is 'presentation-framework'",
+	"bin": {
+		"deck": "scripts/deck.js"
+	},
 	"main": "vendor/reveal.js/dist/reveal.js",
 	"module": "vendor/reveal.js/dist/reveal.mjs",
 	"types": "vendor/reveal.js/dist/reveal.d.ts",
@@ -76,7 +79,10 @@
 		"build:styles": "vite build -c vite.config.styles.ts",
 		"build": "tsc && vite build && vite build -c vite.config.styles.ts && vite build -c vendor/reveal.js/plugin/highlight/vite.config.ts && vite build -c vendor/reveal.js/plugin/markdown/vite.config.ts && vite build -c vendor/reveal.js/plugin/math/vite.config.ts && vite build -c vendor/reveal.js/plugin/notes/vite.config.ts && vite build -c vendor/reveal.js/plugin/search/vite.config.ts && vite build -c vendor/reveal.js/plugin/zoom/vite.config.ts && node vendor/reveal.js/scripts/add-banner.js dist/reveal.js",
 		"package": "node vendor/reveal.js/scripts/zip.js",
-		"test": "node vendor/reveal.js/scripts/test.js",
+		"deck": "node scripts/deck.js",
+		"lint": "node scripts/deck.js lint",
+		"test": "node scripts/deck.js test",
+		"test:vendor": "node vendor/reveal.js/scripts/test.js",
 		"lint:slides": "node scripts/lint-slide-classes.js",
 		"check:vocab": "node scripts/check-shared-vocabulary.js",
 		"make:slide": "node scripts/make-slide.js",
@@ -84,6 +90,7 @@
 		"test:editor": "node --test editor/tests/*.test.js",
 		"test:camera": "node --test src/lib/*.test.js",
 		"test:build": "node --test build/*.test.js",
+		"test:scripts": "node --test scripts/lib/*.test.js",
 		"test:editor:browser": "node editor/tests/browser/smoke.mjs"
 	},
 	"author": "Greg Shallard",

@@ -21,13 +21,19 @@ trigger conditions and procedure:
 - **`deck-builder`** - scaffold a whole new deck from an outline.
 - **`skin-builder`** - add a re-skin (`[data-theme]` block) from brand input.
 
+**One command: `deck`** (`scripts/deck.js`, reference in
+[`docs/cli.md`](docs/cli.md)). `npm run deck -- lint` checks slides, the shared
+vocabulary and `deck.config.js`; `npm test` runs every test suite;
+`npm run deck -- new slide|component …` scaffolds. Run `npm run deck -- lint` and
+`npm test` before you finish; CI (`.github/workflows/ci.yml`) runs both.
+
 **`editor/` is tooling, not deck content.** Deck studio (`npm run edit`, see
-`editor/README.md`) numbers slides with `scripts/lib/slide-plan.js` and lints
-with `scripts/lib/lint.js`, the same libraries behind `make:slide` and
-`lint:slides`, so change those rules in one place. A new framework-level
-`deck.config.js` key also goes in `SCHEMA` in `editor/server/config.js`, which
-drives the editor's Deck form and autocomplete. Run `npm run test:editor` after
-touching any of these.
+`editor/README.md`) numbers slides with `scripts/lib/slide-plan.js`, lints with
+`scripts/lib/lint.js` and checks `deck.config.js` with `scripts/lib/schema.js` -
+the same libraries behind `deck new slide` and `deck lint` - so change those
+rules in one place. A new framework-level `deck.config.js` key goes in `SCHEMA`
+(or `STRUCTURED`) in `scripts/lib/schema.js`, which drives `deck lint`, the
+editor's Deck form and autocomplete.
 
 Each skill's first line is "read `docs/framework-conventions.md`
 first" - do that even if you read nothing else here.

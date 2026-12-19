@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, test, build (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20.19 is the floor in package.json devEngines (Vite 8 needs it).
+        node: ['20.19', '22', '24']
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint - slides, shared vocabulary, deck.config.js
+        run: npm run deck -- lint
+
+      - name: Test - build, camera, scripts, editor suites
+        run: npm test
+
+      - name: Build the deck
+        run: npm run deck -- build
+
+      - name: Keep the built deck
+        if: matrix.node == '22'
+        uses: actions/upload-artifact@v7
+        with:
+          name: deck-dist
+          path: deck-dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  browser:
+    name: Deck studio in Chromium
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for playwright-core
+        run: npx playwright-core install --with-deps chromium
+
+      - name: Browser smoke test
+        env:
+          # The smoke test writes its step screenshots under TMPDIR.
+          TMPDIR: ${{ runner.temp }}/smoke
+        run: |
+          mkdir -p "$TMPDIR"
+          npm run test:editor:browser
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deck-studio-screenshots
+          path: ${{ runner.temp }}/smoke/deck-studio-shots-*/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -330,6 +330,20 @@ describe('editor API', () => {
 			).body;
 			assert.equal(unsaved.problems.length, 0);
 		});
+
+		it('checks deck.config.js against the schema, including unsaved text', async () => {
+			const text = fx
+				.read('deck.config.js')
+				.replace(/^\ttransition: .*$/m, "\ttransistion: 'fade',");
+			const { problems } = (
+				await ed.api('/api/lint', { method: 'POST', body: { buffers: { 'deck.config.js': text } } })
+			).body;
+			const config = problems.filter((p) => p.source === 'lint:config');
+			assert.equal(config.length, 1);
+			assert.equal(config[0].path, 'deck.config.js');
+			assert.match(config[0].message, /did you mean transition\?/);
+			assert.equal(config[0].line, text.split('\n').indexOf("\ttransistion: 'fade',") + 1);
+		});
 	});
 
 	describe('config and catalog', () => {

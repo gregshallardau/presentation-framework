@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+// `deck` - the framework's one command, the counterpart of md-doc's `md-doc`
+// CLI. Every subcommand runs the same library code as the old npm scripts and
+// deck studio (scripts/lib/*), so the three never disagree.
+//
+//   npm run deck -- <command> [options]     (or: node scripts/deck.js <command>)
+//
+// See `deck help` for the commands, and docs/cli.md for the full reference.
+
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkSharedVocabulary, lintSlides } from './lib/lint.js';
+import { CONFIG_FILE, lintConfig } from './lib/schema.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const HELP = `deck - presentation-framework command line
+
+Usage: npm run deck -- <command> [options]
+
+Commands:
+  start                 dev server for the deck (http://localhost:8000)
+  edit                  dev server + deck studio (/__editor/)
+  build                 static export of the deck -> deck-dist/
+  lint [--json]         check slides, shared vocabulary and ${CONFIG_FILE}
+  test [--browser]      every test suite; --browser adds the deck studio smoke test
+  new slide <options>   scaffold a slide (options: see \`deck new slide --help\`)
+  new component <opts>  scaffold a <deck-*> component (see \`deck new component --help\`)
+  doctor                check Node, dependencies and the optional browser
+  help                  this text
+
+Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
+
+/** Node test suites run by `deck test`, in order: [name, glob args]. */
+export const SUITES = [
+	['build', ['build/*.test.js']],
+	['camera', ['src/lib/*.test.js']],
+	['scripts', ['scripts/lib/*.test.js']],
+	['editor', ['editor/tests/*.test.js']],
+];
+
+function run(cmd, args, { inherit = true } = {}) {
+	return new Promise((done) => {
+		const child = spawn(cmd, args, { cwd: root, stdio: inherit ? 'inherit' : 'pipe' });
+		child.on('close', (code) => done(code ?? 1));
+	});
+}
+
+// vite's package exports hide bin/, so run it by path (as npm's .bin shim does).
+const vite = (...args) =>
+	run(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'), ...args]);
+
+// ── lint ─────────────────────────────────────────────────────────────────────
+
+export async function lintAll(dir = root) {
+	const problems = [];
+	const { issues, slideFiles } = await lintSlides(dir);
+	for (const { file, line, message } of issues)
+		problems.push({ path: `slides/${file}`, line, message, source: 'slides' });
+	try {
+		const { drift } = await checkSharedVocabulary(dir);
+		for (const { name } of drift)
+			problems.push({
+				path: 'deck.css',
+				line: 1,
+				message: `"${name}" has drifted between deck.css and src/components/shared-styles.js - fix shared-styles.js to match deck.css`,
+				source: 'vocab',
+			});
+	} catch (error) {
+		problems.push({ path: 'deck.css', line: 1, message: error.message, source: 'vocab' });
+	}
+	const { issues: configIssues } = await lintConfig(dir);
+	for (const { line, message } of configIssues)
+		problems.push({ path: CONFIG_FILE, line, message, source: 'config' });
+	return { problems, slideCount: slideFiles.length };
+}
+
+async function lint(args) {
+	const { problems, slideCount } = await lintAll();
+	if (args.includes('--json')) {
+		console.log(JSON.stringify({ ok: !problems.length, problems }, null, 2));
+	} else if (problems.length) {
+		for (const { path, line, message } of problems) console.error(`✗ ${path}:${line} — ${message}`);
+		console.error(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}`);
+	} else {
+		console.log(
+			`✓ ${slideCount} slide file${slideCount === 1 ? '' : 's'}, shared vocabulary and ${CONFIG_FILE} clean`
+		);
+	}
+	return problems.length ? 1 : 0;
+}
+
+// ── test ─────────────────────────────────────────────────────────────────────
+
+function testFiles(pattern) {
+	const [dir, glob] = [dirname(pattern), pattern.split('/').pop()];
+	const re = new RegExp(`^${glob.replace(/\./g, '\\.').replace(/\*/g, '.*')}$`);
+	const abs = resolve(root, dir);
+	return existsSync(abs)
+		? readdirSync(abs)
+				.filter((f) => re.test(f))
+				.sort()
+				.map((f) => `${dir}/${f}`)
+		: [];
+}
+
+async function test(args) {
+	const failed = [];
+	for (const [name, patterns] of SUITES) {
+		const files = patterns.flatMap(testFiles);
+		if (!files.length) continue;
+		console.log(`\n▶ ${name} (${files.length} file${files.length === 1 ? '' : 's'})`);
+		const code = await run(process.execPath, ['--test', '--test-reporter=dot', ...files]);
+		if (code) failed.push(name);
+	}
+	if (args.includes('--browser')) {
+		console.log('\n▶ editor browser smoke test');
+		if (await run(process.execPath, ['editor/tests/browser/smoke.mjs'])) failed.push('browser');
+	}
+	console.log(failed.length ? `\n✗ failed: ${failed.join(', ')}` : '\n✓ all suites passed');
+	return failed.length ? 1 : 0;
+}
+
+// ── doctor ───────────────────────────────────────────────────────────────────
+
+async function doctor() {
+	const rows = [];
+	const add = (ok, label, detail, optional = false) => rows.push({ ok, label, detail, optional });
+
+	const [major, minor] = process.versions.node.split('.').map(Number);
+	add(
+		major > 20 || (major === 20 && minor >= 19),
+		'Node',
+		`${process.versions.node} (needs >= 20.19)`
+	);
+	const missing = [
+		'vite',
+		'd3',
+		'gsap',
+		'alpinejs',
+		'vega',
+		'vega-lite',
+		'mermaid',
+		'monaco-editor',
+	].filter((pkg) => !existsSync(resolve(root, 'node_modules', pkg, 'package.json')));
+	add(
+		!missing.length,
+		'Dependencies',
+		missing.length ? `missing ${missing.join(', ')} - run \`npm ci\`` : 'installed'
+	);
+	add(
+		existsSync(resolve(root, 'vendor/reveal.js/dist/reveal.mjs')),
+		'Reveal build',
+		'vendor/reveal.js/dist/reveal.mjs (rebuild with `npm run build`)'
+	);
+	add(existsSync(resolve(root, 'slides')), 'Slides', 'slides/');
+	const { issues } = await lintConfig(root);
+	add(!issues.length, CONFIG_FILE, issues.length ? issues[0].message : 'loads and validates');
+	const git = spawnSync('git', ['--version'], { encoding: 'utf8' });
+	add(
+		git.status === 0,
+		'Git',
+		git.status === 0 ? git.stdout.trim() : 'not found (deck studio history needs it)',
+		true
+	);
+
+	let chromium = process.env.CHROMIUM_PATH;
+	if (!chromium) {
+		try {
+			const { chromium: pw } = await import('playwright-core');
+			chromium = pw.executablePath();
+		} catch {
+			chromium = '';
+		}
+	}
+	add(
+		Boolean(chromium && existsSync(chromium)),
+		'Chromium',
+		chromium && existsSync(chromium)
+			? relative(root, chromium).startsWith('..')
+				? chromium
+				: relative(root, chromium)
+			: 'not found - only `deck test --browser` needs it: set CHROMIUM_PATH or run `npx playwright-core install chromium`',
+		true
+	);
+
+	for (const { ok, label, detail, optional } of rows)
+		console.log(`${ok ? '✓' : optional ? '–' : '✗'} ${label.padEnd(16)} ${detail}`);
+	return rows.some((r) => !r.ok && !r.optional) ? 1 : 0;
+}
+
+/** The `// Usage:` block of a scaffolder's header comment. */
+function usageFromHeader(file) {
+	const lines = readFileSync(file, 'utf8').split('\n');
+	const start = lines.findIndex((l) => /^\/\/ Usage:/.test(l));
+	const out = [];
+	for (const line of lines.slice(start)) {
+		if (!line.startsWith('//') || (out.length && line.trim() === '//')) break;
+		out.push(line.replace(/^\/\/ ?/, ''));
+	}
+	return out.join('\n');
+}
+
+// ── main ─────────────────────────────────────────────────────────────────────
+
+export async function main(argv) {
+	const [command, ...args] = argv;
+	switch (command) {
+		case 'start':
+		case 'dev':
+			return vite(...args);
+		case 'edit':
+			return vite('-c', 'vite.config.editor.js', '--open', '/__editor/', ...args);
+		case 'build':
+			return vite('build', '-c', 'vite.config.deck.js', ...args);
+		case 'lint':
+			return lint(args);
+		case 'test':
+			return test(args);
+		case 'doctor':
+			return doctor();
+		case 'new': {
+			const [kind, ...rest] = args;
+			const script = { slide: 'make-slide.js', component: 'make-component.js' }[kind];
+			if (!script) {
+				console.error('Usage: deck new slide|component [options]');
+				return 2;
+			}
+			const file = resolve(root, 'scripts', script);
+			if (!rest.length || rest.includes('--help') || rest.includes('-h')) {
+				console.log(usageFromHeader(file).replaceAll(`node scripts/${script}`, `deck new ${kind}`));
+				return rest.length ? 0 : 2;
+			}
+			return run(process.execPath, [file, ...rest]);
+		}
+		case undefined:
+		case 'help':
+		case '-h':
+		case '--help':
+			console.log(HELP);
+			return 0;
+		default:
+			console.error(`Unknown command "${command}".\n\n${HELP}`);
+			return 2;
+	}
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	process.exitCode = await main(process.argv.slice(2));
+}

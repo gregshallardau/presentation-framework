@@ -13,6 +13,18 @@ npm run edit       # the same server + deck studio, a browser editor at /__edito
 npm run build:deck # static export of the current deck -> deck-dist/  (for publishing)
 ```
 
+Everything else goes through one command, `deck` ([`docs/cli.md`](docs/cli.md)):
+
+```
+npm run deck -- lint      # slides, shared vocabulary and deck.config.js (schema-checked)
+npm test                  # every test suite (deck test); add --browser for deck studio in Chromium
+npm run deck -- new slide --title "Text" --end
+npm run deck -- doctor    # Node, dependencies, Reveal build, Chromium
+```
+
+CI (`.github/workflows/ci.yml`) runs the lint, the tests and a deck build on Node 20.19, 22
+and 24, plus the deck studio browser test.
+
 **Deck studio** (`npm run edit`) is an optional browser editor for slides: Monaco on
 the left, the real deck live beside it (unsaved edits included), a drag-to-reorder
 slide list, an animation timeline for fragments, transitions and auto-animate

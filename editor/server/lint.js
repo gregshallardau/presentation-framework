@@ -1,8 +1,10 @@
-// The Problems panel: the exact checks behind `npm run lint:slides` and
-// `npm run check:vocab` (scripts/lib/lint.js), run over unsaved buffers too,
+// The Problems panel: the exact checks behind `deck lint` - slides and shared
+// vocabulary (scripts/lib/lint.js) and deck.config.js (scripts/lib/schema.js),
+// run over unsaved buffers too,
 // reported as [{ path, line, message, severity, source }].
 
 import { checkSharedVocabulary, lintSlides } from '../../scripts/lib/lint.js';
+import { CONFIG_FILE, lintConfig } from '../../scripts/lib/schema.js';
 
 export async function lint(root, buffers = {}) {
 	const slideOverrides = {};
@@ -42,5 +44,8 @@ export async function lint(root, buffers = {}) {
 			source: 'check:vocab',
 		});
 	}
+	const { issues: configIssues } = await lintConfig(root, { text: buffers[CONFIG_FILE] });
+	for (const { line, message, severity } of configIssues)
+		problems.push({ path: CONFIG_FILE, line, message, severity, source: 'lint:config' });
 	return { problems };
 }

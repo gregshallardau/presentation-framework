@@ -3,52 +3,17 @@
 // place, keeping every comment, and refuses anything structured (the
 // `chrome` block, arrays, expressions), pointing the author to the source.
 //
-// SCHEMA is the editor's list of known keys. It also drives Monaco completion
-// in deck.config.js, so a new framework-level key belongs here too.
+// SCHEMA (scripts/lib/schema.js, shared with `deck lint`) is the list of
+// known scalar keys. It also drives Monaco completion in deck.config.js, so a
+// new framework-level key belongs there.
 
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError } from './http.js';
 import { atomicWrite, preserveRevision, revision, withWriteLock } from './files.js';
+import { SCHEMA, checkValue } from '../../scripts/lib/schema.js';
 
-const TRANSITIONS = ['none', 'fade', 'slide', 'convex', 'concave', 'zoom'];
-
-export const SCHEMA = {
-	width: {
-		type: 'int',
-		min: 1,
-		doc: 'Slide coordinate width in px (1920 = 16:9 with height 1080).',
-	},
-	height: { type: 'int', min: 1, doc: 'Slide coordinate height in px.' },
-	margin: {
-		type: 'number',
-		min: 0,
-		max: 1,
-		doc: 'Empty gutter around every slide, as a fraction of the slide size.',
-	},
-	slideNumber: {
-		type: 'enum',
-		values: [false, 'c', 'c/t', 'h.v', 'h/v'],
-		doc: 'Slide number format, or false for none.',
-	},
-	transition: { type: 'enum', values: TRANSITIONS, doc: 'Default slide transition.' },
-	transitionSpeed: { type: 'enum', values: ['default', 'fast', 'slow'], doc: 'Transition speed.' },
-	backgroundTransition: {
-		type: 'enum',
-		values: TRANSITIONS,
-		doc: 'Transition for slide backgrounds.',
-	},
-	controls: { type: 'bool', doc: 'Show the navigation arrows.' },
-	progress: { type: 'bool', doc: 'Show the progress bar.' },
-	center: { type: 'bool', doc: 'Vertically centre slide content.' },
-	loop: { type: 'bool', doc: 'Loop back to the first slide after the last.' },
-	hash: { type: 'bool', doc: 'Put #/<slug> in the URL and restore position on reload.' },
-	jumpToSlide: { type: 'bool', doc: 'Type a slide number then Enter to jump to it.' },
-	theme: {
-		type: 'theme',
-		doc: 'A [data-theme] skin from src/styles/vars/semantic.css; empty for the default.',
-	},
-};
+export { SCHEMA };
 
 const CONFIG = 'deck.config.js';
 
@@ -57,27 +22,15 @@ function literal(key, value) {
 	if (!spec)
 		throw new HttpError(400, `${key} is not an editable deck.config.js key; edit it in the source`);
 	const bad = () => new HttpError(400, `${key}: ${JSON.stringify(value)} is not a valid value`);
-	switch (spec.type) {
-		case 'int':
-		case 'number': {
-			const n = Number(value);
-			if (value === '' || !Number.isFinite(n) || (spec.type === 'int' && !Number.isInteger(n)))
-				throw bad();
-			if ((spec.min != null && n < spec.min) || (spec.max != null && n > spec.max)) throw bad();
-			return String(n);
-		}
-		case 'bool':
-			if (typeof value !== 'boolean') throw bad();
-			return String(value);
-		case 'enum':
-			if (!spec.values.includes(value)) throw bad();
-			return typeof value === 'string' ? `'${value}'` : String(value);
-		case 'theme':
-			if (value === '' || value == null) return null; // comment the line out
-			if (typeof value !== 'string' || !/^[\w-]+$/.test(value)) throw bad();
-			return `'${value}'`;
-	}
-	throw bad();
+	if (spec.type === 'theme' && (value === '' || value == null)) return null; // comment the line out
+	// The form sends numbers as strings; everything else must already have its type.
+	const typed =
+		(spec.type === 'int' || spec.type === 'number') && typeof value === 'string' && value !== ''
+			? Number(value)
+			: value;
+	if (checkValue(spec, typed)) throw bad();
+	if (spec.type === 'int' || spec.type === 'number') return String(typed);
+	return typeof typed === 'string' ? `'${typed}'` : String(typed);
 }
 
 const SCALAR = /^(?:-?\d+(?:\.\d+)?|true|false|null|'[^'\\\n]*'|"[^"\\\n]*")$/;
