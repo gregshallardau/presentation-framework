@@ -21,3 +21,4 @@ deck-dist/
 # deck studio (npm run edit) recovery copies and trash
 .editor-history/
 .editor-trash/
+*.tsbuildinfo

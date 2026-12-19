@@ -39,6 +39,14 @@ reads as a column, not a full-width slab. Wrap in a `<div>` to opt a block out.
 Every slide is inset from the frame by `--slide-padding` (default `4% 6%`, set in
 `deck.css`). For a full-bleed slide, put `style="padding: 0"` on its `<section>`.
 
+Code blocks are syntax-highlighted: name the language on the fence (```` ```python ````) or as
+`class="language-python"` on the `<code>`. Highlighting loads only when a slide has a code
+block, and covers highlight.js's 36 common languages: Bash/shell, C, C++, C#, CSS, Less, SCSS,
+diff, Go, GraphQL, HTML/XML, INI/TOML, Java, JavaScript, JSON, Kotlin, Lua, Makefile, Markdown,
+Objective-C, Perl, PHP, plain text, Python (and its REPL), R, Ruby, Rust, SQL, Swift,
+TypeScript, VB.NET, WebAssembly and YAML. Code in any other language shows as plain
+monospaced text.
+
 <a id="authoring-lists"></a>
 
 ### Lists

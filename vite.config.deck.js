@@ -5,6 +5,7 @@
  */
 import { defineConfig } from 'vite';
 import slides from './build/vite-plugin-slides.js';
+import { aliases } from './build/aliases.js';
 
 export default defineConfig({
 	build: {
@@ -13,12 +14,7 @@ export default defineConfig({
 		target: 'es2020',
 	},
 	resolve: {
-		alias: {
-			'reveal.js/plugin': '/vendor/reveal.js/plugin',
-			'reveal.js': '/vendor/reveal.js/js',
-			'reveal.css': '/vendor/reveal.js/css/reveal.scss',
-			'@': '/src',
-		},
+		alias: aliases,
 	},
 	plugins: [slides()],
 	css: {

@@ -24,7 +24,7 @@ editor/                         TOOLING, not deck content: deck studio, the brow
                                 See editor/README.md
 
 src/
-  main.js                       single entry: styles -> registry -> Reveal(../deck.config.js + Notes,Markdown) -> gsap/alpine
+  main.js                       single entry: styles -> registry -> Reveal(../deck.config.js + Notes,Markdown) -> highlight/alpine on demand
   styles/
     layers.css                  the @layer order declaration
     index.css                   ordered @imports of everything below, incl. ../../deck.css last
@@ -48,9 +48,9 @@ src/
     slide-camera.js             `<section data-camera>` + fragment cues, see Slide camera below;
                                 loaded lazily by main.js only when a deck uses it
     camera-targets.js           its target grammar + view maths (pure, tested: npm run test:camera)
-    gsap.js                     initGsap() - hero / section-break motion
+    gsap.js                     gsap with deck defaults - hero / section-break motion; bundled only via components that import it
     d3.js                       d3 + topojson + readPalette(); imported lazily by components
-    alpine.js                   initAlpine() - reactive UI + Alpine.store('deck') cross-slide state
+    alpine.js                   initAlpine() - reactive UI + Alpine.store('deck') cross-slide state; loaded when a slide uses x-data
 
 slides/
   README.md                     slide portability contract + numbering

@@ -9,19 +9,21 @@ Not for: a static chart (`d3-chart.md`), a boxes-and-arrows diagram
 
 ## The shadow-DOM Alpine pattern
 
-Alpine's global scan (`Alpine.start()` in `main.js`) does **not** enter shadow
-roots, and it runs after `deck.initialize()`. So a component:
+Alpine is loaded only when something needs it: `main.js` starts it after
+`deck.initialize()` if a slide uses `x-data`, and its global scan does **not**
+enter shadow roots. So a component:
 
 1. renders its `x-data` markup into `this.shadowRoot` as normal;
-2. then calls `Alpine.initTree(this.shadowRoot)` once Alpine exists.
+2. then loads Alpine itself and calls `Alpine.initTree(this.shadowRoot)`.
+
+`initAlpine()` is idempotent, so every component and `main.js` share one
+started Alpine. The dynamic `import()` keeps Alpine out of decks that never use
+it (the registry imports every component eagerly).
 
 ```js
-// waits for window.Alpine (set by initAlpine() in main.js), then runs fn once
+// loads and starts Alpine once (shared with main.js), then runs fn
 function whenAlpine(fn) {
-	if (window.Alpine) return fn(window.Alpine);
-	const t = setInterval(() => {
-		if (window.Alpine) { clearInterval(t); fn(window.Alpine); }
-	}, 30);
+	import('@/lib/alpine.js').then(({ initAlpine }) => fn(initAlpine()));
 }
 ```
 
@@ -69,10 +71,7 @@ const STAGES = [
 ];
 
 function whenAlpine(fn) {
-	if (window.Alpine) return fn(window.Alpine);
-	const t = setInterval(() => {
-		if (window.Alpine) { clearInterval(t); fn(window.Alpine); }
-	}, 30);
+	import('@/lib/alpine.js').then(({ initAlpine }) => fn(initAlpine()));
 }
 
 class DeckTokeniser extends DeckElement {

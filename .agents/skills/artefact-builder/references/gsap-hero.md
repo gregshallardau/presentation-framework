@@ -9,9 +9,10 @@ demos (`alpine-interactive.md`).
 
 ## Pattern
 
-- `import { gsap } from '@/lib/gsap.js'`. `initGsap()` in `main.js` has already
-  set `gsap.defaults()` from `--motion-hero-duration` / an ease, so a bare
-  `gsap.from(...)` already feels like the deck.
+- `import { gsap } from '@/lib/gsap.js'`. Importing it sets `gsap.defaults()`
+  from `--motion-hero-duration` / an ease, so a bare `gsap.from(...)` already
+  feels like the deck. GSAP is only bundled into decks with a component that
+  imports it.
 - Build the timeline in `render()`, targeting nodes in `this.shadowRoot`.
 - Replay on slide entry: listen once for Reveal's `slidechanged` and check the
   event's `currentSlide` contains this element.

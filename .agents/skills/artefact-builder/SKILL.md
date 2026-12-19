@@ -140,7 +140,7 @@ primitive, never a raw literal, never per-slide CSS, never a bespoke class pile
 (import `SHARED_STYLES` from `@/components/shared-styles.js`, never copy its
 rules - see `component-styles.md`). A component may `import` from `@/lib/*` (GSAP / D3
 / Alpine); keep D3 imports lazy. Alpine markup in a shadow root needs
-`Alpine.initTree(this.shadowRoot)` behind a ready-guard - see
+`Alpine.initTree(this.shadowRoot)` after loading Alpine with `initAlpine()` from `@/lib/alpine.js` - see
 `references/alpine-interactive.md`. Say "CSS custom property" / "CSS variable",
 never "token".
 

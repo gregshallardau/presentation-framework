@@ -12,12 +12,13 @@ import '@/components/registry.js';
 import Reveal from 'reveal.js';
 import RevealNotes from 'reveal.js/plugin/notes';
 import RevealMarkdown from 'reveal.js/plugin/markdown';
-import RevealHighlight from 'reveal.js/plugin/highlight';
 
 import deckConfig from '/deck.config.js';
-import { initGsap } from '@/lib/gsap.js';
-import { initAlpine } from '@/lib/alpine.js';
-// d3.js is imported lazily by the components that use it.
+// Loaded only when a deck needs them, so a deck pays for what it uses:
+//   highlight.js  - after initialize(), if any slide has a code block (below)
+//   Alpine        - after initialize(), if any slide uses x-data (below); a
+//                   component that needs it calls initAlpine() from @/lib/alpine.js
+//   GSAP, d3      - imported by the components that use them (@/lib/gsap.js, @/lib/d3.js)
 
 const { chrome, theme, ...revealConfig } = deckConfig;
 
@@ -27,13 +28,19 @@ if (theme && !document.documentElement.dataset.theme) document.documentElement.d
 
 const deck = new Reveal({
 	...revealConfig,
-	plugins: [RevealNotes, RevealMarkdown, RevealHighlight],
+	plugins: [RevealNotes, RevealMarkdown],
 });
 
 deck.initialize().then(() => {
 	if (chrome) mountChrome(chrome);
-	initGsap();
-	initAlpine();
+	// Markdown slides are rendered by now, so their code blocks and x-data are in the DOM.
+	// A plugin registered after initialize() is initialised straight away.
+	if (document.querySelector('.reveal pre code')) {
+		import('reveal.js/plugin/highlight').then((m) => deck.registerPlugin(m.default));
+	}
+	if (document.querySelector('.reveal [x-data]')) {
+		import('@/lib/alpine.js').then((m) => m.initAlpine());
+	}
 	// Slide camera (data-camera): loaded only for decks that use it, since it pulls in d3.
 	if (document.querySelector('section[data-camera]')) {
 		import('@/lib/slide-camera.js').then((m) => {

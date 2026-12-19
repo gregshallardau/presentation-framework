@@ -7,7 +7,9 @@ import { gsap } from 'gsap';
 
 /**
  * Wire GSAP defaults from the framework's semantic custom properties, so hero
- * animations share the deck's motion feel. Call once from main.js.
+ * animations share the deck's motion feel. Runs once, when the first component
+ * imports this module (GSAP is not loaded at all by a deck without one); call
+ * it again to re-read the custom properties after a skin change.
  */
 export function initGsap(root = document.documentElement) {
 	const cs = getComputedStyle(root);
@@ -16,5 +18,7 @@ export function initGsap(root = document.documentElement) {
 	// gsap.registerPlugin(ScrollTrigger);
 	return gsap;
 }
+
+initGsap();
 
 export { gsap };

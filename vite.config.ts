@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import { rewriteLegacyCoreDtsPath } from './build/dts-paths.ts';
 import slides from './build/vite-plugin-slides.js';
+import { aliases } from './build/aliases.js';
 
 export const appendExtension = (format: ModuleFormat, name: String): string => {
 	if (format === 'es') {
@@ -36,14 +37,7 @@ export default defineConfig({
 		},
 	},
 	resolve: {
-		alias: {
-			// Matches the exported paths in package.json
-			'reveal.js/plugin': '/vendor/reveal.js/plugin',
-			'reveal.js': '/vendor/reveal.js/js',
-			'reveal.css': '/vendor/reveal.js/css/reveal.scss',
-			// Framework source
-			'@': '/src',
-		},
+		alias: aliases,
 	},
 	plugins: [
 		// Assembles slides/*.{html,md} into index.html's `<!-- @slides -->` marker.

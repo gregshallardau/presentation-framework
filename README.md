@@ -47,7 +47,7 @@ still works - run it after merging an upstream update.
   its root) - see [repo layout](docs/handbook.md#conventions-repo-layout) for the resolution
   procedure.
 - **Entry:** `src/main.js` - the single module (styles -> component registry ->
-  Reveal + Notes + Markdown -> GSAP / Alpine). `index.html` carries no `<link>`s;
+  Reveal + Notes + Markdown, then highlight.js and Alpine only when a slide needs them). `index.html` carries no `<link>`s;
   all CSS flows through `main.js` so it is cascade-layered.
 
 ### Custom-property tiers (single source of truth)
