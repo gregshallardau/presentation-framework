@@ -56,8 +56,9 @@ camera), `scripts/lib/` (the schema and this command) and `editor/tests/` (deck 
 needs a Chromium for `playwright-core`: set `CHROMIUM_PATH`, or run
 `npx playwright-core install chromium` once. `deck doctor` reports whether one is found.
 
-Reveal's own QUnit suite is `npm run test:vendor`. It is only worth running after upgrading
-the vendored Reveal.
+Reveal's own QUnit suite is `npm run test:vendor` (headless Chrome through Puppeteer, which
+`npm ci` installs). CI runs it; locally it matters after upgrading the vendored Reveal. Its
+MathJax test loads MathJax from cdn.jsdelivr.net, so it times out offline.
 
 <a id="commands-npm-scripts"></a>
 
@@ -121,4 +122,5 @@ handbook section must be added there, or `npm test` fails.
 - **check**, on Node 20.19 (the `devEngines` floor), 22 and 24: `npm ci`, `deck lint`,
   `npm test` and `deck build`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium` and
-  runs the deck studio smoke test, keeping its step screenshots as an artifact.
+  runs the deck studio smoke test, keeping its step screenshots as an artifact, then Reveal's
+  own QUnit suite (`npm run test:vendor`).

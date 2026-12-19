@@ -68,6 +68,11 @@ match.
   or run `npx playwright-core install chromium` once. `deck doctor` shows what it finds.
 - **`npm run deck lint --json` ignores `--json`**: npm swallows flags before `--`. Use
   `npm run deck -- lint --json`.
+- **Claude Code on Windows finds no skills**: without symlink support git checks out
+  `.claude/skills` as a one-line text file. Turn on Developer Mode, run
+  `git config core.symlinks true` and `git checkout -- .claude/skills`; or leave the file
+  and run `npm run skills -- --install %USERPROFILE%\.claude\skills`, which links every skill
+  into your user skills folder with junctions (no admin rights needed).
 - **Merging a new reveal.js release** shows every file as added and deleted: upstream keeps its
   files at its root, this repo under `vendor/reveal.js/`. See
   [repo layout](repo-layout.md#conventions-repo-layout) for the resolution procedure, then run `npm run build`

@@ -314,17 +314,17 @@ consecutive minors of one major - no new numbering scheme needed.
 "glossary wall" anti-pattern):
 
 ```
-999-glossary-token.html         <dl>…Token…</dl>
-999-glossary-vector.html        <dl>…Token…Vector…</dl>          (copy of the above + 1 line)
-999-glossary-weight-model.html  <dl>…Token…Vector…Weight…</dl>   (copy of the above + 1 line)
-999-glossary-prompt.html        <dl>…Token…Vector…Weight…Prompt…</dl>
+070-glossary-token.html         <dl>…Token…</dl>
+071-glossary-vector.html        <dl>…Token…Vector…</dl>          (copy of the above + 1 line)
+072-glossary-weight-model.html  <dl>…Token…Vector…Weight…</dl>   (copy of the above + 1 line)
+073-glossary-prompt.html        <dl>…Token…Vector…Weight…Prompt…</dl>
 ```
 
 **Do this instead** - one rung per minor, each just the previous file plus one
 new `data-id`'d entry:
 
 ```html
-<!-- slides/07.1-glossary.html -->
+<!-- slides/070.1-glossary.html -->
 <section id="glossary" data-slug="glossary" data-auto-animate>
 	<h2>Glossary</h2>
 	<dl class="columns">
@@ -335,7 +335,7 @@ new `data-id`'d entry:
 ```
 
 ```html
-<!-- slides/07.2-glossary.html -->
+<!-- slides/070.2-glossary.html -->
 <section id="glossary-2" data-slug="glossary-2" data-auto-animate>
 	<h2>Glossary</h2>
 	<dl class="columns">

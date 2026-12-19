@@ -3,12 +3,14 @@ import { dirname, resolve } from 'path';
 import { glob } from 'glob';
 import { runQunitPuppeteer, printFailedTests } from 'node-qunit-puppeteer';
 import { createServer } from 'vite';
+import { aliases } from '../../../build/aliases.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const root = resolve(__dirname, '..');
+// Served from the repo root so the framework's aliases (reveal.js, reveal.css, …) apply.
+const root = resolve(__dirname, '../../..');
 
-const testFiles = glob.sync('test/*.html', { cwd: root });
+const testFiles = glob.sync('vendor/reveal.js/test/*.html', { cwd: root });
 const isCI = process.env.CI === 'true' || process.env.CI === '1';
 const puppeteerArgs = [
 	'--allow-file-access-from-files',
@@ -21,6 +23,8 @@ const combinedResults = { passed: 0, failed: 0, total: 0, runtime: 0, errors: 0 
 const startServer = async () => {
 	const server = await createServer({
 		root,
+		configFile: false,
+		resolve: { alias: aliases },
 		server: {
 			port: 8009
 		},

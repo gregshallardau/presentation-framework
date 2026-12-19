@@ -214,6 +214,8 @@ vendor/reveal.js/               THE VENDORED LIBRARY - reveal.js 6.0.1 kept inta
   test/, examples/               upstream's own QUnit suite + demo gallery - unused by
                                 this framework or any deck, kept for upstream-merge parity
   scripts/                       release-packaging scripts (add-banner, build-es5, zip, test)
+  package.json                   upstream's name, version and exports: what Reveal.VERSION
+                                reports and what the plugins' `reveal.js` type imports resolve to
 ```
 
 Reveal.js 6.0.1 is the base, vendored whole under `vendor/reveal.js/` so it stays
@@ -228,7 +230,9 @@ pair (upstream's `js/reveal.js` vs. this repo's `vendor/reveal.js/js/reveal.js`)
 not a clean merge, because git has no way to know the two paths are the same
 file. Resolve by taking upstream's incoming content and `git mv`-ing it under
 `vendor/reveal.js/` as part of conflict resolution (or merge upstream into a
-throwaway branch first and diff/copy the changed files across by hand). This is
+throwaway branch first and diff/copy the changed files across by hand). Copy upstream's
+new `version` (and any changed `exports`) into `vendor/reveal.js/package.json`; the root
+`package.json` is this framework's own. This is
 the accepted cost of the vendor/ isolation - the alternative (leaving reveal.js's
 source at the repo root) merges cleanly but re-mixes the vendored library with
 this framework's own files, which is the thing this section exists to prevent.
@@ -690,17 +694,17 @@ consecutive minors of one major - no new numbering scheme needed.
 "glossary wall" anti-pattern):
 
 ```
-999-glossary-token.html         <dl>…Token…</dl>
-999-glossary-vector.html        <dl>…Token…Vector…</dl>          (copy of the above + 1 line)
-999-glossary-weight-model.html  <dl>…Token…Vector…Weight…</dl>   (copy of the above + 1 line)
-999-glossary-prompt.html        <dl>…Token…Vector…Weight…Prompt…</dl>
+070-glossary-token.html         <dl>…Token…</dl>
+071-glossary-vector.html        <dl>…Token…Vector…</dl>          (copy of the above + 1 line)
+072-glossary-weight-model.html  <dl>…Token…Vector…Weight…</dl>   (copy of the above + 1 line)
+073-glossary-prompt.html        <dl>…Token…Vector…Weight…Prompt…</dl>
 ```
 
 **Do this instead** - one rung per minor, each just the previous file plus one
 new `data-id`'d entry:
 
 ```html
-<!-- slides/07.1-glossary.html -->
+<!-- slides/070.1-glossary.html -->
 <section id="glossary" data-slug="glossary" data-auto-animate>
 	<h2>Glossary</h2>
 	<dl class="columns">
@@ -711,7 +715,7 @@ new `data-id`'d entry:
 ```
 
 ```html
-<!-- slides/07.2-glossary.html -->
+<!-- slides/070.2-glossary.html -->
 <section id="glossary-2" data-slug="glossary-2" data-auto-animate>
 	<h2>Glossary</h2>
 	<dl class="columns">
@@ -1246,8 +1250,9 @@ camera), `scripts/lib/` (the schema and this command) and `editor/tests/` (deck 
 needs a Chromium for `playwright-core`: set `CHROMIUM_PATH`, or run
 `npx playwright-core install chromium` once. `deck doctor` reports whether one is found.
 
-Reveal's own QUnit suite is `npm run test:vendor`. It is only worth running after upgrading
-the vendored Reveal.
+Reveal's own QUnit suite is `npm run test:vendor` (headless Chrome through Puppeteer, which
+`npm ci` installs). CI runs it; locally it matters after upgrading the vendored Reveal. Its
+MathJax test loads MathJax from cdn.jsdelivr.net, so it times out offline.
 
 <a id="commands-npm-scripts"></a>
 
@@ -1311,7 +1316,8 @@ handbook section must be added there, or `npm test` fails.
 - **check**, on Node 20.19 (the `devEngines` floor), 22 and 24: `npm ci`, `deck lint`,
   `npm test` and `deck build`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium` and
-  runs the deck studio smoke test, keeping its step screenshots as an artifact.
+  runs the deck studio smoke test, keeping its step screenshots as an artifact, then Reveal's
+  own QUnit suite (`npm run test:vendor`).
 
 
 <a id="configuration"></a>
@@ -1443,6 +1449,11 @@ match.
   or run `npx playwright-core install chromium` once. `deck doctor` shows what it finds.
 - **`npm run deck lint --json` ignores `--json`**: npm swallows flags before `--`. Use
   `npm run deck -- lint --json`.
+- **Claude Code on Windows finds no skills**: without symlink support git checks out
+  `.claude/skills` as a one-line text file. Turn on Developer Mode, run
+  `git config core.symlinks true` and `git checkout -- .claude/skills`; or leave the file
+  and run `npm run skills -- --install %USERPROFILE%\.claude\skills`, which links every skill
+  into your user skills folder with junctions (no admin rights needed).
 - **Merging a new reveal.js release** shows every file as added and deleted: upstream keeps its
   files at its root, this repo under `vendor/reveal.js/`. See
   [repo layout](#conventions-repo-layout) for the resolution procedure, then run `npm run build`

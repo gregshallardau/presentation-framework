@@ -76,6 +76,9 @@ jobs:
           mkdir -p "$TMPDIR"
           npm run test:editor:browser
 
+      - name: Reveal's own test suite
+        run: npm run test:vendor
+
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v7

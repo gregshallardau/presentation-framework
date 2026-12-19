@@ -74,6 +74,8 @@ vendor/reveal.js/               THE VENDORED LIBRARY - reveal.js 6.0.1 kept inta
   test/, examples/               upstream's own QUnit suite + demo gallery - unused by
                                 this framework or any deck, kept for upstream-merge parity
   scripts/                       release-packaging scripts (add-banner, build-es5, zip, test)
+  package.json                   upstream's name, version and exports: what Reveal.VERSION
+                                reports and what the plugins' `reveal.js` type imports resolve to
 ```
 
 Reveal.js 6.0.1 is the base, vendored whole under `vendor/reveal.js/` so it stays
@@ -88,7 +90,9 @@ pair (upstream's `js/reveal.js` vs. this repo's `vendor/reveal.js/js/reveal.js`)
 not a clean merge, because git has no way to know the two paths are the same
 file. Resolve by taking upstream's incoming content and `git mv`-ing it under
 `vendor/reveal.js/` as part of conflict resolution (or merge upstream into a
-throwaway branch first and diff/copy the changed files across by hand). This is
+throwaway branch first and diff/copy the changed files across by hand). Copy upstream's
+new `version` (and any changed `exports`) into `vendor/reveal.js/package.json`; the root
+`package.json` is this framework's own. This is
 the accepted cost of the vendor/ isolation - the alternative (leaving reveal.js's
 source at the repo root) merges cleanly but re-mixes the vendored library with
 this framework's own files, which is the thing this section exists to prevent.

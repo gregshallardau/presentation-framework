@@ -339,7 +339,8 @@ export function install(target, { copy = false } = {}) {
 		const dest = join(target, skill);
 		if (lstatExists(dest)) rmSync(dest, { recursive: true, force: true });
 		if (copy) cpSync(join(SKILLS_DIR, skill), dest, { recursive: true, dereference: true });
-		else symlinkSync(join(SKILLS_DIR, skill), dest, 'dir');
+		// A junction needs no Developer Mode or admin rights on Windows.
+		else symlinkSync(join(SKILLS_DIR, skill), dest, process.platform === 'win32' ? 'junction' : 'dir');
 		console.log(`${copy ? 'copied' : 'linked'} ${dest}`);
 	}
 	return 0;
