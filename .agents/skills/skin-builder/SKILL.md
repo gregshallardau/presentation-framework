@@ -11,8 +11,8 @@ description: >-
 
 # skin-builder
 
-**Before anything: read `docs/framework-conventions.md` and
-`reference/variable-tiers.md`.**
+**Before anything: read `references/themes.md` and
+`references/variable-tiers.md`.**
 
 ## Inputs
 
@@ -25,7 +25,7 @@ description: >-
 
 ## Read (detect state)
 
-1. `docs/framework-conventions.md`, `reference/variable-tiers.md`.
+1. `references/themes.md`, `references/variable-tiers.md`.
 2. **`src/styles/vars/primitives.css`** - parse every `--name: value;` under
    `:root` into a map (the tier-1 inventory).
 3. **`src/styles/vars/semantic.css`** - parse the `:root` semantic names and the
@@ -53,7 +53,7 @@ root-level `deck.css`, slides, or components.
 ## Procedure
 
 1. Reads above; if `<name>` exists, STOP.
-2. Map the brand input onto the semantic names (`reference/variable-tiers.md` has
+2. Map the brand input onto the semantic names (`references/variable-tiers.md` has
    the list). For each: reuse a matching existing primitive if there is one, else
    mint a new primitive.
 3. Append new primitives to `primitives.css`.
@@ -70,3 +70,10 @@ root-level `deck.css`, slides, or components.
 
 Two-tier discipline holds: no raw colour / length inside a `[data-theme]` block.
 Say "CSS custom property" / "CSS variable", never "token".
+
+## Reference
+
+Generated from `docs/handbook.md` by `npm run skills` unless marked hand-written.
+
+- [themes.md](references/themes.md) - custom-property tiers, the style knobs, where each change goes, and re-skinning.
+- [variable-tiers.md](references/variable-tiers.md) (hand-written) - mapping brand input onto the semantic names.

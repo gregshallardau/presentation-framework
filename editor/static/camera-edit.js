@@ -2,7 +2,7 @@
  * Camera edits for deck studio - the pure half (no DOM), shared by the browser
  * (camera.js) and the tests. Same shape as source-edit.js, which it builds on.
  *
- * A camera cue is `data-camera="<target>"` on a fragment (see docs/camera.md).
+ * A camera cue is `data-camera="<target>"` on a fragment (see docs/handbook.md#camera).
  * The studio writes it on an existing fragment of the step, or - when a step
  * has nothing to show - on an empty cue fragment: <span class="fragment"
  * data-camera="..."></span>.

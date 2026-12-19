@@ -1,9 +1,9 @@
 // Every user-facing feature must be documented, and the docs must not rot -
 // the counterpart of md-doc-pipeline's tests/test_docs_coverage.py.
 //
-//   config keys      scripts/lib/schema.js           -> key index in docs/cli.md
-//   commands, flags  COMMANDS in scripts/deck.js     -> docs/cli.md
-//   npm scripts      package.json                    -> docs/cli.md#npm-scripts
+//   config keys      scripts/lib/schema.js           -> docs/handbook.md#configuration-key-index
+//   commands, flags  COMMANDS in scripts/deck.js     -> docs/handbook.md#commands
+//   npm scripts      package.json                    -> docs/handbook.md#commands-npm-scripts
 //   components       components/*/index.js           -> catalogue in components/README.md
 //   guides           docs/*.md                       -> linked from docs/README.md
 //   skills           .agents/skills/*/SKILL.md       -> AGENTS.md and docs/README.md
@@ -19,7 +19,21 @@ import { SCHEMA, STRUCTURED } from './schema.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(resolve(ROOT, path), 'utf8');
-const CLI_DOC = read('docs/cli.md');
+const HANDBOOK = read('docs/handbook.md');
+
+/**
+ * The handbook text under one anchor: up to the next anchor outside it. Anchors
+ * nest by prefix (`commands`, `commands-npm-scripts`), so a top-level section
+ * keeps its subsections.
+ */
+function section(anchor) {
+	const marks = [...HANDBOOK.matchAll(/<a id="([^"]+)"><\/a>/g)];
+	const at = marks.findIndex((m) => m[1] === anchor);
+	assert.ok(at >= 0, `docs/handbook.md has no #${anchor}`);
+	const next = marks.slice(at + 1).find((m) => !m[1].startsWith(`${anchor}-`));
+	return HANDBOOK.slice(marks[at].index, next ? next.index : undefined);
+}
+const COMMANDS_DOC = section('commands');
 
 /** Every config key path: scalar keys, structured keys and their nested fields. */
 function configKeys() {
@@ -69,17 +83,23 @@ function anchors(markdown) {
 }
 
 describe('docs coverage', () => {
-	it('every deck.config.js key is in the key index of docs/cli.md', () => {
-		const missing = configKeys().filter((key) => !CLI_DOC.includes(`| \`${key}\` |`));
-		assert.deepEqual(missing, [], 'add these to the key index in docs/cli.md');
+	it('every deck.config.js key is in the key index of docs/handbook.md#configuration', () => {
+		const index = section('configuration-key-index');
+		const missing = configKeys().filter((key) => !index.includes(`| \`${key}\` |`));
+		assert.deepEqual(
+			missing,
+			[],
+			'add these to the key index in docs/handbook.md#configuration-key-index'
+		);
 	});
 
-	it('every deck command and flag is in docs/cli.md', () => {
+	it('every deck command and flag is in docs/handbook.md#commands', () => {
 		const missing = [];
 		for (const { name, aliases = [], flags = [] } of COMMANDS) {
 			for (const n of [name, ...aliases])
-				if (!CLI_DOC.includes(`deck ${n}`)) missing.push(`deck ${n}`);
-			for (const flag of flags) if (!CLI_DOC.includes(flag)) missing.push(`deck ${name} ${flag}`);
+				if (!COMMANDS_DOC.includes(`deck ${n}`)) missing.push(`deck ${n}`);
+			for (const flag of flags)
+				if (!COMMANDS_DOC.includes(flag)) missing.push(`deck ${name} ${flag}`);
 		}
 		assert.deepEqual(missing, []);
 	});
@@ -95,11 +115,11 @@ describe('docs coverage', () => {
 		assert.deepEqual(unlisted, [], 'add these to COMMANDS in scripts/deck.js');
 	});
 
-	it('every npm script is in docs/cli.md#npm-scripts', () => {
+	it('every npm script is in docs/handbook.md#commands-npm-scripts', () => {
 		const { scripts } = JSON.parse(read('package.json'));
-		const section = CLI_DOC.slice(CLI_DOC.indexOf('## npm scripts'));
+		const table = section('commands-npm-scripts');
 		const missing = Object.keys(scripts).filter(
-			(name) => !section.includes(`\`npm run ${name}\``) && !section.includes(`\`npm ${name}\``)
+			(name) => !table.includes(`\`npm run ${name}\``) && !table.includes(`\`npm ${name}\``)
 		);
 		assert.deepEqual(missing, []);
 	});

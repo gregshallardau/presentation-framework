@@ -5,7 +5,7 @@
 //
 //   npm run deck -- <command> [options]     (or: node scripts/deck.js <command>)
 //
-// See `deck help` for the commands, and docs/cli.md for the full reference.
+// See `deck help` for the commands, and docs/handbook.md#commands for the full reference.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /**
  * Every command, for `deck help` and for the docs test
  * (scripts/lib/docs-coverage.test.js), which fails when one of these, or one
- * of its flags, is missing from docs/cli.md.
+ * of its flags, is missing from docs/handbook.md#commands.
  */
 export const COMMANDS = [
 	{

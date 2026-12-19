@@ -62,7 +62,7 @@ the failure mode this skill exists to avoid.
 | A `<deck-*>` tag not in `src/components/registry.js`'s `COMPONENTS` map | **Always flag for human review** - never silently comment it out or delete it. The human decides: register a real component via `artefact-builder`, or remove the reference. |
 | `var(--color-*)`, `var(--size-*)`, `var(--radius-0/1/2/pill)`, `var(--font-sans/serif/mono)`, `var(--dur-*)`, `var(--ease-*)` (tier-1 primitives, per `src/styles/vars/primitives.css`) | The matching tier-2 semantic from `src/styles/vars/semantic.css` (e.g. a raw brand-blue primitive → `var(--primary)`, a raw radius primitive → `var(--radius-control)` or `var(--radius-card)` depending on context). If it's genuinely unclear which tier-2 semantic applies, flag for human review rather than guessing. |
 | A class not in `deck.css` / Reveal's built-ins **and no row above matches** | Flag for human review. This is the "genuinely bespoke, needs a judgment call" case `slide-builder`'s "compose, never invent" rule exists for - not this skill's job. |
-| Several slides that are near-identical copies of each other, each adding one more item (a "wall" built by copy-pasting a whole slide per step) | Flag for human review with a note pointing at `docs/cheatsheet.md`'s "Step-through across slides (auto-animate rungs)" section - collapsing N copied files into an auto-animate rung sequence is a structural, multi-file change outside this skill's one-file-at-a-time scope. |
+| Several slides that are near-identical copies of each other, each adding one more item (a "wall" built by copy-pasting a whole slide per step) | Flag for human review with a note pointing at the "Step-through across slides (auto-animate rungs)" section (`references/authoring-reference.md` links to it; the handbook has it under `#authoring-step-through-across-slides-auto-animate-rungs`) - collapsing N copied files into an auto-animate rung sequence is a structural, multi-file change outside this skill's one-file-at-a-time scope. |
 
 ## Guardrails
 
@@ -76,3 +76,10 @@ the failure mode this skill exists to avoid.
 - If unsure whether two things are "the same shape," they are not a match -
   flag it. A false negative (missed upgrade) is cheap; a false positive (wrong
   transformation applied) breaks a slide.
+
+## Reference
+
+Generated from `docs/handbook.md` by `npm run skills` unless marked hand-written.
+
+- [authoring-reference.md](references/authoring-reference.md) - the utility classes and layout helpers to upgrade onto.
+- [style-knobs.md](references/style-knobs.md) - the tier-2 custom properties that replace raw values and primitives.

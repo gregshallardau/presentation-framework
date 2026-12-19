@@ -11,7 +11,7 @@ description: >-
 
 # presentation-planner
 
-**Before anything: read `docs/plan-format.md` and `docs/framework-conventions.md`.**
+**Before anything: read `references/plan-format.md` and `references/what-a-slide-can-show.md`.**
 
 Interview the user, then write `presentation-plan.md` - a brief plus a section
 outline that `deck-builder` turns into `slides/`. This skill plans; it never
@@ -19,8 +19,8 @@ writes slide prose or component code.
 
 ## Read (detect state)
 
-1. `docs/plan-format.md` - the exact file schema you will write.
-2. `docs/framework-conventions.md`, `docs/cheatsheet.md` - what the framework can
+1. `references/plan-format.md` - the exact file schema you will write.
+2. `references/what-a-slide-can-show.md` - what the framework can
    render (utility classes, slide shapes).
 3. `src/components/registry.js` - which `<deck-*>` artefacts already exist, so you
    can point a section at one instead of flagging a new build.
@@ -31,7 +31,7 @@ writes slide prose or component code.
 
 ## Interview
 
-Work through the areas in `reference/interview.md`, **one question per message**,
+Work through the areas in `references/interview.md`, **one question per message**,
 using `AskUserQuestion` with concrete options wherever the answer is a choice.
 Do not dump the whole questionnaire at once. Order:
 
@@ -39,13 +39,13 @@ Do not dump the whole questionnaire at once. Order:
 5. Tone  6. Key takeaways  7. Arc  8. Per-section artefacts  9. Theme
 
 At step 7, propose a filled-in arc (one of the templates in
-`reference/interview.md`, sections named for this topic) and let the user rename,
+`references/interview.md`, sections named for this topic) and let the user rename,
 add, cut, or reorder sections before you continue. At step 8, walk the agreed
 sections and ask which need a visual and what kind.
 
 ## Write
 
-`presentation-plan.md` at the repo root, in the `docs/plan-format.md` schema:
+`presentation-plan.md` at the repo root, in the `references/plan-format.md` schema:
 
 - every required frontmatter key filled from the interview;
 - one `## Section` per section the user agreed at step 7, in order;
@@ -70,3 +70,11 @@ is `slide-builder` / `artefact-builder` after `deck-builder` scaffolds. Say "CSS
 custom property" / "CSS variable", never "token", in anything you write - except
 inside plan *content*, where "token" may mean a chunk of text if the user uses it
 that way. If `presentation-plan.md` already exists, confirm before overwriting.
+
+## Reference
+
+Generated from `docs/handbook.md` by `npm run skills` unless marked hand-written.
+
+- [plan-format.md](references/plan-format.md) - the exact schema of the file you write.
+- [what-a-slide-can-show.md](references/what-a-slide-can-show.md) - components, charts and diagrams, for the `artefact:` lines.
+- [interview.md](references/interview.md) (hand-written) - the interview areas and question bank.

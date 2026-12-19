@@ -83,6 +83,7 @@
 		"lint": "node scripts/deck.js lint",
 		"test": "node scripts/deck.js test",
 		"test:vendor": "node vendor/reveal.js/scripts/test.js",
+		"skills": "node scripts/build-skills.js",
 		"lint:slides": "node scripts/lint-slide-classes.js",
 		"check:vocab": "node scripts/check-shared-vocabulary.js",
 		"make:slide": "node scripts/make-slide.js",

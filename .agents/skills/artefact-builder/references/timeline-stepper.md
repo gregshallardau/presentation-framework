@@ -8,7 +8,7 @@ outside, typically from a Reveal fragment/click on the slide.
 
 Not for: a generic interactive stepper/quiz with its own internal state
 (`alpine-interactive.md`), a vertical build-up of concepts (a Reveal vertical
-stack, no component needed - see `docs/framework-conventions.md` section 8).
+stack, no component needed - see `docs/handbook.md#conventions-vertical-stacks-fragments--images`).
 
 ## Pattern
 

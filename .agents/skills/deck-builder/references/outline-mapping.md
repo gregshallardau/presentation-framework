@@ -1,6 +1,6 @@
 # Outline -> slides mapping
 
-Two inputs: a plain **outline**, or a **plan** (`docs/plan-format.md` - detected
+Two inputs: a plain **outline**, or a **plan** (`docs/handbook.md#planning` - detected
 by a leading `---` frontmatter block). Plan mode adds the rows marked *(plan)*
 below; everything else is shared.
 

@@ -6,7 +6,7 @@
  * wrapper; the camera pans and zooms that wrapper, so the slide stays put and
  * only the framing moves. A fragment carrying `data-camera="<target>"` is a
  * cue: when it is shown the camera flies to its target. Target grammar and
- * view maths: camera-targets.js. Authoring guide: docs/camera.md.
+ * view maths: camera-targets.js. Authoring guide: docs/handbook.md#camera.
  *
  *   <section data-camera>
  *     <h2>Q3</h2>

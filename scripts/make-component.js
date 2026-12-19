@@ -4,11 +4,11 @@
 // `import.meta.glob('/components/*/index.js', { eager: true })` finds
 // whatever is on disk - there is nothing to hand-edit): the existing-component
 // collision check, and the components/<name>/index.js skeleton from
-// .agents/skills/artefact-builder/reference/component-template.js.
+// .agents/skills/artefact-builder/references/component-template.js.
 //
 // It does NOT generate kind-specific behaviour (a real D3 chart, an SVG
 // diagram, etc.) - that's a creative/domain step. After running this, read
-// the matching recipe in .agents/skills/artefact-builder/reference/ and
+// the matching recipe in .agents/skills/artefact-builder/references/ and
 // flesh out render()/static styles in the new index.js.
 //
 // Usage:
@@ -21,20 +21,20 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS_DIR = resolve(root, 'components'); // repo root - deck content, per src/components/README.md
-const TEMPLATE_PATH = resolve(root, '.agents/skills/artefact-builder/reference/component-template.js');
+const TEMPLATE_PATH = resolve(root, '.agents/skills/artefact-builder/references/component-template.js');
 
 const RECIPES = {
-	chart: 'reference/d3-chart.md',
-	'circle-pack': 'reference/d3-circle-pack.md',
-	diagram: 'reference/svg-diagram.md',
-	hero: 'reference/gsap-hero.md',
-	interactive: 'reference/alpine-interactive.md',
-	'radial-meter': 'reference/radial-meter.md',
-	'stat-tiles': 'reference/stat-tiles.md',
-	'animated-counter': 'reference/animated-counter.md',
-	'confidence-bars': 'reference/confidence-bars.md',
-	'timeline-stepper': 'reference/timeline-stepper.md',
-	basic: 'reference/component-template.js (already the base - no extra recipe)',
+	chart: 'references/d3-chart.md',
+	'circle-pack': 'references/d3-circle-pack.md',
+	diagram: 'references/svg-diagram.md',
+	hero: 'references/gsap-hero.md',
+	interactive: 'references/alpine-interactive.md',
+	'radial-meter': 'references/radial-meter.md',
+	'stat-tiles': 'references/stat-tiles.md',
+	'animated-counter': 'references/animated-counter.md',
+	'confidence-bars': 'references/confidence-bars.md',
+	'timeline-stepper': 'references/timeline-stepper.md',
+	basic: 'references/component-template.js (already the base - no extra recipe)',
 };
 
 function parseArgs(argv) {

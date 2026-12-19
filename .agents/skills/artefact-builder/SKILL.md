@@ -16,8 +16,8 @@ description: >-
 
 # artefact-builder
 
-**Before anything: read `docs/framework-conventions.md`,
-`src/components/README.md`, and `reference/component-styles.md`.**
+**Before anything: read `references/conventions.md`,
+`references/component-contract.md`, and `references/component-styles.md`.**
 
 ## The hard rule: compose from `.box` / `.chip`, don't reinvent them
 
@@ -52,7 +52,7 @@ before `.token-row` existed in the shared vocabulary - import `SHARED_STYLES`
 
 ## Read (detect state)
 
-1. `docs/framework-conventions.md`, `src/components/README.md`,
+1. `references/conventions.md`, `references/component-contract.md`,
    `src/components/deck-element.js` (base-class API).
 2. **`components/`** (repo root) - list its folders (this **is** the manifest;
    `src/components/registry.js` auto-discovers whatever is here, there is no
@@ -76,17 +76,17 @@ before `.token-row` existed in the shared vocabulary - import `SHARED_STYLES`
 
    | Kind (from the purpose) | Recipe |
    |---|---|
-   | chart, graph, plot, data-bound viz | `reference/d3-chart.md` |
-   | concept map, topics/ideas in space, circle packing, zoom-into-a-topic | `reference/d3-circle-pack.md` |
-   | diagram, schematic, layers, flow, boxes-and-arrows, labelled picture | `reference/svg-diagram.md` |
-   | hero title, section-break, one big entrance animation | `reference/gsap-hero.md` |
-   | interactive with its own internal state: quiz, game, tokeniser-style click-through | `reference/alpine-interactive.md` |
-   | 0-100 circular fill, confidence/completion dial | `reference/radial-meter.md` |
-   | a number ticking up to a target on slide arrival | `reference/animated-counter.md` |
-   | row of big numbers with labels (KPI strip) | `reference/stat-tiles.md` |
-   | horizontal pipeline/process walkthrough, "you are here" indicator | `reference/timeline-stepper.md` |
-   | horizontal bars comparing a few labelled values | `reference/confidence-bars.md` |
-   | anything else (badge, card, static widget) | inline from `reference/component-template.js` |
+   | chart, graph, plot, data-bound viz | `references/d3-chart.md` |
+   | concept map, topics/ideas in space, circle packing, zoom-into-a-topic | `references/d3-circle-pack.md` |
+   | diagram, schematic, layers, flow, boxes-and-arrows, labelled picture | `references/svg-diagram.md` |
+   | hero title, section-break, one big entrance animation | `references/gsap-hero.md` |
+   | interactive with its own internal state: quiz, game, tokeniser-style click-through | `references/alpine-interactive.md` |
+   | 0-100 circular fill, confidence/completion dial | `references/radial-meter.md` |
+   | a number ticking up to a target on slide arrival | `references/animated-counter.md` |
+   | row of big numbers with labels (KPI strip) | `references/stat-tiles.md` |
+   | horizontal pipeline/process walkthrough, "you are here" indicator | `references/timeline-stepper.md` |
+   | horizontal bars comparing a few labelled values | `references/confidence-bars.md` |
+   | anything else (badge, card, static widget) | inline from `references/component-template.js` |
 
 ## Write
 
@@ -102,7 +102,7 @@ before `.token-row` existed in the shared vocabulary - import `SHARED_STYLES`
    `stat-tiles`, `timeline-stepper`, `confidence-bars`, or `basic`.) It aborts
    (matching the Read step 2 check) if `components/<name>/` already exists,
    and writes `components/<name>/index.js` (repo root) from
-   `reference/component-template.js` with `<Name>`/`<name>` substituted -
+   `references/component-template.js` with `<Name>`/`<name>` substituted -
    `SHARED_STYLES` is already imported and prepended in the template. Use
    `--dry-run` first if unsure. **Nothing else to register** -
    `src/components/registry.js` auto-discovers it at build time; the script
@@ -141,5 +141,15 @@ primitive, never a raw literal, never per-slide CSS, never a bespoke class pile
 rules - see `component-styles.md`). A component may `import` from `@/lib/*` (GSAP / D3
 / Alpine); keep D3 imports lazy. Alpine markup in a shadow root needs
 `Alpine.initTree(this.shadowRoot)` behind a ready-guard - see
-`reference/alpine-interactive.md`. Say "CSS custom property" / "CSS variable",
+`references/alpine-interactive.md`. Say "CSS custom property" / "CSS variable",
 never "token".
+
+## Reference
+
+Generated from `docs/handbook.md` by `npm run skills` unless marked hand-written.
+
+- [conventions.md](references/conventions.md) - repo layout, cascade layers, the component and slide contracts.
+- [component-contract.md](references/component-contract.md) - the `<deck-*>` contract (base class, registry, shared styles).
+- [custom-property-tiers.md](references/custom-property-tiers.md) - the tier-1 / tier-2 custom properties a component may read.
+- [component-catalogue.md](references/component-catalogue.md) - every existing component and its attributes: check here before building a duplicate.
+- Hand-written recipes: [component-styles.md](references/component-styles.md), [component-template.js](references/component-template.js), and one per kind - [d3-chart.md](references/d3-chart.md), [d3-circle-pack.md](references/d3-circle-pack.md), [svg-diagram.md](references/svg-diagram.md), [gsap-hero.md](references/gsap-hero.md), [alpine-interactive.md](references/alpine-interactive.md), [radial-meter.md](references/radial-meter.md), [animated-counter.md](references/animated-counter.md), [stat-tiles.md](references/stat-tiles.md), [timeline-stepper.md](references/timeline-stepper.md), [confidence-bars.md](references/confidence-bars.md).

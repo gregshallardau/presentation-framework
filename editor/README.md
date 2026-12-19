@@ -162,7 +162,7 @@ it straight away, and nothing reaches disk until you save. Use
 ### Camera
 
 The **Camera** button above the preview (or the *Camera* row of the timeline) is for
-decks that use the slide camera ([`docs/camera.md`](../docs/camera.md)). Turn the
+decks that use the slide camera ([`docs/handbook.md#camera`](../docs/handbook.md#camera)). Turn the
 camera on for a slide with the row's *Camera* switch, which writes `data-camera` on
 the section. Then aim it by clicking:
 
@@ -346,7 +346,7 @@ version (0.52.2) and loaded through its AMD loader. Nothing is bundled.
 
 When a new framework-level `deck.config.js` key appears, add it to `SCHEMA` in
 `scripts/lib/schema.js`. That list drives the Deck form, autocomplete and
-`deck lint` ([`docs/cli.md`](../docs/cli.md#the-deckconfigjs-schema)).
+`deck lint` ([configuration reference](../docs/handbook.md#configuration)).
 
 ## Verification
 

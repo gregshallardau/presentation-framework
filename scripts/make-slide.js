@@ -3,7 +3,7 @@
 // slide-builder's "Procedure - new / structural" (gap-based position
 // resolution, the rebalance-if-exhausted fallback, the file template) so an
 // agent doesn't re-derive that arithmetic from prose every time. It does NOT
-// write slide prose/content - see docs/cheatsheet.md for the body shapes and
+// write slide prose/content - see docs/handbook.md#authoring for the body shapes and
 // slide-builder's SKILL.md for what goes in the stub.
 //
 // Numbering follows slides/README.md: >=3-digit majors, step 10, gap-based -

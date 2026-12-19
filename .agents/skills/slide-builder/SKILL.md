@@ -12,7 +12,7 @@ description: >-
 
 # slide-builder
 
-**Before anything: read `docs/framework-conventions.md` and `docs/cheatsheet.md`.**
+**Before anything: read `references/conventions.md` and `references/authoring.md`.**
 
 ## The one hard rule: compose, never invent classes
 
@@ -57,7 +57,7 @@ layout you need has no utility, it is one of:
 | "I'll put the classes in `deck.css` - that's the proper place" | `deck.css` is the framework's surface, not yours to extend from slide work. |
 | "It's a reusable pattern, it deserves its own classes" | Reusable -> a `<deck-*>` component, or one utility the user approves. Never a family. |
 | "A `<style>` block scoped to `#slug` is fine here" | Only for a genuinely one-off inline artefact (shape 3). A glossary is not that. |
-| "It's a step-by-step build-up over several slides, I'll copy the previous one and add a line" | That's the glossary-wall anti-pattern - use the auto-animate rung technique (`docs/cheatsheet.md` § Step-through across slides) instead. |
+| "It's a step-by-step build-up over several slides, I'll copy the previous one and add a line" | That's the glossary-wall anti-pattern - use the auto-animate rung technique ([`references/authoring.md#authoring-step-through-across-slides-auto-animate-rungs`](references/authoring.md#authoring-step-through-across-slides-auto-animate-rungs)) instead. |
 
 ## Modes
 
@@ -75,7 +75,7 @@ layout you need has no utility, it is one of:
 
 ## Read (detect state)
 
-1. `docs/framework-conventions.md` and `slides/README.md`.
+1. `references/conventions.md` and `references/numbering.md`.
 2. `slides/` listing -> parse every `NN(.M)-<slug>.<ext>` into an ordered model.
 3. `index.html` - confirm `<!-- @slides -->` is present.
 4. **`components/`** (repo root) - **only if** the slide will use a `<deck-*>`
@@ -105,7 +105,7 @@ layout you need has no utility, it is one of:
    ```
 
    ("insert between X and Y" = `--after X` or `--before Y`, either works;
-   "vertical child of N" = `--vertical-of N`.) It implements `slides/README.md`'s
+   "vertical child of N" = `--vertical-of N`.) It implements `references/numbering.md`'s
    gap-based numbering itself: majors are step-10 with gaps left on purpose, so
    most inserts land in the existing gap and touch no other file; only an
    **exhausted gap** (neighbours are consecutive integers, e.g. `020` and `021`)
@@ -115,7 +115,7 @@ layout you need has no utility, it is one of:
    touching disk. It writes a `TODO:`-stub file itself - you do not write the
    initial file by hand.
 2. Replace the script's `TODO:` stub with the real body, from the slide-file
-   shapes in `docs/cheatsheet.md` ("Slide files").
+   shapes in `references/authoring.md#authoring-slide-files`.
    - `.html`: the script already wrote `<section id="<slug>" data-slug="<slug>">`
      - fill in the content, keep the wrapper.
    - `.md`: the script already wrote a heading - replace the `TODO:` bullet with
@@ -182,3 +182,11 @@ bespoke component definition inside a slide - a non-trivial visual becomes a
 this skill - a slide adapts to the framework's surfaces, it does not change them.
 Say "CSS custom property" / "CSS variable", never "token", in any comment or note
 you add. Slide *content* text may use "token" as the user wrote it.
+
+## Reference
+
+Generated from `docs/handbook.md` by `npm run skills` unless marked hand-written.
+
+- [conventions.md](references/conventions.md) - repo layout, slide portability, numbering, vertical stacks, fragments, images.
+- [authoring.md](references/authoring.md) - the slide-file shapes and every tag, class and attribute a slide can use.
+- [numbering.md](references/numbering.md) - the full numbering and insertion rule (`slides/README.md`).

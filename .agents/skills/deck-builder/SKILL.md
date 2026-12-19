@@ -12,8 +12,8 @@ description: >-
 
 # deck-builder
 
-**Before anything: read `docs/framework-conventions.md`, `slides/README.md`,
-`docs/cheatsheet.md`, and `docs/plan-format.md`.**
+**Before anything: read `references/conventions.md`, `references/numbering.md`,
+`references/slide-files.md`, and `references/plan-format.md`.**
 
 ## Inputs
 
@@ -27,8 +27,8 @@ description: >-
 
 ## Read (detect state)
 
-1. `docs/framework-conventions.md`, `slides/README.md`, `docs/cheatsheet.md`,
-   `docs/plan-format.md`.
+1. `references/conventions.md`, `references/numbering.md`, `references/slide-files.md`,
+   `references/plan-format.md`.
 2. The input file.
 3. `slides/` current contents.
 4. `src/components/registry.js` - which `<deck-*>` already exist.
@@ -37,7 +37,7 @@ description: >-
 ## Mode
 
 **Plan mode** iff the input file opens with a `---` frontmatter block (the
-`docs/plan-format.md` schema). Otherwise **outline mode** (headings + bullets).
+`references/plan-format.md` schema). Otherwise **outline mode** (headings + bullets).
 
 ## Procedure
 
@@ -48,9 +48,9 @@ description: >-
      clearly nests); free text under a heading = `TODO:` stub bullets.
    - *Plan mode* - read the frontmatter; each `## Section` = a horizontal section,
      `### ` under it = a vertical child. Per section, note its `intent:` line, its
-     `- ` bullets, and any `artefact:` line (see `docs/plan-format.md`).
+     `- ` bullets, and any `artefact:` line (see `references/plan-format.md`).
 2. **Allocate numbers:** `000-title`, `010-overview`, sections from `020`
-   (zero-padded, step 10 - see `slides/README.md`), vertical children `NN.1`,
+   (zero-padded, step 10 - see `references/numbering.md`), vertical children `NN.1`,
    `NN.2`, ...; in plan mode a final `NN-key-takeaways` after the last section.
 3. **Slug** = kebab-case of the section title.
 4. **Per section:** pick `.md` / `.html` with the `slide-builder` heuristic - or
@@ -76,3 +76,13 @@ Use `slide-builder`'s numbering / slug / portability rules verbatim. Never inlin
 a component definition, never write a section's real prose - stubs only. Say "CSS
 custom property" / "CSS variable", never "token" - but stub *content* may keep
 "token" where the input uses it (in these talks it means a chunk of text).
+
+## Reference
+
+Generated from `docs/handbook.md` by `npm run skills` unless marked hand-written.
+
+- [plan-format.md](references/plan-format.md) - the plan file schema and mode detection.
+- [conventions.md](references/conventions.md) - repo layout, slide portability, numbering, vertical stacks.
+- [numbering.md](references/numbering.md) - the full numbering and insertion rule (`slides/README.md`).
+- [slide-files.md](references/slide-files.md) - the three slide-file shapes a stub can take.
+- [outline-mapping.md](references/outline-mapping.md) (hand-written) - how an outline maps onto slide files.

@@ -70,5 +70,5 @@ A slide file is portable - drop it into any framework deck and it renders - iff:
 Anything that needs a library import must become a registered `<deck-*>` component
 via the `artefact-builder` skill.
 
-See `docs/framework-conventions.md` for the full picture, and `docs/cheatsheet.md`
+See `docs/handbook.md#conventions` for the full picture, and `docs/handbook.md#authoring`
 for the tag / class / knob reference.

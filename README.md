@@ -13,7 +13,7 @@ npm run edit       # the same server + deck studio, a browser editor at /__edito
 npm run build:deck # static export of the current deck -> deck-dist/  (for publishing)
 ```
 
-Everything else goes through one command, `deck` ([`docs/cli.md`](docs/cli.md)):
+Everything else goes through one command, `deck` ([`docs/handbook.md#commands`](docs/handbook.md#commands)):
 
 ```
 npm run deck -- lint      # slides, shared vocabulary and deck.config.js (schema-checked)
@@ -44,7 +44,7 @@ still works - run it after merging an upstream update.
   from deck content (`slides/`, `components/`, `deck.css`). Upstream is the git
   remote `upstream`; `git fetch upstream && git merge upstream/<tag>` won't merge
   cleanly any more (upstream's own layout still has `js/`/`css/`/`plugin/`/... at
-  its root) - see `docs/framework-conventions.md` section 1 for the resolution
+  its root) - see [repo layout](docs/handbook.md#conventions-repo-layout) for the resolution
   procedure.
 - **Entry:** `src/main.js` - the single module (styles -> component registry ->
   Reveal + Notes + Markdown -> GSAP / Alpine). `index.html` carries no `<link>`s;
@@ -117,24 +117,35 @@ skeleton).
 
 ## Docs
 
-- `docs/cheatsheet.md` - authoring reference: what tag / class / attribute to
-  write on a slide, and the knob that restyles it. Start here.
-- `docs/framework-conventions.md` - the architecture in full (custom-property
-  tiers, cascade layers, component + portability contracts, assembly).
+**[`docs/handbook.md`](docs/handbook.md)** is the one guide, for people and agents:
+[getting started](docs/handbook.md#getting-started), [conventions](docs/handbook.md#conventions),
+[authoring slides](docs/handbook.md#authoring), [charts and diagrams](docs/handbook.md#components),
+the [slide camera](docs/handbook.md#camera), [themes](docs/handbook.md#themes),
+[plans](docs/handbook.md#planning), and the [command](docs/handbook.md#commands) and
+[configuration](docs/handbook.md#configuration) references. [`docs/README.md`](docs/README.md)
+indexes it with the guides that live beside their code.
 
 ## Authoring skills
 
-`.agents/skills/`, roughly in workflow order:
+[`.agents/skills/`](.agents/skills/README.md) splits the handbook into task-sized
+[Agent Skills](https://agentskills.io) (linked as `.claude/skills` for Claude Code), roughly in
+workflow order:
 
 - `presentation-planner` - Q&A interview -> `presentation-plan.md` (a brief + a
   section outline)
 - `deck-builder` - a plan or an outline -> `slides/` stubs (title, overview,
   a stub per section, closing takeaways)
 - `slide-builder` - add / edit / reorder / renumber individual slides
-- `artefact-builder` - a reusable `<deck-*>` component (chart, diagram, hero)
+- `deck-charts` - a chart or diagram on a slide (Vega-Lite, Mermaid, `<deck-chart-*>`)
+- `deck-camera` - fragments, auto-animate rungs, camera moves, `<deck-zoom-story>`
+- `artefact-builder` - a new reusable `<deck-*>` component (chart, diagram, hero)
 - `skin-builder` - a `[data-theme]` brand skin
+- `upgrade-slide` - bring an older slide onto the current `deck.css` utilities
+- `deck-setup` - install, run, configure, check and publish
 
-Each reads `docs/framework-conventions.md` first.
+Each skill is a hand-written recipe plus the handbook sections it needs, regenerated with
+`npm run skills`; `npm run skills -- --install <folder>` links them into another agent's skills
+folder.
 
 ## Deviations from a plain reveal.js 6.0.1 checkout
 

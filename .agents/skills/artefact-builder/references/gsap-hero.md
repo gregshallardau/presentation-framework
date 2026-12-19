@@ -4,7 +4,7 @@ For **one big choreographed entrance** - a title building in, a section divider,
 a headline whose words stagger up. One timeline, plays when the slide arrives.
 
 Not for: step-by-step in-slide reveals - those are Reveal **fragments**
-(`class="fragment"`, see `docs/cheatsheet.md`), never GSAP. Not for reactive
+(`class="fragment"`, see `docs/handbook.md#authoring`), never GSAP. Not for reactive
 demos (`alpine-interactive.md`).
 
 ## Pattern

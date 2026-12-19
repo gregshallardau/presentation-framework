@@ -1,5 +1,5 @@
 /**
- * Camera tools for deck studio: see and aim the slide camera (docs/camera.md).
+ * Camera tools for deck studio: see and aim the slide camera (docs/handbook.md#camera).
  *
  * Director view parks the real camera at home, so the preview shows the whole
  * slide, and draws what the camera sees on top:
