@@ -4,11 +4,11 @@
 // `import.meta.glob('/components/*/index.js', { eager: true })` finds
 // whatever is on disk - there is nothing to hand-edit): the existing-component
 // collision check, and the components/<name>/index.js skeleton from
-// .claude/skills/artefact-builder/reference/component-template.js.
+// .agents/skills/artefact-builder/reference/component-template.js.
 //
 // It does NOT generate kind-specific behaviour (a real D3 chart, an SVG
 // diagram, etc.) - that's a creative/domain step. After running this, read
-// the matching recipe in .claude/skills/artefact-builder/reference/ and
+// the matching recipe in .agents/skills/artefact-builder/reference/ and
 // flesh out render()/static styles in the new index.js.
 //
 // Usage:
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS_DIR = resolve(root, 'components'); // repo root - deck content, per src/components/README.md
-const TEMPLATE_PATH = resolve(root, '.claude/skills/artefact-builder/reference/component-template.js');
+const TEMPLATE_PATH = resolve(root, '.agents/skills/artefact-builder/reference/component-template.js');
 
 const RECIPES = {
 	chart: 'reference/d3-chart.md',
@@ -92,6 +92,6 @@ mkdirSync(componentDir, { recursive: true });
 writeFileSync(indexPath, indexContent, 'utf8');
 
 console.log(`\n✓ created components/${name}/index.js (tag <${tag}>)`);
-console.log(`\nNext: read .claude/skills/artefact-builder/${RECIPES[args.kind]} and flesh out`);
+console.log(`\nNext: read .agents/skills/artefact-builder/${RECIPES[args.kind]} and flesh out`);
 console.log(`render() / static styles in components/${name}/index.js. SHARED_STYLES is already`);
 console.log(`prepended - pull any other shared visual pieces from it too, never re-declare them.`);

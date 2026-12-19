@@ -16,20 +16,52 @@ import { CONFIG_FILE, lintConfig } from './lib/schema.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/**
+ * Every command, for `deck help` and for the docs test
+ * (scripts/lib/docs-coverage.test.js), which fails when one of these, or one
+ * of its flags, is missing from docs/cli.md.
+ */
+export const COMMANDS = [
+	{
+		name: 'start',
+		aliases: ['dev'],
+		usage: 'start',
+		summary: 'dev server for the deck (http://localhost:8000)',
+	},
+	{ name: 'edit', usage: 'edit', summary: 'dev server + deck studio (/__editor/)' },
+	{ name: 'build', usage: 'build', summary: 'static export of the deck -> deck-dist/' },
+	{
+		name: 'lint',
+		usage: 'lint [--json]',
+		flags: ['--json'],
+		summary: `check slides, shared vocabulary and ${CONFIG_FILE}`,
+	},
+	{
+		name: 'test',
+		usage: 'test [--browser]',
+		flags: ['--browser'],
+		summary: 'every test suite; --browser adds the deck studio smoke test',
+	},
+	{
+		name: 'new slide',
+		usage: 'new slide <options>',
+		summary: 'scaffold a slide (see `deck new slide --help`)',
+	},
+	{
+		name: 'new component',
+		usage: 'new component <opts>',
+		summary: 'scaffold a <deck-*> component (see `deck new component --help`)',
+	},
+	{ name: 'doctor', usage: 'doctor', summary: 'check Node, dependencies and the optional browser' },
+	{ name: 'help', usage: 'help', summary: 'this text' },
+];
+
 const HELP = `deck - presentation-framework command line
 
 Usage: npm run deck -- <command> [options]
 
 Commands:
-  start                 dev server for the deck (http://localhost:8000)
-  edit                  dev server + deck studio (/__editor/)
-  build                 static export of the deck -> deck-dist/
-  lint [--json]         check slides, shared vocabulary and ${CONFIG_FILE}
-  test [--browser]      every test suite; --browser adds the deck studio smoke test
-  new slide <options>   scaffold a slide (options: see \`deck new slide --help\`)
-  new component <opts>  scaffold a <deck-*> component (see \`deck new component --help\`)
-  doctor                check Node, dependencies and the optional browser
-  help                  this text
+${COMMANDS.map((c) => `  ${c.usage.padEnd(22)}${c.summary}`).join('\n')}
 
 Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
 

@@ -11,7 +11,7 @@
 // On drift: fix shared-styles.js to match deck.css, never the reverse -
 // deck.css is the source of truth a deck author actually edits.
 //
-// .claude/skills/artefact-builder/reference/component-styles.md is pure human
+// .agents/skills/artefact-builder/reference/component-styles.md is pure human
 // documentation of shared-styles.js (components import the real file, never
 // copy from the doc) - not checked here, since it holds no CSS of its own.
 

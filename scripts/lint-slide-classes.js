@@ -1,5 +1,5 @@
 // Executable version of slide-builder's "Portability lint" class/tag/var rules
-// (.claude/skills/slide-builder/SKILL.md). Catches exactly the failure mode
+// (.agents/skills/slide-builder/SKILL.md). Catches exactly the failure mode
 // found in the real deck ai-training-101-v2: a `.title-slide` class was
 // referenced in a slide but never defined anywhere, so it silently did
 // nothing - nothing caught it because the check only ever existed as prose

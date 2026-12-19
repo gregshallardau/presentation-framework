@@ -12,14 +12,22 @@ components live in the root-level `components/` (alongside `slides/`,
 `deck.css`, `deck.config.js`); `src/components/` holds only the base class,
 registry, and shared style vocabulary those components import.
 
-If your tooling supports loading a named skill from `.claude/skills/`, prefer
-that over reading files by hand - each of the four below states its own
-trigger conditions and procedure:
+The skills live in `.agents/skills/` (tool-neutral); `.claude/skills` is a
+link to that folder so Claude Code finds them. If your tooling supports loading
+a named skill, prefer that over reading files by hand - each of the six below
+states its own trigger conditions and procedure:
 
+- **`presentation-planner`** - plan a talk (goal, length, structure, which slides need a visual) before it is built.
 - **`slide-builder`** - add, insert, reorder, renumber, or split a slide in `slides/`.
 - **`artefact-builder`** - define a new reusable `<deck-*>` custom element.
 - **`deck-builder`** - scaffold a whole new deck from an outline.
 - **`skin-builder`** - add a re-skin (`[data-theme]` block) from brand input.
+- **`upgrade-slide`** - audit one slide at a time against the current `deck.css` utilities and replace hand-rolled styles.
+
+Every feature is documented before it ships: `npm test` fails when a
+`deck.config.js` key, `deck` command or flag, npm script, `<deck-*>` component
+or attribute, guide or skill is undocumented, or a relative link is broken
+(`scripts/lib/docs-coverage.test.js`). Update the docs in the same change.
 
 **One command: `deck`** (`scripts/deck.js`, reference in
 [`docs/cli.md`](docs/cli.md)). `npm run deck -- lint` checks slides, the shared

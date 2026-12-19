@@ -124,7 +124,7 @@ skeleton).
 
 ## Authoring skills
 
-`.claude/skills/`, roughly in workflow order:
+`.agents/skills/`, roughly in workflow order:
 
 - `presentation-planner` - Q&A interview -> `presentation-plan.md` (a brief + a
   section outline)

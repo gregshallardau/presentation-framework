@@ -37,7 +37,7 @@ components/                  THIS DECK'S CONTENT (repo root, alongside slides/, 
   Prepend `SHARED_STYLES` (`@/components/shared-styles.js`) for anything in the
   shared vocabulary (`.chip`, `.box`, `.btn`, `.meter`, `.note`, `.row`/`.col`,
   colour modifiers) - **import it, never copy its rules** (see
-  `.claude/skills/artefact-builder/reference/component-styles.md`).
+  `.agents/skills/artefact-builder/reference/component-styles.md`).
 - **Consume tier-2 semantic custom properties only** - `var(--bg)` / `var(--fg)` / `var(--muted)` / `var(--line)`,
   `var(--primary*)`, `var(--space-*)`, `var(--radius-*)`, `var(--motion-*)`,
   `var(--font-*)`, plus Reveal's `var(--r-*)`. Never a tier-1 primitive, never a
@@ -82,4 +82,4 @@ customElements.define(DeckHeroTitle.tag, DeckHeroTitle);
 ```
 
 The `artefact-builder` skill generates components against this contract - see
-`.claude/skills/artefact-builder/`.
+`.agents/skills/artefact-builder/`.

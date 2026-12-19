@@ -11,7 +11,7 @@
  *
  * Semantic custom properties only (same tier-2 set deck.css itself reads),
  * so this still follows a [data-theme] re-skin. Documented for humans in
- * `.claude/skills/artefact-builder/reference/component-styles.md`.
+ * `.agents/skills/artefact-builder/reference/component-styles.md`.
  */
 export const SHARED_STYLES = `
 	:host { display: block; color: var(--fg); font: inherit; }

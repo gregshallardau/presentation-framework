@@ -23,13 +23,16 @@ Also worth knowing:
 - **`slides/README.md`** - the slide numbering + portability contract in full.
 - **`src/components/README.md`** - the `<deck-*>` component contract (framework
   machinery: base class, registry, shared styles).
-- **`components/README.md`** (repo root) - where this deck's own `<deck-*>`
+- **[`components/README.md`](../components/README.md)** (repo root) - the catalogue of
+  every `<deck-*>` component and its attributes, and where this deck's own `<deck-*>`
   implementations live, and how that differs from `src/components/`.
 
-Authoring skills (in `.claude/skills/`), in workflow order: `presentation-planner`
-(interview -> `presentation-plan.md`) -> `deck-builder` (plan/outline ->
-`slides/` stubs) -> `slide-builder` (per-slide edits), with `artefact-builder`
-(`<deck-*>` components) and `skin-builder` (`[data-theme]` skins) alongside.
+Authoring skills (in `.agents/skills/`, linked as `.claude/skills` for Claude
+Code), in workflow order: `presentation-planner` (interview ->
+`presentation-plan.md`) -> `deck-builder` (plan/outline -> `slides/` stubs) ->
+`slide-builder` (per-slide edits), with `artefact-builder` (`<deck-*>`
+components) and `skin-builder` (`[data-theme]` skins) alongside, and
+`upgrade-slide` to bring an older slide onto the current `deck.css` utilities.
 
 `artefact-builder` builds each `<deck-*>` from a kind recipe in its `reference/`
 folder (`d3-chart`, `d3-circle-pack`, `svg-diagram`, `gsap-hero`,
