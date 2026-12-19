@@ -1250,9 +1250,10 @@ camera), `scripts/lib/` (the schema and this command) and `editor/tests/` (deck 
 needs a Chromium for `playwright-core`: set `CHROMIUM_PATH`, or run
 `npx playwright-core install chromium` once. `deck doctor` reports whether one is found.
 
-Reveal's own QUnit suite is `npm run test:vendor` (headless Chrome through Puppeteer, which
-`npm ci` installs). CI runs it; locally it matters after upgrading the vendored Reveal. Its
-MathJax test loads MathJax from cdn.jsdelivr.net, so it times out offline.
+Reveal's own QUnit suite is `npm run test:vendor`. It runs in the same `playwright-core`
+Chromium as the smoke test (`CHROMIUM_PATH`, or `npx playwright-core install chromium`). CI
+runs it; locally it matters after upgrading the vendored Reveal. Its MathJax test loads MathJax
+from cdn.jsdelivr.net, so four of its assertions fail offline.
 
 <a id="commands-npm-scripts"></a>
 

@@ -121,13 +121,12 @@
 	},
 	"devDependencies": {
 		"fitty": "^2.4.2",
-		"glob": "^13.0.6",
+		"glob": "^15.0.9",
 		"highlight.js": "^11.11.1",
 		"jszip": "^3.10.1",
 		"marked": "^17.0.5",
 		"marked-smartypants": "^1.1.11",
 		"monaco-editor": "0.52.2",
-		"node-qunit-puppeteer": "^2.2.1",
 		"playwright-core": "1.56.1",
 		"qunit": "^2.25.0",
 		"sass": "^1.98.0",
@@ -136,8 +135,9 @@
 		"vite-plugin-dts": "^4.5.4"
 	},
 	"overrides": {
-		"@microsoft/api-extractor": {
-			"minimatch": "10.2.4"
+		"semver": "^7.8.6",
+		"@vue/language-core": {
+			"minimatch": "^11.0.19"
 		}
 	}
 }

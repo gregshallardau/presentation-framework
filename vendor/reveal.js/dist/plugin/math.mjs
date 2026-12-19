@@ -1,4 +1,4 @@
-//#region vendor/reveal.js/plugin/math/katex.js
+// vendor/reveal.js/plugin/math/katex.js
 var e = () => {
 	let e, t = {
 		version: "latest",
@@ -131,32 +131,31 @@ var e = () => {
 				});
 			} }
 		};
-		function n(e, t) {
-			let n = document.createElement("script");
-			n.type = "text/javascript", n.id = "MathJax-script", n.src = e, n.async = !0, n.onload = () => {
-				typeof t == "function" && (t.call(), t = null);
-			}, document.head.appendChild(n);
-		}
 		return {
 			id: "mathjax3",
-			init: function(r) {
-				e = r;
-				let i = e.getConfig().mathjax3 || {}, a = {
+			init: function(n) {
+				e = n;
+				let r = e.getConfig().mathjax3 || {}, i = {
 					...t,
-					...i
+					...r
 				};
-				a.tex = {
+				i.tex = {
 					...t.tex,
-					...i.tex
-				}, a.options = {
+					...r.tex
+				}, i.options = {
 					...t.options,
-					...i.options
-				}, a.startup = {
+					...r.options
+				}, i.startup = {
 					...t.startup,
-					...i.startup
+					...r.startup
 				};
-				let o = a.mathjax || "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
-				a.mathjax = null, window.MathJax = a, n(o, function() {
+				let a = i.mathjax || "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
+				i.mathjax = null, window.MathJax = i, function(e, t) {
+					let n = document.createElement("script");
+					n.type = "text/javascript", n.id = "MathJax-script", n.src = e, n.async = !0, n.onload = () => {
+						typeof t == "function" && (t.call(), t = null);
+					}, document.head.appendChild(n);
+				}(a, function() {
 					e.addEventListener("slidechanged", function(e) {
 						MathJax.typeset();
 					});
@@ -181,32 +180,31 @@ var e = () => {
 				});
 			} }
 		};
-		function n(e, t) {
-			let n = document.createElement("script");
-			n.type = "text/javascript", n.id = "MathJax-script", n.src = e, n.async = !0, n.onload = () => {
-				typeof t == "function" && (t.call(), t = null);
-			}, document.head.appendChild(n);
-		}
 		return {
 			id: "mathjax4",
-			init: function(r) {
-				e = r;
-				let i = e.getConfig().mathjax4 || {}, a = {
+			init: function(n) {
+				e = n;
+				let r = e.getConfig().mathjax4 || {}, i = {
 					...t,
-					...i
+					...r
 				};
-				a.tex = {
+				i.tex = {
 					...t.tex,
-					...i.tex
-				}, a.options = {
+					...r.tex
+				}, i.options = {
 					...t.options,
-					...i.options
-				}, a.startup = {
+					...r.options
+				}, i.startup = {
 					...t.startup,
-					...i.startup
+					...r.startup
 				};
-				let o = a.mathjax || "https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js";
-				a.mathjax = null, window.MathJax = a, n(o, function() {
+				let a = i.mathjax || "https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js";
+				i.mathjax = null, window.MathJax = i, function(e, t) {
+					let n = document.createElement("script");
+					n.type = "text/javascript", n.id = "MathJax-script", n.src = e, n.async = !0, n.onload = () => {
+						typeof t == "function" && (t.call(), t = null);
+					}, document.head.appendChild(n);
+				}(a, function() {
 					MathJax.startup.promise.then(() => {
 						MathJax.typeset(), e.addEventListener("slidechanged", function(e) {
 							MathJax.typeset();
@@ -217,5 +215,4 @@ var e = () => {
 		};
 	}
 });
-//#endregion
 export { n as default };

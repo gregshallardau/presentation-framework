@@ -1,101 +1,110 @@
+// Runs reveal.js's own QUnit suite (vendor/reveal.js/test/*.html) in headless
+// Chromium through playwright-core - the same browser deck studio's smoke test
+// uses. Set CHROMIUM_PATH to a Chromium executable, or run
+// `npx playwright-core install chromium` once.
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
-import { glob } from 'glob';
-import { runQunitPuppeteer, printFailedTests } from 'node-qunit-puppeteer';
+import { globSync } from 'glob';
+import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { aliases } from '../../../build/aliases.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = dirname(fileURLToPath(import.meta.url));
 // Served from the repo root so the framework's aliases (reveal.js, reveal.css, …) apply.
 const root = resolve(__dirname, '../../..');
+const testFiles = globSync('vendor/reveal.js/test/*.html', { cwd: root }).sort();
+const TIMEOUT = 30000;
 
-const testFiles = glob.sync('vendor/reveal.js/test/*.html', { cwd: root });
-const isCI = process.env.CI === 'true' || process.env.CI === '1';
-const puppeteerArgs = [
-	'--allow-file-access-from-files',
-	...( isCI ? [ '--no-sandbox', '--disable-setuid-sandbox' ] : [] )
-];
+const green = (s) => `\x1b[32m${s}\x1b[39m`;
+const red = (s) => `\x1b[31m${s}\x1b[39m`;
+const dim = (s) => `\x1b[2m${s}\x1b[22m`;
 
-const combinedResults = { passed: 0, failed: 0, total: 0, runtime: 0, errors: 0 };
-
-// Create and start Vite server (root = project root)
-const startServer = async () => {
-	const server = await createServer({
-		root,
-		configFile: false,
-		resolve: { alias: aliases },
-		server: {
-			port: 8009
+// Hooks QUnit the moment the page defines it, before any test is queued.
+function hookQUnit(testTimeout) {
+	let qunit;
+	Object.defineProperty(window, 'QUnit', {
+		configurable: true,
+		get: () => qunit,
+		set(value) {
+			qunit = value;
+			value.config.testTimeout = testTimeout;
+			value.log((d) => {
+				if (!d.result)
+					window.__qunitFail({
+						name: `${d.module} > ${d.name}`,
+						message: d.message || '',
+						expected: String(d.expected),
+						actual: String(d.actual),
+						source: (d.source || '').trim().split('\n')[0],
+					});
+			});
+			value.done((stats) => window.__qunitDone(stats));
 		},
 	});
+}
+
+async function runFile(browser, baseUrl, file) {
+	const page = await browser.newPage();
+	const failures = [];
+	let finish;
+	let timer;
+	const done = new Promise((resolveDone, reject) => {
+		finish = resolveDone;
+		timer = setTimeout(() => reject(new Error(`did not finish in ${TIMEOUT}ms`)), TIMEOUT);
+	});
+	try {
+		await page.exposeFunction('__qunitDone', (stats) => finish(stats));
+		await page.exposeFunction('__qunitFail', (f) => failures.push(f));
+		await page.addInitScript(hookQUnit, TIMEOUT);
+		await page.goto(new URL(file, baseUrl).href);
+		return { stats: await done, failures };
+	} finally {
+		clearTimeout(timer);
+		await page.close();
+	}
+}
+
+const server = await createServer({
+	root,
+	configFile: false,
+	logLevel: 'warn',
+	resolve: { alias: aliases },
+	server: { port: 8009 },
+});
+let browser;
+const total = { passed: 0, failed: 0, total: 0, runtime: 0, errors: 0 };
+try {
 	await server.listen();
-
-	const baseUrl = server.resolvedUrls?.local?.[0] || 'http://127.0.0.1:8009/';
-	return { server, baseUrl };
-};
-
-// Run tests
-const runTests = async (baseUrl) => {
+	const baseUrl = server.resolvedUrls?.local?.[0] || 'http://localhost:8009/';
+	browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 	await Promise.all(
 		testFiles.map(async (file) => {
-			const qunitArgs = {
-				targetUrl: new URL(file, baseUrl).href,
-				timeout: 30000,
-				redirectConsole: false,
-				puppeteerArgs,
-			};
-
 			try {
-				const result = await runQunitPuppeteer(qunitArgs);
-				combinedResults.passed += result.stats.passed;
-				combinedResults.failed += result.stats.failed;
-				combinedResults.total += result.stats.total;
-				combinedResults.runtime += result.stats.runtime;
-
-				if (result.stats.failed > 0) {
-					console.log(
-						`${'!'} ${file} [${result.stats.passed}/${result.stats.total}] in ${
-							result.stats.runtime
-						}ms`.red
-					);
-					printFailedTests(result, console);
-				} else {
-					console.log(
-						`${'✔'} ${file} [${result.stats.passed}/${result.stats.total}] in ${
-							result.stats.runtime
-						}ms`.green
-					);
+				const { stats, failures } = await runFile(browser, baseUrl, file);
+				total.passed += stats.passed;
+				total.failed += stats.failed;
+				total.total += stats.total;
+				total.runtime += stats.runtime;
+				const line = `${file} [${stats.passed}/${stats.total}] in ${stats.runtime}ms`;
+				console.log(stats.failed ? red(`✗ ${line}`) : green(`✔ ${line}`));
+				for (const f of failures) {
+					console.log(red(`    ${f.name}: ${f.message}`));
+					console.log(dim(`      expected ${f.expected}, actual ${f.actual} ${f.source}`));
 				}
 			} catch (error) {
-				combinedResults.errors += 1;
-				console.error(`Error running tests for ${file}:`, error);
+				total.errors += 1;
+				console.error(red(`✗ ${file}: ${error.message}`));
 			}
 		})
 	);
-
 	console.log(
-		`\n${combinedResults.passed}/${combinedResults.total} tests passed, ${combinedResults.failed} failed, ${combinedResults.errors} errors, ${combinedResults.runtime}ms runtime`
+		`\n${total.passed}/${total.total} tests passed, ${total.failed} failed, ${total.errors} errors, ${total.runtime}ms runtime`
 	);
-
-	return combinedResults.failed > 0 || combinedResults.errors > 0 ? 1 : 0;
-};
-
-// Main execution
-(async () => {
-	let server;
-
-	try {
-		const startedServer = await startServer();
-		server = startedServer.server;
-
-		process.exitCode = await runTests(startedServer.baseUrl);
-	} catch (error) {
-		console.error('An error occurred:', error);
-		process.exitCode = 1;
-	} finally {
-		if (server) {
-			await server.close();
-		}
-	}
-})();
+	process.exitCode = total.failed || total.errors ? 1 : 0;
+} catch (error) {
+	console.error('An error occurred:', error);
+	process.exitCode = 1;
+} finally {
+	await browser?.close();
+	await server.close();
+}

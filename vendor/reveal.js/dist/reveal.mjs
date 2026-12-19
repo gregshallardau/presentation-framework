@@ -1,4 +1,4 @@
-//#region vendor/reveal.js/js/utils/util.ts
+// vendor/reveal.js/js/utils/util.ts
 var e = (e, t) => {
 	for (let n in t) e[n] = t[n];
 	return e;
@@ -136,9 +136,9 @@ var _ = /android/gi.test(h), v = function(e) {
 			return function() {
 				return e.active = !1;
 			};
-		}, S = function(e) {
+		}, ee = function(e) {
 			e.observeMutations && (e.observer = new MutationObserver(v(e, r)), e.observer.observe(e.element, e.observeMutations));
-		}, ee = {
+		}, S = {
 			minSize: 16,
 			maxSize: 512,
 			multiLine: !0,
@@ -147,18 +147,18 @@ var _ = /android/gi.test(h), v = function(e) {
 				childList: !0,
 				characterData: !0
 			}
-		}, C = null, w = function() {
-			e.clearTimeout(C), C = e.setTimeout(l(i), E.observeWindowDelay);
-		}, te = ["resize", "orientationchange"];
-		return Object.defineProperty(E, "observeWindow", { set: function(t) {
+		}, C = null, te = function() {
+			e.clearTimeout(C), C = e.setTimeout(l(i), T.observeWindowDelay);
+		}, w = ["resize", "orientationchange"];
+		return Object.defineProperty(T, "observeWindow", { set: function(t) {
 			var n = `${t ? "add" : "remove"}EventListener`;
-			te.forEach((function(t) {
-				e[n](t, w);
+			w.forEach((function(t) {
+				e[n](t, te);
 			}));
-		} }), E.observeWindow = !0, E.observeWindowDelay = 100, E.fitAll = l(a), E;
+		} }), T.observeWindow = !0, T.observeWindowDelay = 100, T.fitAll = l(a), T;
 	}
-	function T(e, t) {
-		var n = Object.assign({}, ee, t), r = e.map((function(e) {
+	function ne(e, t) {
+		var n = Object.assign({}, S, t), r = e.map((function(e) {
 			var t = Object.assign({}, n, {
 				element: e,
 				active: !0
@@ -168,7 +168,7 @@ var _ = /android/gi.test(h), v = function(e) {
 					whiteSpace: e.element.style.whiteSpace,
 					display: e.element.style.display,
 					fontSize: e.element.style.fontSize
-				}, S(e), e.newbie = !0, e.dirty = !0, o.push(e);
+				}, ee(e), e.newbie = !0, e.dirty = !0, o.push(e);
 			}(t), {
 				element: e,
 				fit: v(t, a),
@@ -179,13 +179,12 @@ var _ = /android/gi.test(h), v = function(e) {
 		}));
 		return c(), r;
 	}
-	function E(e) {
+	function T(e) {
 		var n = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
-		return typeof e == "string" ? T(t(document.querySelectorAll(e)), n) : T([e], n)[0];
+		return typeof e == "string" ? ne(t(document.querySelectorAll(e)), n) : ne([e], n)[0];
 	}
 }(typeof window > "u" ? null : window);
-//#endregion
-//#region \0@oxc-project+runtime@0.124.0/helpers/typeof.js
+// \0@oxc-project+runtime@0.163.0/helpers/esm/typeof.js
 function y(e) {
 	"@babel/helpers - typeof";
 	return y = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
@@ -194,47 +193,41 @@ function y(e) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
 	}, y(e);
 }
-//#endregion
-//#region \0@oxc-project+runtime@0.124.0/helpers/toPrimitive.js
+// \0@oxc-project+runtime@0.163.0/helpers/esm/toPrimitive.js
 function b(e, t) {
 	if (y(e) != "object" || !e) return e;
-	var n = e[Symbol.toPrimitive];
-	if (n !== void 0) {
+	var n;
+	if (typeof Symbol < "u" && (n = e[Symbol.toPrimitive]) !== void 0) {
 		var r = n.call(e, t || "default");
 		if (y(r) != "object") return r;
 		throw TypeError("@@toPrimitive must return a primitive value.");
 	}
 	return (t === "string" ? String : Number)(e);
 }
-//#endregion
-//#region \0@oxc-project+runtime@0.124.0/helpers/toPropertyKey.js
-function x(e) {
-	var t = b(e, "string");
-	return y(t) == "symbol" ? t : t + "";
-}
-//#endregion
-//#region \0@oxc-project+runtime@0.124.0/helpers/defineProperty.js
-function S(e, t, n) {
-	return (t = x(t)) in e ? Object.defineProperty(e, t, {
+// \0@oxc-project+runtime@0.163.0/helpers/esm/defineProperty.js
+function x(e, t, n) {
+	return (t = function(e) {
+		var t = b(e, "string");
+		return y(t) == "symbol" ? t : t + "";
+	}(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-//#endregion
-//#region vendor/reveal.js/js/controllers/slidecontent.js
+// vendor/reveal.js/js/controllers/slidecontent.js
 var ee = class {
 	constructor(e) {
-		S(this, "allowedToPlayAudio", null), this.Reveal = e, this.startEmbeddedMedia = this.startEmbeddedMedia.bind(this), this.startEmbeddedIframe = this.startEmbeddedIframe.bind(this), this.preventIframeAutoFocus = this.preventIframeAutoFocus.bind(this), this.ensureMobileMediaPlaying = this.ensureMobileMediaPlaying.bind(this), this.failedAudioPlaybackTargets = /* @__PURE__ */ new Set(), this.failedVideoPlaybackTargets = /* @__PURE__ */ new Set(), this.failedMutedVideoPlaybackTargets = /* @__PURE__ */ new Set(), this.renderMediaPlayButton();
+		x(this, "allowedToPlayAudio", null), this.Reveal = e, this.startEmbeddedMedia = this.startEmbeddedMedia.bind(this), this.startEmbeddedIframe = this.startEmbeddedIframe.bind(this), this.preventIframeAutoFocus = this.preventIframeAutoFocus.bind(this), this.ensureMobileMediaPlaying = this.ensureMobileMediaPlaying.bind(this), this.failedAudioPlaybackTargets = /* @__PURE__ */ new Set(), this.failedVideoPlaybackTargets = /* @__PURE__ */ new Set(), this.failedMutedVideoPlaybackTargets = /* @__PURE__ */ new Set(), this.renderMediaPlayButton();
 	}
 	renderMediaPlayButton() {
 		this.mediaPlayButton = document.createElement("button"), this.mediaPlayButton.className = "r-overlay-button r-media-play-button", this.mediaPlayButton.addEventListener("click", () => {
-			this.resetTemporarilyMutedMedia(), new Set([
+			this.resetTemporarilyMutedMedia(), (/* @__PURE__ */ new Set([
 				...this.failedAudioPlaybackTargets,
 				...this.failedVideoPlaybackTargets,
 				...this.failedMutedVideoPlaybackTargets
-			]).forEach((e) => {
+			])).forEach((e) => {
 				this.startEmbeddedMedia({ target: e });
 			}), this.clearMediaPlaybackErrors();
 		});
@@ -328,9 +321,9 @@ var ee = class {
 					e.readyState > 1 ? this.startEmbeddedMedia({ target: e }) : g ? (e.addEventListener("canplay", this.ensureMobileMediaPlaying), this.playMediaElement(e)) : (e.removeEventListener("loadeddata", this.startEmbeddedMedia), e.addEventListener("loadeddata", this.startEmbeddedMedia));
 				}
 			}), n || (t(e, "iframe[src]").forEach((e) => {
-				o(e, ".fragment") && !o(e, ".fragment.visible") || this.startEmbeddedIframe({ target: e });
+				(!o(e, ".fragment") || o(e, ".fragment.visible")) && this.startEmbeddedIframe({ target: e });
 			}), t(e, "iframe[data-src]").forEach((e) => {
-				o(e, ".fragment") && !o(e, ".fragment.visible") || e.getAttribute("src") !== e.getAttribute("data-src") && (e.removeEventListener("load", this.startEmbeddedIframe), e.addEventListener("load", this.startEmbeddedIframe), e.setAttribute("src", e.getAttribute("data-src")));
+				(!o(e, ".fragment") || o(e, ".fragment.visible")) && e.getAttribute("src") !== e.getAttribute("data-src") && (e.removeEventListener("load", this.startEmbeddedIframe), e.addEventListener("load", this.startEmbeddedIframe), e.setAttribute("src", e.getAttribute("data-src")));
 			}));
 		}
 	}
@@ -350,13 +343,15 @@ var ee = class {
 		t && typeof t.catch == "function" && t.then(() => {
 			e.muted || (this.allowedToPlayAudio = !0);
 		}).catch((t) => {
-			if (t.name === "NotAllowedError") if (this.allowedToPlayAudio = !1, e.tagName === "VIDEO") {
-				this.onVideoPlaybackNotAllowed(e);
-				let t = !!o(e, "html"), n = !!o(e, ".present"), r = e.muted;
-				t && n && !r && (e.setAttribute("data-muted-by-reveal", "true"), e.muted = !0, e.play().catch(() => {
-					this.onMutedVideoPlaybackNotAllowed(e);
-				}));
-			} else e.tagName === "AUDIO" && this.onAudioPlaybackNotAllowed(e);
+			if (t.name === "NotAllowedError") {
+				if (this.allowedToPlayAudio = !1, e.tagName === "VIDEO") {
+					this.onVideoPlaybackNotAllowed(e);
+					let t = !!o(e, "html"), n = !!o(e, ".present"), r = e.muted;
+					t && n && !r && (e.setAttribute("data-muted-by-reveal", "true"), e.muted = !0, e.play().catch(() => {
+						this.onMutedVideoPlaybackNotAllowed(e);
+					}));
+				} else e.tagName === "AUDIO" && this.onAudioPlaybackNotAllowed(e);
+			}
 		});
 	}
 	startEmbeddedIframe(e) {
@@ -399,11 +394,11 @@ var ee = class {
 		this.failedMutedVideoPlaybackTargets.add(e), this.showPlayOrUnmuteButton();
 	}
 	resetTemporarilyMutedMedia() {
-		new Set([
+		(/* @__PURE__ */ new Set([
 			...this.failedAudioPlaybackTargets,
 			...this.failedVideoPlaybackTargets,
 			...this.failedMutedVideoPlaybackTargets
-		]).forEach((e) => {
+		])).forEach((e) => {
 			e.hasAttribute("data-muted-by-reveal") && (e.muted = !1, e.removeAttribute("data-muted-by-reveal"));
 		});
 	}
@@ -422,7 +417,7 @@ var ee = class {
 	afterSlideChanged() {
 		this.clearMediaPlaybackErrors();
 	}
-}, C = ".slides section", w = ".slides>section", te = ".slides>section.present>section", T = ".backgrounds>.slide-background", E = /registerPlugin|registerKeyboardShortcut|addKeyBinding|addEventListener|showPreview|previewIframe/, ne = class {
+}, S = ".slides section", C = ".slides>section", te = ".slides>section.present>section", w = ".backgrounds>.slide-background", ne = /registerPlugin|registerKeyboardShortcut|addKeyBinding|addEventListener|showPreview|previewIframe/, T = class {
 	constructor(e) {
 		this.Reveal = e;
 	}
@@ -524,7 +519,7 @@ var ee = class {
 	onBlur() {
 		setTimeout(() => this.hide(), 1);
 	}
-}, D = (e) => {
+}, E = (e) => {
 	let t = e.match(/^#([0-9a-f]{3})$/i);
 	if (t && t[1]) {
 		let e = t[1];
@@ -556,7 +551,7 @@ var ee = class {
 		b: parseInt(i[3], 10),
 		a: parseFloat(i[4])
 	} : null;
-}, ie = (e) => (typeof e == "string" && (e = D(e)), e ? (e.r * 299 + e.g * 587 + e.b * 114) / 1e3 : null), ae = class {
+}, D = (e) => (typeof e == "string" && (e = E(e)), e ? (e.r * 299 + e.g * 587 + e.b * 114) / 1e3 : null), ie = class {
 	constructor(e) {
 		this.Reveal = e;
 	}
@@ -599,13 +594,13 @@ var ee = class {
 	}
 	getContrastClass(e) {
 		let t = e.slideBackgroundElement, n = e.getAttribute("data-background-color");
-		if (!n || !D(n)) {
+		if (!n || !E(n)) {
 			let e = window.getComputedStyle(t);
 			e && e.backgroundColor && (n = e.backgroundColor);
 		}
 		if (n) {
-			let e = D(n);
-			if (e && e.a !== 0) return ie(n) < 128 ? "has-dark-background" : "has-light-background";
+			let e = E(n);
+			if (e && e.a !== 0) return D(n) < 128 ? "has-dark-background" : "has-light-background";
 		}
 		return null;
 	}
@@ -661,7 +656,7 @@ var ee = class {
 	destroy() {
 		this.element.remove();
 	}
-}, O = 0, oe = class {
+}, ae = 0, oe = class {
 	constructor(e) {
 		this.Reveal = e;
 	}
@@ -674,12 +669,12 @@ var ee = class {
 			e.dataset.autoAnimate = "pending", t.dataset.autoAnimate = "pending", n.slideDirection = r > i ? "forward" : "backward";
 			let a = e.style.display === "none";
 			a && (e.style.display = this.Reveal.getConfig().display);
-			let o = this.getAutoAnimatableElements(e, t).map((e) => this.autoAnimateElements(e.from, e.to, e.options || {}, n, O++));
+			let o = this.getAutoAnimatableElements(e, t).map((e) => this.autoAnimateElements(e.from, e.to, e.options || {}, n, ae++));
 			if (a && (e.style.display = "none"), t.dataset.autoAnimateUnmatched !== "false" && this.Reveal.getConfig().autoAnimateUnmatched === !0) {
 				let e = n.duration * .8, r = n.duration * .2;
 				this.getUnmatchedAutoAnimateElements(t).forEach((e) => {
 					let t = this.getAutoAnimateOptions(e, n), r = "unmatched";
-					(t.duration !== n.duration || t.delay !== n.delay) && (r = "unmatched-" + O++, o.push(`[data-auto-animate="running"] [data-auto-animate-target="${r}"] { transition: opacity ${t.duration}s ease ${t.delay}s; }`)), e.dataset.autoAnimateTarget = r;
+					(t.duration !== n.duration || t.delay !== n.delay) && (r = "unmatched-" + ae++, o.push(`[data-auto-animate="running"] [data-auto-animate-target="${r}"] { transition: opacity ${t.duration}s ease ${t.delay}s; }`)), e.dataset.autoAnimateTarget = r;
 				}, this), o.push(`[data-auto-animate="running"] [data-auto-animate-target="unmatched"] { transition: opacity ${e}s ease ${r}s; }`);
 			}
 			this.autoAnimateStyleSheet.innerHTML = o.join(""), requestAnimationFrame(() => {
@@ -811,10 +806,8 @@ var ee = class {
 			let n = i(e);
 			typeof n == "string" && n.length && (o[n] = o[n] || [], o[n].push(e));
 		}), [].slice.call(n.querySelectorAll(r)).forEach((t, n) => {
-			let r = i(t);
-			s[r] = s[r] || [], s[r].push(t);
-			let c;
-			if (o[r]) {
+			let r = i(t), c;
+			if (s[r] = s[r] || [], s[r].push(t), o[r]) {
 				let e = s[r].length - 1, t = o[r].length - 1;
 				o[r][e] ? (c = o[r][e], o[r][e] = null) : o[r][t] && (c = o[r][t], o[r][t] = null);
 			}
@@ -831,7 +824,7 @@ var ee = class {
 			return !t.hasAttribute("data-auto-animate-target") && !n && e.push(t), t.querySelector("[data-auto-animate-target]") && (e = e.concat(this.getUnmatchedAutoAnimateElements(t))), e;
 		}, []);
 	}
-}, k = 500, A = 4, se = 6, j = 8, ce = class {
+}, O = 500, k = 4, A = 6, se = 8, ce = class {
 	constructor(e) {
 		this.Reveal = e, this.active = !1, this.activatedCallbacks = [], this.onScroll = this.onScroll.bind(this);
 	}
@@ -839,7 +832,7 @@ var ee = class {
 		if (this.active) return;
 		let e = this.Reveal.getState();
 		this.active = !0, this.slideHTMLBeforeActivation = this.Reveal.getSlidesElement().innerHTML;
-		let n = t(this.Reveal.getRevealElement(), w), r = t(this.Reveal.getRevealElement(), T);
+		let n = t(this.Reveal.getRevealElement(), C), r = t(this.Reveal.getRevealElement(), w);
 		this.viewportElement.classList.add("loading-scroll-mode", "reveal-scroll");
 		let i, a = window.getComputedStyle(this.viewportElement);
 		a && a.background && (i = a.background);
@@ -894,7 +887,9 @@ var ee = class {
 	}
 	syncPages() {
 		let e = this.Reveal.getConfig(), t = this.Reveal.getComputedSlideSize(window.innerWidth, window.innerHeight), n = this.Reveal.getScale(), r = e.scrollLayout === "compact", i = this.viewportElement.offsetHeight, a = t.height * n, o = r ? a : i;
-		this.scrollTriggerHeight = r ? a : i, this.viewportElement.style.setProperty("--page-height", o + "px"), this.viewportElement.style.scrollSnapType = typeof e.scrollSnap == "string" ? `y ${e.scrollSnap}` : "", this.slideTriggers = [], this.pages = Array.from(this.Reveal.getRevealElement().querySelectorAll(".scroll-page")).map((n) => {
+		this.scrollTriggerHeight = r ? a : i, this.viewportElement.style.setProperty("--page-height", o + "px"), this.viewportElement.style.scrollSnapType = typeof e.scrollSnap == "string" ? `y ${e.scrollSnap}` : "", this.slideTriggers = [];
+		let s = Array.from(this.Reveal.getRevealElement().querySelectorAll(".scroll-page"));
+		this.pages = s.map((n) => {
 			let a = this.createPage({
 				pageElement: n,
 				slideElement: n.querySelector("section"),
@@ -960,9 +955,9 @@ var ee = class {
 	syncProgressBar() {
 		this.progressBarInner.querySelectorAll(".scrollbar-slide").forEach((e) => e.remove());
 		let e = this.viewportElement.scrollHeight, t = this.viewportElement.offsetHeight, n = t / e;
-		this.progressBarHeight = this.progressBarInner.offsetHeight, this.playheadHeight = Math.max(n * this.progressBarHeight, j), this.progressBarScrollableHeight = this.progressBarHeight - this.playheadHeight;
-		let r = t / e * this.progressBarHeight, i = Math.min(r / 8, A);
-		this.progressBarPlayhead.style.height = this.playheadHeight - i + "px", r > se ? this.slideTriggers.forEach((e) => {
+		this.progressBarHeight = this.progressBarInner.offsetHeight, this.playheadHeight = Math.max(n * this.progressBarHeight, se), this.progressBarScrollableHeight = this.progressBarHeight - this.playheadHeight;
+		let r = t / e * this.progressBarHeight, i = Math.min(r / 8, k);
+		this.progressBarPlayhead.style.height = this.playheadHeight - i + "px", r > A ? this.slideTriggers.forEach((e) => {
 			let { page: t } = e;
 			t.progressBarSlide = document.createElement("div"), t.progressBarSlide.className = "scrollbar-slide", t.progressBarSlide.style.top = e.range[0] * this.progressBarHeight + "px", t.progressBarSlide.style.height = (e.range[1] - e.range[0]) * this.progressBarHeight - i + "px", t.progressBarSlide.classList.toggle("has-triggers", t.scrollTriggers.length > 0), this.progressBarInner.appendChild(t.progressBarSlide), t.scrollTriggerElements = t.scrollTriggers.map((n, r) => {
 				let a = document.createElement("div");
@@ -989,7 +984,7 @@ var ee = class {
 	showProgressBar() {
 		this.progressBar.classList.add("visible"), clearTimeout(this.hideProgressBarTimeout), this.Reveal.getConfig().scrollProgress === "auto" && !this.draggingProgressBar && (this.hideProgressBarTimeout = setTimeout(() => {
 			this.progressBar && this.progressBar.classList.remove("visible");
-		}, k));
+		}, O));
 	}
 	prev() {
 		this.viewportElement.scrollTop -= this.scrollTriggerHeight;
@@ -1048,9 +1043,8 @@ var ee = class {
 		return this.Reveal.getViewportElement();
 	}
 };
-//#endregion
-//#region \0@oxc-project+runtime@0.124.0/helpers/asyncToGenerator.js
-function M(e, t, n, r, i, a, o) {
+// \0@oxc-project+runtime@0.163.0/helpers/esm/asyncToGenerator.js
+function j(e, t, n, r, i, a, o) {
 	try {
 		var s = e[a](o), c = s.value;
 	} catch (e) {
@@ -1059,31 +1053,30 @@ function M(e, t, n, r, i, a, o) {
 	}
 	s.done ? t(c) : Promise.resolve(c).then(r, i);
 }
-function N(e) {
+function M(e) {
 	return function() {
 		var t = this, n = arguments;
 		return new Promise(function(r, i) {
 			var a = e.apply(t, n);
 			function o(e) {
-				M(a, r, i, o, s, "next", e);
+				j(a, r, i, o, s, "next", e);
 			}
 			function s(e) {
-				M(a, r, i, o, s, "throw", e);
+				j(a, r, i, o, s, "throw", e);
 			}
 			o(void 0);
 		});
 	};
 }
-//#endregion
-//#region vendor/reveal.js/js/controllers/printview.js
+// vendor/reveal.js/js/controllers/printview.js
 var le = class {
 	constructor(e) {
 		this.Reveal = e;
 	}
 	activate() {
 		var e = this;
-		return N(function* () {
-			let n = e.Reveal.getConfig(), r = t(e.Reveal.getRevealElement(), C), i = n.slideNumber && /all|print/i.test(n.showSlideNumber), a = e.Reveal.getComputedSlideSize(window.innerWidth, window.innerHeight), o = Math.floor(a.width * (1 + n.margin)), s = Math.floor(a.height * (1 + n.margin)), c = a.width, u = a.height;
+		return M(function* () {
+			let n = e.Reveal.getConfig(), r = t(e.Reveal.getRevealElement(), S), i = n.slideNumber && /all|print/i.test(n.showSlideNumber), a = e.Reveal.getComputedSlideSize(window.innerWidth, window.innerHeight), o = Math.floor(a.width * (1 + n.margin)), s = Math.floor(a.height * (1 + n.margin)), c = a.width, u = a.height;
 			yield new Promise(requestAnimationFrame), l("@page{size:" + o + "px " + s + "px; margin: 0px;}"), l(".reveal section>img, .reveal section>video, .reveal section>iframe{max-width: " + c + "px; max-height:" + u + "px}"), document.documentElement.classList.add("reveal-print", "print-pdf"), document.body.style.width = o + "px", document.body.style.height = s + "px";
 			let d = e.Reveal.getViewportElement(), f;
 			if (d) {
@@ -1095,7 +1088,7 @@ var le = class {
 			r.forEach(function(e, r) {
 				if (e.classList.contains("stack") === !1) {
 					let a = (o - c) / 2, l = (s - u) / 2, d = p[r], h = Math.max(Math.ceil(d / s), 1);
-					h = Math.min(h, n.pdfMaxPagesPerSlide), (h === 1 && n.center || e.classList.contains("center")) && (l = Math.max((s - d) / 2, 0));
+					((h = Math.min(h, n.pdfMaxPagesPerSlide)) === 1 && n.center || e.classList.contains("center")) && (l = Math.max((s - d) / 2, 0));
 					let _ = document.createElement("div");
 					if (m.push(_), _.className = "pdf-page", _.style.height = (s + n.pdfPageHeightOffset) * h + "px", f && (_.style.background = f), _.appendChild(e), e.style.left = a + "px", e.style.top = l + "px", e.style.width = c + "px", this.Reveal.slideContent.layout(e), e.slideBackgroundElement && _.insertBefore(e.slideBackgroundElement, e), n.showNotes) {
 						let t = this.Reveal.getSlideNotes(e);
@@ -1162,7 +1155,8 @@ var le = class {
 				prev: t.length - n.length > 0,
 				next: !!n.length
 			};
-		} else return {
+		}
+		return {
 			prev: !1,
 			next: !1
 		};
@@ -1196,7 +1190,7 @@ var le = class {
 			shown: [],
 			hidden: []
 		};
-		if (n && this.Reveal.getConfig().fragments && (t = t || this.sort(n.querySelectorAll(".fragment")), t.length)) {
+		if (n && this.Reveal.getConfig().fragments && (t = t || this.sort(n.querySelectorAll(".fragment"))).length) {
 			let i = 0;
 			if (typeof e != "number") {
 				let t = this.sort(n.querySelectorAll(".fragment.visible")).pop();
@@ -1265,7 +1259,7 @@ var le = class {
 	}
 	activate() {
 		if (this.Reveal.getConfig().overview && !this.Reveal.isScrollView() && !this.isActive()) {
-			this.active = !0, this.Reveal.getRevealElement().classList.add("overview"), this.Reveal.cancelAutoSlide(), this.Reveal.getSlidesElement().appendChild(this.Reveal.getBackgroundsElement()), t(this.Reveal.getRevealElement(), C).forEach((e) => {
+			this.active = !0, this.Reveal.getRevealElement().classList.add("overview"), this.Reveal.cancelAutoSlide(), this.Reveal.getSlidesElement().appendChild(this.Reveal.getBackgroundsElement()), t(this.Reveal.getRevealElement(), S).forEach((e) => {
 				e.classList.contains("stack") || e.addEventListener("click", this.onSlideClicked, !0);
 			});
 			let e = this.Reveal.getComputedSlideSize();
@@ -1304,7 +1298,7 @@ var le = class {
 		if (this.Reveal.getConfig().overview) {
 			this.active = !1, this.Reveal.getRevealElement().classList.remove("overview"), this.Reveal.getRevealElement().classList.add("overview-deactivating"), setTimeout(() => {
 				this.Reveal.getRevealElement().classList.remove("overview-deactivating");
-			}, 1), this.Reveal.getRevealElement().appendChild(this.Reveal.getBackgroundsElement()), t(this.Reveal.getRevealElement(), C).forEach((e) => {
+			}, 1), this.Reveal.getRevealElement().appendChild(this.Reveal.getBackgroundsElement()), t(this.Reveal.getRevealElement(), S).forEach((e) => {
 				i(e, ""), e.removeEventListener("click", this.onSlideClicked, !0);
 			}), t(this.Reveal.getBackgroundsElement(), ".slide-background").forEach((e) => {
 				i(e, "");
@@ -1337,7 +1331,7 @@ var le = class {
 			}
 		}
 	}
-}, fe = class {
+}, et = class {
 	constructor(e) {
 		this.Reveal = e, this.shortcuts = {}, this.bindings = {}, this.onDocumentKeyDown = this.onDocumentKeyDown.bind(this);
 	}
@@ -1430,9 +1424,8 @@ var le = class {
 		].includes(n) || n === 191 && !e.shiftKey ? this.Reveal.togglePause() : n === 70 ? s(t.embedded ? this.Reveal.getViewportElement() : document.documentElement) : n === 65 ? t.autoSlideStoppable && this.Reveal.toggleAutoSlide(r) : n === 71 ? t.jumpToSlide && this.Reveal.toggleJumpToSlide() : n === 67 && this.Reveal.isOverlayOpen() ? this.Reveal.closeOverlay() : (n === 63 || n === 191) && e.shiftKey || n === 112 ? this.Reveal.toggleHelp() : f = !1), f ? e.preventDefault && e.preventDefault() : n === 27 || n === 79 ? (this.Reveal.closeOverlay() === !1 && this.Reveal.overview.toggle(), e.preventDefault && e.preventDefault()) : n === 13 && this.Reveal.overview.isActive() && (this.Reveal.overview.deactivate(), e.preventDefault && e.preventDefault()), this.Reveal.cueAutoSlide();
 	}
 };
-//#endregion
-//#region \0@oxc-project+runtime@0.124.0/helpers/objectSpread2.js
-function P(e, t) {
+// \0@oxc-project+runtime@0.163.0/helpers/esm/objectSpread2.js
+function N(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -1442,22 +1435,21 @@ function P(e, t) {
 	}
 	return n;
 }
-function F(e) {
+function P(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? P(Object(n), !0).forEach(function(t) {
-			S(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : P(Object(n)).forEach(function(t) {
+		t % 2 ? N(Object(n), !0).forEach(function(t) {
+			x(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : N(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-//#endregion
-//#region vendor/reveal.js/js/controllers/location.js
-var pe = class {
+// vendor/reveal.js/js/controllers/location.js
+var tt = class {
 	constructor(e) {
-		S(this, "MAX_REPLACE_STATE_FREQUENCY", 1e3), this.Reveal = e, this.writeURLTimeout = 0, this.replaceStateTimestamp = 0, this.onWindowHashChange = this.onWindowHashChange.bind(this);
+		x(this, "MAX_REPLACE_STATE_FREQUENCY", 1e3), this.Reveal = e, this.writeURLTimeout = 0, this.replaceStateTimestamp = 0, this.onWindowHashChange = this.onWindowHashChange.bind(this);
 	}
 	bind() {
 		window.addEventListener("hashchange", this.onWindowHashChange, !1);
@@ -1474,7 +1466,7 @@ var pe = class {
 				let t = decodeURIComponent(n);
 				e = (document.getElementById(t) || document.querySelector(`[data-id="${t}"]`)).closest(".slides section");
 			} catch (e) {}
-			if (e) return F(F({}, this.Reveal.getIndices(e)), {}, { f: t });
+			if (e) return P(P({}, this.Reveal.getIndices(e)), {}, { f: t });
 		} else {
 			let e = this.Reveal.getConfig(), n = e.hashOneBasedIndex || t.oneBasedIndex ? 1 : 0, i = parseInt(r[0], 10) - n || 0, a = parseInt(r[1], 10) - n || 0, o;
 			return e.fragmentInURL && (o = parseInt(r[2], 10), isNaN(o) && (o = void 0)), {
@@ -1517,7 +1509,7 @@ var pe = class {
 	onWindowHashChange(e) {
 		this.readURL();
 	}
-}, me = class {
+}, nt = class {
 	constructor(e) {
 		this.Reveal = e, this.onNavigateLeftClicked = this.onNavigateLeftClicked.bind(this), this.onNavigateRightClicked = this.onNavigateRightClicked.bind(this), this.onNavigateUpClicked = this.onNavigateUpClicked.bind(this), this.onNavigateDownClicked = this.onNavigateDownClicked.bind(this), this.onNavigatePrevClicked = this.onNavigatePrevClicked.bind(this), this.onNavigateNextClicked = this.onNavigateNextClicked.bind(this), this.onEnterFullscreen = this.onEnterFullscreen.bind(this);
 	}
@@ -1620,7 +1612,7 @@ var pe = class {
 		let t = this.Reveal.getConfig(), n = this.Reveal.getViewportElement();
 		s(t.embedded ? n : n.parentElement);
 	}
-}, he = class {
+}, rt = class {
 	constructor(e) {
 		this.Reveal = e, this.onProgressClicked = this.onProgressClicked.bind(this);
 	}
@@ -1655,7 +1647,7 @@ var pe = class {
 	destroy() {
 		this.element.remove();
 	}
-}, ge = class {
+}, it = class {
 	constructor(e) {
 		this.Reveal = e, this.lastMouseWheelStep = 0, this.cursorHidden = !1, this.cursorInactiveTimeout = 0, this.onDocumentCursorActive = this.onDocumentCursorActive.bind(this), this.onDocumentMouseScroll = this.onDocumentMouseScroll.bind(this);
 	}
@@ -1681,7 +1673,7 @@ var pe = class {
 			t > 0 ? this.Reveal.next() : t < 0 && this.Reveal.prev();
 		}
 	}
-}, _e = (e, t) => {
+}, F = (e, t) => {
 	let n = document.createElement("script");
 	n.type = "text/javascript", n.async = !1, n.defer = !1, n.src = e, typeof t == "function" && (n.onload = (e) => {
 		e.type === "load" && (n.onload = n.onerror = null, t());
@@ -1690,7 +1682,7 @@ var pe = class {
 	});
 	let r = document.querySelector("head");
 	r && r.insertBefore(n, r.lastChild);
-}, ve = class {
+}, at = class {
 	constructor(e) {
 		this.Reveal = e, this.state = "idle", this.registeredPlugins = {}, this.asyncDependencies = [];
 	}
@@ -1705,7 +1697,7 @@ var pe = class {
 					t && typeof t.callback == "function" && t.callback(), --r === 0 && this.initPlugins().then(e);
 				};
 				n.forEach((e) => {
-					typeof e.id == "string" ? (this.registerPlugin(e), t(e)) : typeof e.src == "string" ? _e(e.src, () => t(e)) : (console.warn("Unrecognized plugin format", e), t());
+					typeof e.id == "string" ? (this.registerPlugin(e), t(e)) : typeof e.src == "string" ? F(e.src, () => t(e)) : (console.warn("Unrecognized plugin format", e), t());
 				});
 			} else this.initPlugins().then(e);
 		});
@@ -1730,7 +1722,7 @@ var pe = class {
 	}
 	loadAsync() {
 		return this.state = "loaded", this.asyncDependencies.length && this.asyncDependencies.forEach((e) => {
-			_e(e.src, e.callback);
+			F(e.src, e.callback);
 		}), Promise.resolve();
 	}
 	registerPlugin(e) {
@@ -1752,7 +1744,7 @@ var pe = class {
 			typeof e.destroy == "function" && e.destroy();
 		}), this.registeredPlugins = {}, this.asyncDependencies = [];
 	}
-}, ye = class {
+}, ot = class {
 	constructor(e) {
 		this.Reveal = e, this.onSlidesClicked = this.onSlidesClicked.bind(this), this.iframeTriggerSelector = null, this.mediaTriggerSelector = "[data-preview-image], [data-preview-video]", this.stateProps = [
 			"previewIframe",
@@ -1762,7 +1754,7 @@ var pe = class {
 		], this.state = {};
 	}
 	update() {
-		this.Reveal.getConfig().previewLinks ? this.iframeTriggerSelector = "a[href]:not([data-preview-link=false]), [data-preview-link]:not(a):not([data-preview-link=false])" : this.iframeTriggerSelector = "[data-preview-link]:not([data-preview-link=false])";
+		this.iframeTriggerSelector = this.Reveal.getConfig().previewLinks ? "a[href]:not([data-preview-link=false]), [data-preview-link]:not(a):not([data-preview-link=false])" : "[data-preview-link]:not([data-preview-link=false])";
 		let e = this.Reveal.getSlidesElement().querySelectorAll(this.iframeTriggerSelector).length > 0, t = this.Reveal.getSlidesElement().querySelectorAll(this.mediaTriggerSelector).length > 0;
 		e || t ? this.Reveal.getSlidesElement().addEventListener("click", this.onSlidesClicked, !1) : this.Reveal.getSlidesElement().removeEventListener("click", this.onSlidesClicked, !1);
 	}
@@ -1896,7 +1888,7 @@ var pe = class {
 	destroy() {
 		this.close();
 	}
-}, I = 40, be = class {
+}, st = 40, ct = class {
 	constructor(e) {
 		this.Reveal = e, this.touchStartX = 0, this.touchStartY = 0, this.touchStartCount = 0, this.touchCaptured = !1, this.onPointerDown = this.onPointerDown.bind(this), this.onPointerMove = this.onPointerMove.bind(this), this.onPointerUp = this.onPointerUp.bind(this), this.onTouchStart = this.onTouchStart.bind(this), this.onTouchMove = this.onTouchMove.bind(this), this.onTouchEnd = this.onTouchEnd.bind(this);
 	}
@@ -1929,7 +1921,7 @@ var pe = class {
 			let n = e.touches[0].clientX, r = e.touches[0].clientY;
 			if (e.touches.length === 1 && this.touchStartCount !== 2) {
 				let i = this.Reveal.availableRoutes({ includeFragments: !0 }), a = n - this.touchStartX, o = r - this.touchStartY;
-				a > I && Math.abs(a) > Math.abs(o) ? (this.touchCaptured = !0, t.navigationMode === "linear" ? t.rtl ? this.Reveal.next() : this.Reveal.prev() : this.Reveal.left()) : a < -I && Math.abs(a) > Math.abs(o) ? (this.touchCaptured = !0, t.navigationMode === "linear" ? t.rtl ? this.Reveal.prev() : this.Reveal.next() : this.Reveal.right()) : o > I && i.up ? (this.touchCaptured = !0, t.navigationMode === "linear" ? this.Reveal.prev() : this.Reveal.up()) : o < -I && i.down && (this.touchCaptured = !0, t.navigationMode === "linear" ? this.Reveal.next() : this.Reveal.down()), t.embedded ? (this.touchCaptured || this.Reveal.isVerticalSlide()) && e.preventDefault() : e.preventDefault();
+				a > st && Math.abs(a) > Math.abs(o) ? (this.touchCaptured = !0, t.navigationMode === "linear" ? t.rtl ? this.Reveal.next() : this.Reveal.prev() : this.Reveal.left()) : a < -40 && Math.abs(a) > Math.abs(o) ? (this.touchCaptured = !0, t.navigationMode === "linear" ? t.rtl ? this.Reveal.prev() : this.Reveal.next() : this.Reveal.right()) : o > st && i.up ? (this.touchCaptured = !0, t.navigationMode === "linear" ? this.Reveal.prev() : this.Reveal.up()) : o < -40 && i.down && (this.touchCaptured = !0, t.navigationMode === "linear" ? this.Reveal.next() : this.Reveal.down()), t.embedded ? (this.touchCaptured || this.Reveal.isVerticalSlide()) && e.preventDefault() : e.preventDefault();
 			}
 		}
 	}
@@ -1954,7 +1946,7 @@ var pe = class {
 			clientY: e.clientY
 		}], this.onTouchEnd(e));
 	}
-}, L = "focus", R = "blur", xe = class {
+}, I = "focus", L = "blur", lt = class {
 	constructor(e) {
 		this.Reveal = e, this.onRevealPointerDown = this.onRevealPointerDown.bind(this), this.onDocumentPointerDown = this.onDocumentPointerDown.bind(this);
 	}
@@ -1968,13 +1960,13 @@ var pe = class {
 		this.Reveal.getRevealElement().removeEventListener("pointerdown", this.onRevealPointerDown, !1), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !1);
 	}
 	focus() {
-		this.state !== L && (this.Reveal.getRevealElement().classList.add("focused"), document.addEventListener("pointerdown", this.onDocumentPointerDown, !1)), this.state = L;
+		this.state !== I && (this.Reveal.getRevealElement().classList.add("focused"), document.addEventListener("pointerdown", this.onDocumentPointerDown, !1)), this.state = I;
 	}
 	blur() {
-		this.state !== R && (this.Reveal.getRevealElement().classList.remove("focused"), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !1)), this.state = R;
+		this.state !== L && (this.Reveal.getRevealElement().classList.remove("focused"), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !1)), this.state = L;
 	}
 	isFocused() {
-		return this.state === L;
+		return this.state === I;
 	}
 	destroy() {
 		this.Reveal.getRevealElement().classList.remove("focused");
@@ -1984,9 +1976,9 @@ var pe = class {
 	}
 	onDocumentPointerDown(e) {
 		let t = o(e.target, ".reveal");
-		(!t || t !== this.Reveal.getRevealElement()) && this.blur();
+		t && t === this.Reveal.getRevealElement() || this.blur();
 	}
-}, Se = class {
+}, ut = class {
 	constructor(e) {
 		this.Reveal = e;
 	}
@@ -2016,7 +2008,7 @@ var pe = class {
 	destroy() {
 		this.element.remove();
 	}
-}, Ce = class {
+}, dt = class {
 	constructor(e, t) {
 		this.diameter = 100, this.diameter2 = this.diameter / 2, this.thickness = 6, this.playing = !1, this.progress = 0, this.progressOffset = 1, this.container = e, this.progressCheck = t, this.canvas = document.createElement("canvas"), this.canvas.className = "playback", this.canvas.width = this.diameter, this.canvas.height = this.diameter, this.canvas.style.width = this.diameter2 + "px", this.canvas.style.height = this.diameter2 + "px", this.context = this.canvas.getContext("2d"), this.container.appendChild(this.canvas), this.render();
 	}
@@ -2032,7 +2024,7 @@ var pe = class {
 		let e = this.playing ? this.progress : 0, t = this.diameter2 - this.thickness, n = this.diameter2, r = this.diameter2;
 		this.progressOffset += (1 - this.progressOffset) * .1;
 		let i = -Math.PI / 2 + Math.PI * 2 * e, a = -Math.PI / 2 + this.progressOffset * (Math.PI * 2);
-		this.context.save(), this.context.clearRect(0, 0, this.diameter, this.diameter), this.context.beginPath(), this.context.arc(n, r, t + 4, 0, Math.PI * 2, !1), this.context.fillStyle = "rgba( 0, 0, 0, 0.4 )", this.context.fill(), this.context.beginPath(), this.context.arc(n, r, t, 0, Math.PI * 2, !1), this.context.lineWidth = this.thickness, this.context.strokeStyle = "rgba( 255, 255, 255, 0.2 )", this.context.stroke(), this.playing && (this.context.beginPath(), this.context.arc(n, r, t, a, i, !1), this.context.lineWidth = this.thickness, this.context.strokeStyle = "#fff", this.context.stroke()), this.context.translate(n - 28 / 2, r - 28 / 2), this.playing ? (this.context.fillStyle = "#fff", this.context.fillRect(0, 0, 28 / 2 - 4, 28), this.context.fillRect(18, 0, 28 / 2 - 4, 28)) : (this.context.beginPath(), this.context.translate(4, 0), this.context.moveTo(0, 0), this.context.lineTo(24, 28 / 2), this.context.lineTo(0, 28), this.context.fillStyle = "#fff", this.context.fill()), this.context.restore();
+		this.context.save(), this.context.clearRect(0, 0, this.diameter, this.diameter), this.context.beginPath(), this.context.arc(n, r, t + 4, 0, Math.PI * 2, !1), this.context.fillStyle = "rgba( 0, 0, 0, 0.4 )", this.context.fill(), this.context.beginPath(), this.context.arc(n, r, t, 0, Math.PI * 2, !1), this.context.lineWidth = this.thickness, this.context.strokeStyle = "rgba( 255, 255, 255, 0.2 )", this.context.stroke(), this.playing && (this.context.beginPath(), this.context.arc(n, r, t, a, i, !1), this.context.lineWidth = this.thickness, this.context.strokeStyle = "#fff", this.context.stroke()), this.context.translate(n - 14, r - 14), this.playing ? (this.context.fillStyle = "#fff", this.context.fillRect(0, 0, 10, 28), this.context.fillRect(18, 0, 10, 28)) : (this.context.beginPath(), this.context.translate(4, 0), this.context.moveTo(0, 0), this.context.lineTo(24, 14), this.context.lineTo(0, 28), this.context.fillStyle = "#fff", this.context.fill()), this.context.restore();
 	}
 	on(e, t) {
 		this.canvas.addEventListener(e, t, !1);
@@ -2043,7 +2035,7 @@ var pe = class {
 	destroy() {
 		this.playing = !1, this.canvas.parentNode && this.container.removeChild(this.canvas);
 	}
-}, we = {
+}, en = {
 	width: 960,
 	height: 700,
 	margin: .04,
@@ -2128,34 +2120,30 @@ var pe = class {
 	scrollSnap: "mandatory",
 	scrollProgress: "auto",
 	scrollActivationWidth: 435,
-	pdfMaxPagesPerSlide: Infinity,
+	pdfMaxPagesPerSlide: 1e400,
 	pdfSeparateFragments: !0,
 	pdfPageHeightOffset: -1,
 	dependencies: [],
 	plugins: []
-}, Te = "0.1.0";
-//#endregion
-//#region vendor/reveal.js/js/reveal.js
-function z(a, s) {
+}, tn = "6.0.1";
+// vendor/reveal.js/js/reveal.js
+function R(a, s) {
 	arguments.length < 2 && (s = arguments[0], a = document.querySelector(".reveal"));
 	let l = {}, f = {}, p = !1, m = !1, h, _, v, y, b = {
 		hasNavigatedHorizontally: !1,
 		hasNavigatedVertically: !1
-	}, x = [], S = 1, T = {
+	}, x = [], w = 1, E = {
 		layout: "",
 		overview: ""
-	}, D = {}, ie = "idle", O = 0, k, A = 0, se = -1, j = !1, M = new ee(l), N = new ne(l), P = new re(l), _e = new oe(l), I = new ae(l), L = new ce(l), R = new le(l), z = new ue(l), B = new de(l), V = new fe(l), H = new pe(l), U = new me(l), W = new he(l), Ee = new ge(l), G = new ve(l), K = new ye(l), q = new xe(l), De = new be(l), J = new Se(l);
-	function Oe(e) {
-		if (!a) throw "Unable to find presentation root (<div class=\"reveal\">).";
-		if (p) throw "Reveal.js has already been initialized.";
-		if (p = !0, D.wrapper = a, D.slides = a.querySelector(".slides"), !D.slides) throw "Unable to find slides container (<div class=\"slides\">).";
-		return f = F(F(F(F(F({}, we), f), s), e), u()), /print-pdf/gi.test(window.location.search) && (f.view = "print"), ke(), window.addEventListener("load", X, !1), G.load(f.plugins, f.dependencies).then(Ae), new Promise((e) => l.on("ready", e));
-	}
-	function ke() {
-		f.embedded === !0 ? D.viewport = o(a, ".reveal-viewport") || a : (D.viewport = document.body, document.documentElement.classList.add("reveal-full-page")), D.viewport.classList.add("reveal-viewport");
-	}
-	function Ae() {
-		p !== !1 && (m = !0, Me(), Ne(), Be(), Re(), ze(), _t(), Ve(), I.update(!0), je(), H.readURL(), setTimeout(() => {
+	}, D = {}, ae = "idle", O = 0, k, A = 0, se = -1, j = !1, M = new ee(l), N = new T(l), F = new re(l), st = new oe(l), I = new ie(l), L = new ce(l), R = new le(l), z = new ue(l), B = new de(l), V = new et(l), H = new tt(l), U = new nt(l), W = new rt(l), nn = new it(l), G = new at(l), K = new ot(l), q = new lt(l), rn = new ct(l), J = new ut(l);
+	function an() {
+		p !== !1 && (m = !0, sn(), cn(), f.postMessage && window.addEventListener("message", ts, !1), setInterval(() => {
+			(!L.isActive() && D.wrapper.scrollTop !== 0 || D.wrapper.scrollLeft !== 0) && (D.wrapper.scrollTop = 0, D.wrapper.scrollLeft = 0);
+		}, 1e3), document.addEventListener("fullscreenchange", os), document.addEventListener("webkitfullscreenchange", os), $().forEach((e) => {
+			t(e, "section").forEach((e, t) => {
+				t > 0 && (e.classList.remove("present"), e.classList.remove("past"), e.classList.add("future"), e.setAttribute("aria-hidden", "true"));
+			});
+		}), tr(), I.update(!0), on(), H.readURL(), setTimeout(() => {
 			D.slides.classList.remove("no-transition"), D.wrapper.classList.add("ready"), Y({
 				type: "ready",
 				data: {
@@ -2166,27 +2154,27 @@ function z(a, s) {
 			});
 		}, 1));
 	}
-	function je() {
+	function on() {
 		let e = f.view === "print", t = f.view === "scroll" || f.view === "reader";
-		(e || t) && (e ? Ue() : De.unbind(), D.viewport.classList.add("loading-scroll-mode"), e ? document.readyState === "complete" ? R.activate() : window.addEventListener("load", () => R.activate()) : L.activate());
+		(e || t) && (e ? rr() : rn.unbind(), D.viewport.classList.add("loading-scroll-mode"), e ? document.readyState === "complete" ? R.activate() : window.addEventListener("load", () => R.activate()) : L.activate());
 	}
-	function Me() {
+	function sn() {
 		f.showHiddenSlides || t(D.wrapper, "section[data-visibility=\"hidden\"]").forEach((e) => {
 			let t = e.parentNode;
 			t.childElementCount === 1 && /section/i.test(t.nodeName) ? t.remove() : e.remove();
 		});
 	}
-	function Ne() {
-		D.slides.classList.add("no-transition"), g ? D.wrapper.classList.add("no-hover") : D.wrapper.classList.remove("no-hover"), I.render(), N.render(), P.render(), U.render(), W.render(), J.render(), D.pauseOverlay = c(D.wrapper, "div", "pause-overlay", f.controls ? "<button class=\"resume-button\">Resume presentation</button>" : null), D.statusElement = Pe(), D.wrapper.setAttribute("role", "application");
+	function cn() {
+		D.slides.classList.add("no-transition"), g ? D.wrapper.classList.add("no-hover") : D.wrapper.classList.remove("no-hover"), I.render(), N.render(), F.render(), U.render(), W.render(), J.render(), D.pauseOverlay = c(D.wrapper, "div", "pause-overlay", f.controls ? "<button class=\"resume-button\">Resume presentation</button>" : null), D.statusElement = ln(), D.wrapper.setAttribute("role", "application");
 	}
-	function Pe() {
+	function ln() {
 		let e = D.wrapper.querySelector(".aria-status");
 		return e || (e = document.createElement("div"), e.style.position = "absolute", e.style.height = "1px", e.style.width = "1px", e.style.overflow = "hidden", e.style.clip = "rect( 1px, 1px, 1px, 1px )", e.classList.add("aria-status"), e.setAttribute("aria-live", "polite"), e.setAttribute("aria-atomic", "true"), D.wrapper.appendChild(e)), e;
 	}
-	function Fe(e) {
+	function un(e) {
 		D.statusElement.textContent = e;
 	}
-	function Ie(e) {
+	function dn(e) {
 		let t = "";
 		if (e.nodeType === 3) t += e.textContent.trim();
 		else if (e.nodeType === 1) {
@@ -2194,10 +2182,10 @@ function z(a, s) {
 			if (n !== "true" && !r) {
 				if (e.tagName === "IMG" || e.tagName === "VIDEO") {
 					let n = e.getAttribute("alt");
-					n && (t += Le(n));
+					n && (t += er(n));
 				}
 				Array.from(e.childNodes).forEach((e) => {
-					t += Ie(e);
+					t += dn(e);
 				}), [
 					"P",
 					"DIV",
@@ -2211,57 +2199,41 @@ function z(a, s) {
 					"H5",
 					"H6",
 					"BLOCKQUOTE"
-				].includes(e.tagName) && t.trim() !== "" && (t = Le(t));
+				].includes(e.tagName) && t.trim() !== "" && (t = er(t));
 			}
 		}
-		return t = t.trim(), t === "" ? "" : t + " ";
+		return (t = t.trim()) === "" ? "" : t + " ";
 	}
-	function Le(e) {
+	function er(e) {
 		let t = e.trim();
 		return t === "" ? e : /[.!?]$/.test(t) ? t : t + ".";
 	}
-	function Re() {
-		setInterval(() => {
-			(!L.isActive() && D.wrapper.scrollTop !== 0 || D.wrapper.scrollLeft !== 0) && (D.wrapper.scrollTop = 0, D.wrapper.scrollLeft = 0);
-		}, 1e3);
-	}
-	function ze() {
-		document.addEventListener("fullscreenchange", $t), document.addEventListener("webkitfullscreenchange", $t);
-	}
-	function Be() {
-		f.postMessage && window.addEventListener("message", Jt, !1);
-	}
-	function Ve(t) {
-		let r = F({}, f);
+	function tr(t) {
+		let r = P({}, f);
 		if (typeof t == "object" && e(f, t), l.isReady() === !1) return;
-		let i = D.wrapper.querySelectorAll(C).length;
-		D.wrapper.classList.remove(r.transition), D.wrapper.classList.add(f.transition), D.wrapper.setAttribute("data-transition-speed", f.transitionSpeed), D.wrapper.setAttribute("data-background-transition", f.backgroundTransition), D.viewport.style.setProperty("--slide-width", typeof f.width == "string" ? f.width : f.width + "px"), D.viewport.style.setProperty("--slide-height", typeof f.height == "string" ? f.height : f.height + "px"), f.shuffle && vt(), n(D.wrapper, "embedded", f.embedded), n(D.wrapper, "rtl", f.rtl), n(D.wrapper, "center", f.center), f.pause === !1 && st(), _e.reset(), k && (k.destroy(), k = null), i > 1 && f.autoSlide && f.autoSlideStoppable && (k = new Ce(D.wrapper, () => Math.min(Math.max((Date.now() - se) / O, 0), 1)), k.on("click", en), j = !1), f.navigationMode === "default" ? D.wrapper.removeAttribute("data-navigation-mode") : D.wrapper.setAttribute("data-navigation-mode", f.navigationMode), J.configure(f, r), q.configure(f, r), Ee.configure(f, r), U.configure(f, r), W.configure(f, r), V.configure(f, r), z.configure(f, r), N.configure(f, r), ht();
+		let i = D.wrapper.querySelectorAll(S).length;
+		D.wrapper.classList.remove(r.transition), D.wrapper.classList.add(f.transition), D.wrapper.setAttribute("data-transition-speed", f.transitionSpeed), D.wrapper.setAttribute("data-background-transition", f.backgroundTransition), D.viewport.style.setProperty("--slide-width", typeof f.width == "string" ? f.width : f.width + "px"), D.viewport.style.setProperty("--slide-height", typeof f.height == "string" ? f.height : f.height + "px"), f.shuffle && ea(), n(D.wrapper, "embedded", f.embedded), n(D.wrapper, "rtl", f.rtl), n(D.wrapper, "center", f.center), f.pause === !1 && si(), st.reset(), k && (k.destroy(), k = null), i > 1 && f.autoSlide && f.autoSlideStoppable && (k = new dt(D.wrapper, () => Math.min(Math.max((Date.now() - se) / O, 0), 1)), k.on("click", ss), j = !1), f.navigationMode === "default" ? D.wrapper.removeAttribute("data-navigation-mode") : D.wrapper.setAttribute("data-navigation-mode", f.navigationMode), J.configure(f, r), q.configure(f, r), nn.configure(f, r), U.configure(f, r), W.configure(f, r), V.configure(f, r), z.configure(f, r), N.configure(f, r), di();
 	}
-	function He() {
-		window.addEventListener("resize", Zt, !1), f.touch && De.bind(), f.keyboard && V.bind(), f.progress && W.bind(), f.respondToHashChanges && H.bind(), U.bind(), q.bind(), D.slides.addEventListener("click", Xt, !1), D.slides.addEventListener("transitionend", Yt, !1), D.pauseOverlay.addEventListener("click", st, !1), f.focusBodyOnPageVisibilityChange && document.addEventListener("visibilitychange", Qt, !1);
+	function nr() {
+		window.addEventListener("resize", is, !1), f.touch && rn.bind(), f.keyboard && V.bind(), f.progress && W.bind(), f.respondToHashChanges && H.bind(), U.bind(), q.bind(), D.slides.addEventListener("click", rs, !1), D.slides.addEventListener("transitionend", ns, !1), D.pauseOverlay.addEventListener("click", si, !1), f.focusBodyOnPageVisibilityChange && document.addEventListener("visibilitychange", as, !1);
 	}
-	function Ue() {
-		De.unbind(), q.unbind(), V.unbind(), U.unbind(), W.unbind(), H.unbind(), window.removeEventListener("resize", Zt, !1), D.slides.removeEventListener("click", Xt, !1), D.slides.removeEventListener("transitionend", Yt, !1), D.pauseOverlay.removeEventListener("click", st, !1);
+	function rr() {
+		rn.unbind(), q.unbind(), V.unbind(), U.unbind(), W.unbind(), H.unbind(), window.removeEventListener("resize", is, !1), D.slides.removeEventListener("click", rs, !1), D.slides.removeEventListener("transitionend", ns, !1), D.pauseOverlay.removeEventListener("click", si, !1);
 	}
-	function We() {
-		p = !1, m !== !1 && (Ue(), Rt(), J.destroy(), q.destroy(), K.destroy(), G.destroy(), Ee.destroy(), U.destroy(), W.destroy(), I.destroy(), N.destroy(), P.destroy(), document.removeEventListener("fullscreenchange", $t), document.removeEventListener("webkitfullscreenchange", $t), document.removeEventListener("visibilitychange", Qt, !1), window.removeEventListener("message", Jt, !1), window.removeEventListener("load", X, !1), D.pauseOverlay && D.pauseOverlay.remove(), D.statusElement && D.statusElement.remove(), document.documentElement.classList.remove("reveal-full-page"), D.wrapper.classList.remove("ready", "center", "has-horizontal-slides", "has-vertical-slides"), D.wrapper.removeAttribute("data-transition-speed"), D.wrapper.removeAttribute("data-background-transition"), D.viewport.classList.remove("reveal-viewport"), D.viewport.style.removeProperty("--slide-width"), D.viewport.style.removeProperty("--slide-height"), D.slides.style.removeProperty("width"), D.slides.style.removeProperty("height"), D.slides.style.removeProperty("zoom"), D.slides.style.removeProperty("left"), D.slides.style.removeProperty("top"), D.slides.style.removeProperty("bottom"), D.slides.style.removeProperty("right"), D.slides.style.removeProperty("transform"), Array.from(D.wrapper.querySelectorAll(C)).forEach((e) => {
-			e.style.removeProperty("display"), e.style.removeProperty("top"), e.removeAttribute("hidden"), e.removeAttribute("aria-hidden");
-		}));
-	}
-	function Ge(e, t, n) {
+	function ir(e, t, n) {
 		a.addEventListener(e, t, n);
 	}
-	function Ke(e, t, n) {
+	function ar(e, t, n) {
 		a.removeEventListener(e, t, n);
 	}
-	function qe(e) {
-		typeof e.layout == "string" && (T.layout = e.layout), typeof e.overview == "string" && (T.overview = e.overview), T.layout ? i(D.slides, T.layout + " " + T.overview) : i(D.slides, T.overview);
+	function or(e) {
+		typeof e.layout == "string" && (E.layout = e.layout), typeof e.overview == "string" && (E.overview = e.overview), E.layout ? i(D.slides, E.layout + " " + E.overview) : i(D.slides, E.overview);
 	}
 	function Y({ target: t = D.wrapper, type: n, data: r, bubbles: i = !0 }) {
 		let a = document.createEvent("HTMLEvents", 1, 2);
-		return a.initEvent(n, i, !0), e(a, r), t.dispatchEvent(a), t === D.wrapper && Ye(n), a;
+		return a.initEvent(n, i, !0), e(a, r), t.dispatchEvent(a), t === D.wrapper && cr(n), a;
 	}
-	function Je(e) {
+	function sr(e) {
 		Y({
 			type: "slidechanged",
 			data: {
@@ -2273,12 +2245,12 @@ function z(a, s) {
 			}
 		});
 	}
-	function Ye(t, n) {
+	function cr(t, n) {
 		if (f.postMessageEvents && window.parent !== window.self) {
 			let r = {
 				namespace: "reveal",
 				eventName: t,
-				state: Ft()
+				state: to()
 			};
 			e(r, n), window.parent.postMessage(JSON.stringify(r), "*");
 		}
@@ -2288,26 +2260,26 @@ function z(a, s) {
 			let e = D.viewport.offsetWidth, t = D.viewport.offsetHeight;
 			if (!f.disableLayout) {
 				g && !f.embedded && document.documentElement.style.setProperty("--vh", window.innerHeight * .01 + "px");
-				let n = L.isActive() ? Qe(e, t) : Qe(), r = S;
-				Xe(f.width, f.height), D.slides.style.width = n.width + "px", D.slides.style.height = n.height + "px", S = Math.min(n.presentationWidth / n.width, n.presentationHeight / n.height), S = Math.max(S, f.minScale), S = Math.min(S, f.maxScale), S === 1 || L.isActive() ? (D.slides.style.zoom = "", D.slides.style.left = "", D.slides.style.top = "", D.slides.style.bottom = "", D.slides.style.right = "", qe({ layout: "" })) : (D.slides.style.zoom = "", D.slides.style.left = "50%", D.slides.style.top = "50%", D.slides.style.bottom = "auto", D.slides.style.right = "auto", qe({ layout: "translate(-50%, -50%) scale(" + S + ")" }));
-				let i = Array.from(D.wrapper.querySelectorAll(C));
+				let n = L.isActive() ? dr(e, t) : dr(), r = w;
+				lr(f.width, f.height), D.slides.style.width = n.width + "px", D.slides.style.height = n.height + "px", w = Math.min(n.presentationWidth / n.width, n.presentationHeight / n.height), w = Math.max(w, f.minScale), (w = Math.min(w, f.maxScale)) === 1 || L.isActive() ? (D.slides.style.zoom = "", D.slides.style.left = "", D.slides.style.top = "", D.slides.style.bottom = "", D.slides.style.right = "", or({ layout: "" })) : (D.slides.style.zoom = "", D.slides.style.left = "50%", D.slides.style.top = "50%", D.slides.style.bottom = "auto", D.slides.style.right = "auto", or({ layout: "translate(-50%, -50%) scale(" + w + ")" }));
+				let i = Array.from(D.wrapper.querySelectorAll(S));
 				for (let e = 0, t = i.length; e < t; e++) {
 					let t = i[e];
 					t.style.display !== "none" && (f.center || t.classList.contains("center") ? t.classList.contains("stack") ? t.style.top = 0 : t.style.top = Math.max((n.height - t.scrollHeight) / 2, 0) + "px" : t.style.top = "");
 				}
-				r !== S && Y({
+				r !== w && Y({
 					type: "resize",
 					data: {
 						oldScale: r,
-						scale: S,
+						scale: w,
 						size: n
 					}
 				});
 			}
-			Ze(), D.viewport.style.setProperty("--slide-scale", S), D.viewport.style.setProperty("--viewport-width", e + "px"), D.viewport.style.setProperty("--viewport-height", t + "px"), L.layout(), W.update(), I.updateParallax(), B.isActive() && B.update();
+			ur(), D.viewport.style.setProperty("--slide-scale", w), D.viewport.style.setProperty("--viewport-width", e + "px"), D.viewport.style.setProperty("--viewport-height", t + "px"), L.layout(), W.update(), I.updateParallax(), B.isActive() && B.update();
 		}
 	}
-	function Xe(e, n) {
+	function lr(e, n) {
 		t(D.slides, "section > .stretch, section > .r-stretch").forEach((t) => {
 			let r = d(t, n);
 			if (/(img|video)/gi.test(t.nodeName)) {
@@ -2316,13 +2288,13 @@ function z(a, s) {
 			} else t.style.width = e + "px", t.style.height = r + "px";
 		});
 	}
-	function Ze() {
+	function ur() {
 		if (D.wrapper && !f.disableLayout && !R.isActive() && typeof f.scrollActivationWidth == "number" && f.view !== "scroll") {
-			let e = Qe();
+			let e = dr();
 			e.presentationWidth > 0 && e.presentationWidth <= f.scrollActivationWidth ? L.isActive() || (I.create(), L.activate()) : L.isActive() && L.deactivate();
 		}
 	}
-	function Qe(e, t) {
+	function dr(e, t) {
 		let n = f.width, r = f.height;
 		f.disableLayout && (n = D.slides.offsetWidth, r = D.slides.offsetHeight);
 		let i = {
@@ -2333,148 +2305,111 @@ function z(a, s) {
 		};
 		return i.presentationWidth -= i.presentationWidth * f.margin, i.presentationHeight -= i.presentationHeight * f.margin, typeof i.width == "string" && /%$/.test(i.width) && (i.width = parseInt(i.width, 10) / 100 * i.presentationWidth), typeof i.height == "string" && /%$/.test(i.height) && (i.height = parseInt(i.height, 10) / 100 * i.presentationHeight), i;
 	}
-	function $e(e, t) {
+	function ei(e, t) {
 		typeof e == "object" && typeof e.setAttribute == "function" && e.setAttribute("data-previous-indexv", t || 0);
 	}
-	function et(e) {
+	function ti(e) {
 		if (typeof e == "object" && typeof e.setAttribute == "function" && e.classList.contains("stack")) {
 			let t = e.hasAttribute("data-start-indexv") ? "data-start-indexv" : "data-previous-indexv";
 			return parseInt(e.getAttribute(t) || 0, 10);
 		}
 		return 0;
 	}
-	function tt(e = y) {
+	function ni(e = y) {
 		return e && e.parentNode && !!e.parentNode.nodeName.match(/section/i);
 	}
-	function nt(e = y) {
-		return e.classList.contains(".stack") || e.querySelector("section") !== null;
+	function ri() {
+		return y && ni(y) ? !y.nextElementSibling : !1;
 	}
-	function rt() {
-		return y && tt(y) ? !y.nextElementSibling : !1;
-	}
-	function it() {
+	function ii() {
 		return h === 0 && _ === 0;
 	}
-	function at() {
-		return y ? !(y.nextElementSibling || tt(y) && y.parentNode.nextElementSibling) : !1;
+	function ai() {
+		return y ? !(y.nextElementSibling || ni(y) && y.parentNode.nextElementSibling) : !1;
 	}
-	function ot() {
+	function oi() {
 		if (f.pause) {
 			let e = D.wrapper.classList.contains("paused");
-			Rt(), D.wrapper.classList.add("paused"), e === !1 && Y({ type: "paused" });
+			ro(), D.wrapper.classList.add("paused"), e === !1 && Y({ type: "paused" });
 		}
 	}
-	function st() {
+	function si() {
 		let e = D.wrapper.classList.contains("paused");
-		D.wrapper.classList.remove("paused"), Lt(), e && Y({ type: "resumed" });
+		D.wrapper.classList.remove("paused"), no(), e && Y({ type: "resumed" });
 	}
-	function ct(e) {
-		typeof e == "boolean" ? e ? ot() : st() : lt() ? st() : ot();
+	function ci(e) {
+		typeof e == "boolean" ? e ? oi() : si() : li() ? si() : oi();
 	}
-	function lt() {
+	function li() {
 		return D.wrapper.classList.contains("paused");
 	}
-	function ut(e) {
-		typeof e == "boolean" ? e ? P.show() : P.hide() : P.isVisible() ? P.hide() : P.show();
-	}
-	function dt(e) {
-		typeof e == "boolean" ? e ? Bt() : zt() : j ? Bt() : zt();
-	}
-	function ft() {
-		return !!(O && !j);
-	}
-	function Z(e, t, n, r) {
+	function Z(e, n, r, i) {
 		if (Y({
 			type: "beforeslidechange",
 			data: {
 				indexh: e === void 0 ? h : e,
-				indexv: t === void 0 ? _ : t,
-				origin: r
+				indexv: n === void 0 ? _ : n,
+				origin: i
 			}
 		}).defaultPrevented) return;
 		v = y;
-		let i = D.wrapper.querySelectorAll(w);
+		let o = D.wrapper.querySelectorAll(C);
 		if (L.isActive()) {
-			let n = L.getSlideByIndices(e, t);
-			n && L.scrollToSlide(n);
+			let t = L.getSlideByIndices(e, n);
+			t && L.scrollToSlide(t);
 			return;
 		}
-		if (i.length === 0) return;
-		t === void 0 && !B.isActive() && (t = et(i[e])), v && v.parentNode && v.parentNode.classList.contains("stack") && $e(v.parentNode, _);
-		let o = x.concat();
+		if (o.length === 0) return;
+		n === void 0 && !B.isActive() && (n = ti(o[e])), v && v.parentNode && v.parentNode.classList.contains("stack") && ei(v.parentNode, _);
+		let s = x.concat();
 		x.length = 0;
-		let s = h || 0, c = _ || 0;
-		h = yt(w, e === void 0 ? h : e), _ = yt(te, t === void 0 ? _ : t);
-		let l = h !== s || _ !== c;
-		l || (v = null);
-		let u = i[h], d = u.querySelectorAll("section");
-		a.classList.toggle("is-vertical-slide", d.length > 1), y = d[_] || u;
-		let p = !1;
-		l && v && y && !B.isActive() && (ie = "running", p = pt(v, y, s, c), p && D.slides.classList.add("disable-slide-transitions")), St(), X(), B.isActive() && B.update(), n !== void 0 && z.goto(n), v && v !== y && (v.classList.remove("present"), v.setAttribute("aria-hidden", "true"), it() && setTimeout(() => {
-			Ot().forEach((e) => {
-				$e(e, 0);
+		let c = h || 0, l = _ || 0;
+		h = ta(C, e === void 0 ? h : e), _ = ta(te, n === void 0 ? _ : n);
+		let u = h !== c || _ !== l;
+		u || (v = null);
+		let d = o[h], p = d.querySelectorAll("section");
+		a.classList.toggle("is-vertical-slide", p.length > 1), y = p[_] || d;
+		let m = !1;
+		u && v && y && !B.isActive() && (ae = "running", m = ui(v, y, c, l)) && D.slides.classList.add("disable-slide-transitions"), ia(), X(), B.isActive() && B.update(), r !== void 0 && z.goto(r), v && v !== y && (v.classList.remove("present"), v.setAttribute("aria-hidden", "true"), ii() && setTimeout(() => {
+			t(D.wrapper, C + ".stack").forEach((e) => {
+				ei(e, 0);
 			});
 		}, 0));
-		stateLoop: for (let e = 0, t = x.length; e < t; e++) {
-			for (let t = 0; t < o.length; t++) if (o[t] === x[e]) {
-				o.splice(t, 1);
-				continue stateLoop;
+		e: for (let e = 0, t = x.length; e < t; e++) {
+			for (let t = 0; t < s.length; t++) if (s[t] === x[e]) {
+				s.splice(t, 1);
+				continue e;
 			}
 			D.viewport.classList.add(x[e]), Y({ type: x[e] });
 		}
-		for (; o.length;) D.viewport.classList.remove(o.pop());
-		l && (M.afterSlideChanged(), Je(r)), (l || !v) && (M.stopEmbeddedContent(v), M.startEmbeddedContent(y)), requestAnimationFrame(() => {
-			Fe(Ie(y));
-		}), W.update(), U.update(), J.update(), I.update(), I.updateParallax(), N.update(), z.update(), H.writeURL(), Lt(), p && (setTimeout(() => {
+		for (; s.length;) D.viewport.classList.remove(s.pop());
+		u && (M.afterSlideChanged(), sr(i)), (u || !v) && (M.stopEmbeddedContent(v), M.startEmbeddedContent(y)), requestAnimationFrame(() => {
+			un(dn(y));
+		}), W.update(), U.update(), J.update(), I.update(), I.updateParallax(), N.update(), z.update(), H.writeURL(), no(), m && (setTimeout(() => {
 			D.slides.classList.remove("disable-slide-transitions");
-		}, 0), f.autoAnimate && _e.run(v, y));
+		}, 0), f.autoAnimate && st.run(v, y));
 	}
-	function pt(e, t, n, r) {
+	function ui(e, t, n, r) {
 		return e.hasAttribute("data-auto-animate") && t.hasAttribute("data-auto-animate") && e.getAttribute("data-auto-animate-id") === t.getAttribute("data-auto-animate-id") && !(h > n || _ > r ? t : e).hasAttribute("data-auto-animate-restart");
 	}
-	function mt(e, t, n) {
-		let r = h || 0;
-		h = t, _ = n;
-		let i = y !== e;
-		v = y, y = e, y && v && f.autoAnimate && pt(v, y, r, _) && _e.run(v, y), i && (M.afterSlideChanged(), v && (M.stopEmbeddedContent(v), M.stopEmbeddedContent(v.slideBackgroundElement)), M.startEmbeddedContent(y), M.startEmbeddedContent(y.slideBackgroundElement)), requestAnimationFrame(() => {
-			Fe(Ie(y));
-		}), Je();
+	function di() {
+		rr(), nr(), X(), O = f.autoSlide, no(), I.create(), H.writeURL(), f.sortFragmentsOnSync === !0 && z.sortAll(), h !== void 0 && (h = ta(C, h), _ = ta(te, _)), U.update(), W.update(), ia(), J.update(), J.updateVisibility(), K.update(), I.update(!0), N.update(), M.formatEmbeddedContent(), f.autoPlayMedia === !1 ? M.stopEmbeddedContent(y, { unloadIframes: !1 }) : M.startEmbeddedContent(y), B.isActive() && B.layout(), Y({ type: "sync" });
 	}
-	function ht() {
-		Ue(), He(), X(), O = f.autoSlide, Lt(), I.create(), H.writeURL(), f.sortFragmentsOnSync === !0 && z.sortAll(), h !== void 0 && (h = yt(w, h), _ = yt(te, _)), U.update(), W.update(), St(), J.update(), J.updateVisibility(), K.update(), I.update(!0), N.update(), M.formatEmbeddedContent(), f.autoPlayMedia === !1 ? M.stopEmbeddedContent(y, { unloadIframes: !1 }) : M.startEmbeddedContent(y), B.isActive() && B.layout(), Y({ type: "sync" });
-	}
-	function gt(e = y) {
-		I.sync(e), z.sync(e), M.load(e), I.update(), J.update(), Y({
-			type: "slidesync",
-			data: { slide: e }
-		});
-	}
-	function _t() {
-		$().forEach((e) => {
-			t(e, "section").forEach((e, t) => {
-				t > 0 && (e.classList.remove("present"), e.classList.remove("past"), e.classList.add("future"), e.setAttribute("aria-hidden", "true"));
-			});
-		});
-	}
-	function vt(e = $()) {
+	function ea(e = $()) {
 		e.forEach((t, n) => {
 			let r = e[Math.floor(Math.random() * e.length)];
 			r.parentNode === t.parentNode && t.parentNode.insertBefore(t, r);
 			let i = t.querySelectorAll("section");
-			i.length && vt(i);
+			i.length && ea(i);
 		});
 	}
-	function yt(e, n) {
+	function ta(e, n) {
 		let r = t(D.wrapper, e), i = r.length, a = L.isActive() || R.isActive(), o = !1, s = !1;
 		if (i) {
-			f.loop && (n >= i && (o = !0), n %= i, n < 0 && (n = i + n, s = !0)), n = Math.max(Math.min(n, i - 1), 0);
+			f.loop && (n >= i && (o = !0), (n %= i) < 0 && (n = i + n, s = !0)), n = Math.max(Math.min(n, i - 1), 0);
 			for (let e = 0; e < i; e++) {
-				let t = r[e], i = f.rtl && !tt(t);
-				if (t.classList.remove("past"), t.classList.remove("present"), t.classList.remove("future"), t.setAttribute("hidden", ""), t.setAttribute("aria-hidden", "true"), t.querySelector("section") && t.classList.add("stack"), a) {
-					t.classList.add("present");
-					continue;
-				}
-				e < n ? (t.classList.add(i ? "future" : "past"), f.fragments && bt(t)) : e > n ? (t.classList.add(i ? "past" : "future"), f.fragments && xt(t)) : e === n && f.fragments && (o ? xt(t) : s && bt(t));
+				let t = r[e], i = f.rtl && !ni(t);
+				t.classList.remove("past"), t.classList.remove("present"), t.classList.remove("future"), t.setAttribute("hidden", ""), t.setAttribute("aria-hidden", "true"), t.querySelector("section") && t.classList.add("stack"), a ? t.classList.add("present") : e < n ? (t.classList.add(i ? "future" : "past"), f.fragments && na(t)) : e > n ? (t.classList.add(i ? "past" : "future"), f.fragments && ra(t)) : e === n && f.fragments && (o ? ra(t) : s && na(t));
 			}
 			let e = r[n], t = e.classList.contains("present");
 			e.classList.add("present"), e.removeAttribute("hidden"), e.removeAttribute("aria-hidden"), t || Y({
@@ -2487,17 +2422,17 @@ function z(a, s) {
 		} else n = 0;
 		return n;
 	}
-	function bt(e) {
+	function na(e) {
 		t(e, ".fragment").forEach((e) => {
 			e.classList.add("visible"), e.classList.remove("current-fragment");
 		});
 	}
-	function xt(e) {
+	function ra(e) {
 		t(e, ".fragment.visible").forEach((e) => {
 			e.classList.remove("visible", "current-fragment");
 		});
 	}
-	function St() {
+	function ia() {
 		let e = $(), n = e.length, r, i;
 		if (n && h !== void 0) {
 			let a = B.isActive(), o = a ? 10 : f.viewDistance;
@@ -2505,18 +2440,18 @@ function z(a, s) {
 			for (let s = 0; s < n; s++) {
 				let c = e[s], l = t(c, "section"), u = l.length;
 				if (r = Math.abs((h || 0) - s) || 0, f.loop && (r = Math.abs(((h || 0) - s) % (n - o)) || 0), r < o ? M.load(c) : M.unload(c), u) {
-					let e = a ? 0 : et(c);
+					let e = a ? 0 : ti(c);
 					for (let t = 0; t < u; t++) {
 						let n = l[t];
 						i = Math.abs(s === (h || 0) ? (_ || 0) - t : t - e), r + i < o ? M.load(n) : M.unload(n);
 					}
 				}
 			}
-			At() ? D.wrapper.classList.add("has-vertical-slides") : D.wrapper.classList.remove("has-vertical-slides"), kt() ? D.wrapper.classList.add("has-horizontal-slides") : D.wrapper.classList.remove("has-horizontal-slides");
+			ua() ? D.wrapper.classList.add("has-vertical-slides") : D.wrapper.classList.remove("has-vertical-slides"), la() ? D.wrapper.classList.add("has-horizontal-slides") : D.wrapper.classList.remove("has-horizontal-slides");
 		}
 	}
 	function Q({ includeFragments: e = !1 } = {}) {
-		let t = D.wrapper.querySelectorAll(w), n = D.wrapper.querySelectorAll(te), r = {
+		let t = D.wrapper.querySelectorAll(C), n = D.wrapper.querySelectorAll(te), r = {
 			left: h > 0,
 			right: h < t.length - 1,
 			up: _ > 0,
@@ -2532,12 +2467,12 @@ function z(a, s) {
 		}
 		return r;
 	}
-	function Ct(e = y) {
+	function aa(e = y) {
 		let t = $(), n = 0;
-		mainLoop: for (let r = 0; r < t.length; r++) {
+		e: for (let r = 0; r < t.length; r++) {
 			let i = t[r], a = i.querySelectorAll("section");
 			for (let t = 0; t < a.length; t++) {
-				if (a[t] === e) break mainLoop;
+				if (a[t] === e) break e;
 				a[t].dataset.visibility !== "uncounted" && n++;
 			}
 			if (i === e) break;
@@ -2545,23 +2480,14 @@ function z(a, s) {
 		}
 		return n;
 	}
-	function wt() {
-		let e = Mt(), t = Ct();
-		if (y) {
-			let e = y.querySelectorAll(".fragment");
-			if (e.length > 0) {
-				let n = y.querySelectorAll(".fragment.visible");
-				t += n.length / e.length * .9;
-			}
-		}
-		return Math.min(t / (e - 1), 1);
-	}
-	function Tt(e) {
+	function oa(e) {
 		let n = h, r = _, i;
-		if (e) if (L.isActive()) n = parseInt(e.getAttribute("data-index-h"), 10), e.getAttribute("data-index-v") && (r = parseInt(e.getAttribute("data-index-v"), 10));
-		else {
-			let i = tt(e), a = i ? e.parentNode : e, o = $();
-			n = Math.max(o.indexOf(a), 0), r = void 0, i && (r = Math.max(t(e.parentNode, "section").indexOf(e), 0));
+		if (e) {
+			if (L.isActive()) n = parseInt(e.getAttribute("data-index-h"), 10), e.getAttribute("data-index-v") && (r = parseInt(e.getAttribute("data-index-v"), 10));
+			else {
+				let i = ni(e), a = i ? e.parentNode : e, o = $();
+				n = Math.max(o.indexOf(a), 0), r = void 0, i && (r = Math.max(t(e.parentNode, "section").indexOf(e), 0));
+			}
 		}
 		if (!e && y && y.querySelectorAll(".fragment").length > 0) {
 			let e = y.querySelector(".current-fragment");
@@ -2573,130 +2499,107 @@ function z(a, s) {
 			f: i
 		};
 	}
-	function Et() {
-		return t(D.wrapper, C + ":not(.stack):not([data-visibility=\"uncounted\"])");
+	function sa() {
+		return t(D.wrapper, S + ":not(.stack):not([data-visibility=\"uncounted\"])");
 	}
 	function $() {
-		return t(D.wrapper, w);
+		return t(D.wrapper, C);
 	}
-	function Dt() {
+	function ca() {
 		return t(D.wrapper, ".slides>section>section");
 	}
-	function Ot() {
-		return t(D.wrapper, w + ".stack");
-	}
-	function kt() {
+	function la() {
 		return $().length > 1;
 	}
-	function At() {
-		return Dt().length > 1;
+	function ua() {
+		return ca().length > 1;
 	}
-	function jt() {
-		return Et().map((e) => {
-			let t = {};
-			for (let n = 0; n < e.attributes.length; n++) {
-				let r = e.attributes[n];
-				t[r.name] = r.value;
-			}
-			return t;
-		});
+	function da() {
+		return sa().length;
 	}
-	function Mt() {
-		return Et().length;
-	}
-	function Nt(e, t) {
+	function eo(e, t) {
 		let n = $()[e], r = n && n.querySelectorAll("section");
 		return r && r.length && typeof t == "number" ? r ? r[t] : void 0 : n;
 	}
-	function Pt(e, t) {
-		let n = typeof e == "number" ? Nt(e, t) : e;
-		if (n) return n.slideBackgroundElement;
-	}
-	function Ft() {
-		let e = Tt();
-		return F({
+	function to() {
+		let e = oa();
+		return P({
 			indexh: e.h,
 			indexv: e.v,
 			indexf: e.f,
-			paused: lt(),
+			paused: li(),
 			overview: B.isActive()
 		}, K.getState());
 	}
-	function It(e) {
-		if (typeof e == "object") {
-			Z(r(e.indexh), r(e.indexv), r(e.indexf));
-			let t = r(e.paused), n = r(e.overview);
-			typeof t == "boolean" && t !== lt() && ct(t), typeof n == "boolean" && n !== B.isActive() && B.toggle(n), K.setState(e);
-		}
-	}
-	function Lt() {
-		if (Rt(), y && f.autoSlide !== !1) {
+	function no() {
+		if (ro(), y && f.autoSlide !== !1) {
 			let e = y.querySelector(".current-fragment[data-autoslide]"), n = e ? e.getAttribute("data-autoslide") : null, r = y.parentNode ? y.parentNode.getAttribute("data-autoslide") : null, i = y.getAttribute("data-autoslide");
 			n ? O = parseInt(n, 10) : i ? O = parseInt(i, 10) : r ? O = parseInt(r, 10) : (O = f.autoSlide, y.querySelectorAll(".fragment").length === 0 && t(y, "video, audio").forEach((e) => {
 				e.hasAttribute("data-autoplay") && O && e.duration * 1e3 / e.playbackRate > O && (O = e.duration * 1e3 / e.playbackRate + 1e3);
-			})), O && !j && !lt() && !B.isActive() && (!at() || z.availableRoutes().next || f.loop === !0) && (A = setTimeout(() => {
-				typeof f.autoSlideMethod == "function" ? f.autoSlideMethod() : Kt(), Lt();
+			})), !O || j || li() || B.isActive() || ai() && !z.availableRoutes().next && f.loop !== !0 || (A = setTimeout(() => {
+				typeof f.autoSlideMethod == "function" ? f.autoSlideMethod() : es(), no();
 			}, O), se = Date.now()), k && k.setPlaying(A !== -1);
 		}
 	}
-	function Rt() {
+	function ro() {
 		clearTimeout(A), A = -1;
 	}
-	function zt() {
+	function io() {
 		O && !j && (j = !0, Y({ type: "autoslidepaused" }), clearTimeout(A), k && k.setPlaying(!1));
 	}
-	function Bt() {
-		O && j && (j = !1, Y({ type: "autoslideresumed" }), Lt());
+	function ao() {
+		O && j && (j = !1, Y({ type: "autoslideresumed" }), no());
 	}
-	function Vt({ skipFragments: e = !1 } = {}) {
+	function oo({ skipFragments: e = !1 } = {}) {
 		if (b.hasNavigatedHorizontally = !0, L.isActive()) return L.prev();
 		f.rtl ? (B.isActive() || e || z.next() === !1) && Q().left && Z(h + 1, f.navigationMode === "grid" ? _ : void 0) : (B.isActive() || e || z.prev() === !1) && Q().left && Z(h - 1, f.navigationMode === "grid" ? _ : void 0);
 	}
-	function Ht({ skipFragments: e = !1 } = {}) {
+	function so({ skipFragments: e = !1 } = {}) {
 		if (b.hasNavigatedHorizontally = !0, L.isActive()) return L.next();
 		f.rtl ? (B.isActive() || e || z.prev() === !1) && Q().right && Z(h - 1, f.navigationMode === "grid" ? _ : void 0) : (B.isActive() || e || z.next() === !1) && Q().right && Z(h + 1, f.navigationMode === "grid" ? _ : void 0);
 	}
-	function Ut({ skipFragments: e = !1 } = {}) {
+	function co({ skipFragments: e = !1 } = {}) {
 		if (L.isActive()) return L.prev();
 		(B.isActive() || e || z.prev() === !1) && Q().up && Z(h, _ - 1);
 	}
-	function Wt({ skipFragments: e = !1 } = {}) {
+	function lo({ skipFragments: e = !1 } = {}) {
 		if (b.hasNavigatedVertically = !0, L.isActive()) return L.next();
 		(B.isActive() || e || z.next() === !1) && Q().down && Z(h, _ + 1);
 	}
-	function Gt({ skipFragments: e = !1 } = {}) {
+	function uo({ skipFragments: e = !1 } = {}) {
 		if (L.isActive()) return L.prev();
-		if (e || z.prev() === !1) if (Q().up) Ut({ skipFragments: e });
-		else {
-			let n;
-			if (n = f.rtl ? t(D.wrapper, w + ".future").pop() : t(D.wrapper, w + ".past").pop(), n && n.classList.contains("stack")) {
-				let e = n.querySelectorAll("section").length - 1 || void 0;
-				Z(h - 1, e);
-			} else f.rtl ? Ht({ skipFragments: e }) : Vt({ skipFragments: e });
+		if (e || z.prev() === !1) {
+			if (Q().up) co({ skipFragments: e });
+			else {
+				let n;
+				if ((n = f.rtl ? t(D.wrapper, C + ".future").pop() : t(D.wrapper, C + ".past").pop()) && n.classList.contains("stack")) {
+					let e = n.querySelectorAll("section").length - 1 || void 0;
+					Z(h - 1, e);
+				} else f.rtl ? so({ skipFragments: e }) : oo({ skipFragments: e });
+			}
 		}
 	}
-	function Kt({ skipFragments: e = !1 } = {}) {
+	function es({ skipFragments: e = !1 } = {}) {
 		if (b.hasNavigatedHorizontally = !0, b.hasNavigatedVertically = !0, L.isActive()) return L.next();
 		if (e || z.next() === !1) {
 			let t = Q();
-			t.down && t.right && f.loop && rt() && (t.down = !1), t.down ? Wt({ skipFragments: e }) : f.rtl ? Vt({ skipFragments: e }) : Ht({ skipFragments: e });
+			t.down && t.right && f.loop && ri() && (t.down = !1), t.down ? lo({ skipFragments: e }) : f.rtl ? oo({ skipFragments: e }) : so({ skipFragments: e });
 		}
 	}
-	function qt(e) {
-		f.autoSlideStoppable && zt();
-	}
-	function Jt(e) {
+	function ts(e) {
 		let t = e.data;
-		if (typeof t == "string" && t.charAt(0) === "{" && t.charAt(t.length - 1) === "}" && (t = JSON.parse(t), t.method && typeof l[t.method] == "function")) if (E.test(t.method) === !1) {
-			let e = l[t.method].apply(l, t.args);
-			Ye("callback", {
-				method: t.method,
-				result: e
-			});
-		} else console.warn("reveal.js: \"" + t.method + "\" is is blacklisted from the postMessage API");
+		if (typeof t == "string" && t.charAt(0) === "{" && t.charAt(t.length - 1) === "}" && (t = JSON.parse(t)).method && typeof l[t.method] == "function") {
+			if (ne.test(t.method) === !1) {
+				let e = l[t.method].apply(l, t.args);
+				cr("callback", {
+					method: t.method,
+					result: e
+				});
+			} else console.warn("reveal.js: \"" + t.method + "\" is is blacklisted from the postMessage API");
+		}
 	}
-	function Yt(e) {
-		ie === "running" && /section/gi.test(e.target.nodeName) && (ie = "idle", Y({
+	function ns(e) {
+		ae === "running" && /section/gi.test(e.target.nodeName) && (ae = "idle", Y({
 			type: "slidetransitionend",
 			data: {
 				indexh: h,
@@ -2706,72 +2609,94 @@ function z(a, s) {
 			}
 		}));
 	}
-	function Xt(e) {
+	function rs(e) {
 		let t = o(e.target, "a[href^=\"#\"]");
 		if (t) {
 			let n = t.getAttribute("href"), r = H.getIndicesFromHash(n);
 			r && (l.slide(r.h, r.v, r.f), e.preventDefault());
 		}
 	}
-	function Zt(e) {
+	function is(e) {
 		X();
 	}
-	function Qt(e) {
+	function as(e) {
 		document.hidden === !1 && document.activeElement !== document.body && (typeof document.activeElement.blur == "function" && document.activeElement.blur(), document.body.focus());
 	}
-	function $t(e) {
+	function os(e) {
 		(document.fullscreenElement || document.webkitFullscreenElement) === D.wrapper && (e.stopImmediatePropagation(), setTimeout(() => {
 			l.layout(), l.focus.focus();
 		}, 1));
 	}
-	function en(e) {
-		at() && f.loop === !1 ? (Z(0, 0), Bt()) : j ? Bt() : zt();
+	function ss(e) {
+		ai() && f.loop === !1 ? (Z(0, 0), ao()) : j ? ao() : io();
 	}
-	let tn = {
-		VERSION: Te,
-		initialize: Oe,
-		configure: Ve,
-		destroy: We,
-		sync: ht,
-		syncSlide: gt,
+	let cs = {
+		VERSION: tn,
+		initialize: function(e) {
+			if (!a) throw "Unable to find presentation root (<div class=\"reveal\">).";
+			if (p) throw "Reveal.js has already been initialized.";
+			if (p = !0, D.wrapper = a, D.slides = a.querySelector(".slides"), !D.slides) throw "Unable to find slides container (<div class=\"slides\">).";
+			return f = P(P(P(P(P({}, en), f), s), e), u()), /print-pdf/gi.test(window.location.search) && (f.view = "print"), f.embedded === !0 ? D.viewport = o(a, ".reveal-viewport") || a : (D.viewport = document.body, document.documentElement.classList.add("reveal-full-page")), D.viewport.classList.add("reveal-viewport"), window.addEventListener("load", X, !1), G.load(f.plugins, f.dependencies).then(an), new Promise((e) => l.on("ready", e));
+		},
+		configure: tr,
+		destroy: function() {
+			p = !1, m !== !1 && (rr(), ro(), J.destroy(), q.destroy(), K.destroy(), G.destroy(), nn.destroy(), U.destroy(), W.destroy(), I.destroy(), N.destroy(), F.destroy(), document.removeEventListener("fullscreenchange", os), document.removeEventListener("webkitfullscreenchange", os), document.removeEventListener("visibilitychange", as, !1), window.removeEventListener("message", ts, !1), window.removeEventListener("load", X, !1), D.pauseOverlay && D.pauseOverlay.remove(), D.statusElement && D.statusElement.remove(), document.documentElement.classList.remove("reveal-full-page"), D.wrapper.classList.remove("ready", "center", "has-horizontal-slides", "has-vertical-slides"), D.wrapper.removeAttribute("data-transition-speed"), D.wrapper.removeAttribute("data-background-transition"), D.viewport.classList.remove("reveal-viewport"), D.viewport.style.removeProperty("--slide-width"), D.viewport.style.removeProperty("--slide-height"), D.slides.style.removeProperty("width"), D.slides.style.removeProperty("height"), D.slides.style.removeProperty("zoom"), D.slides.style.removeProperty("left"), D.slides.style.removeProperty("top"), D.slides.style.removeProperty("bottom"), D.slides.style.removeProperty("right"), D.slides.style.removeProperty("transform"), Array.from(D.wrapper.querySelectorAll(S)).forEach((e) => {
+				e.style.removeProperty("display"), e.style.removeProperty("top"), e.removeAttribute("hidden"), e.removeAttribute("aria-hidden");
+			}));
+		},
+		sync: di,
+		syncSlide: function(e = y) {
+			I.sync(e), z.sync(e), M.load(e), I.update(), J.update(), Y({
+				type: "slidesync",
+				data: { slide: e }
+			});
+		},
 		syncFragments: z.sync.bind(z),
 		slide: Z,
-		left: Vt,
-		right: Ht,
-		up: Ut,
-		down: Wt,
-		prev: Gt,
-		next: Kt,
-		navigateLeft: Vt,
-		navigateRight: Ht,
-		navigateUp: Ut,
-		navigateDown: Wt,
-		navigatePrev: Gt,
-		navigateNext: Kt,
+		left: oo,
+		right: so,
+		up: co,
+		down: lo,
+		prev: uo,
+		next: es,
+		navigateLeft: oo,
+		navigateRight: so,
+		navigateUp: co,
+		navigateDown: lo,
+		navigatePrev: uo,
+		navigateNext: es,
 		navigateFragment: z.goto.bind(z),
 		prevFragment: z.prev.bind(z),
 		nextFragment: z.next.bind(z),
-		on: Ge,
-		off: Ke,
-		addEventListener: Ge,
-		removeEventListener: Ke,
+		on: ir,
+		off: ar,
+		addEventListener: ir,
+		removeEventListener: ar,
 		layout: X,
-		shuffle: vt,
+		shuffle: ea,
 		availableRoutes: Q,
 		availableFragments: z.availableRoutes.bind(z),
 		toggleHelp: K.toggleHelp.bind(K),
 		toggleOverview: B.toggle.bind(B),
 		toggleScrollView: L.toggle.bind(L),
-		togglePause: ct,
-		toggleAutoSlide: dt,
-		toggleJumpToSlide: ut,
-		isFirstSlide: it,
-		isLastSlide: at,
-		isLastVerticalSlide: rt,
-		isVerticalSlide: tt,
-		isVerticalStack: nt,
-		isPaused: lt,
-		isAutoSliding: ft,
+		togglePause: ci,
+		toggleAutoSlide: function(e) {
+			typeof e == "boolean" ? e ? ao() : io() : j ? ao() : io();
+		},
+		toggleJumpToSlide: function(e) {
+			typeof e == "boolean" ? e ? F.show() : F.hide() : F.isVisible() ? F.hide() : F.show();
+		},
+		isFirstSlide: ii,
+		isLastSlide: ai,
+		isLastVerticalSlide: ri,
+		isVerticalSlide: ni,
+		isVerticalStack: function(e = y) {
+			return e.classList.contains(".stack") || e.querySelector("section") !== null;
+		},
+		isPaused: li,
+		isAutoSliding: function() {
+			return !(!O || j);
+		},
 		isSpeakerNotes: J.isSpeakerNotesWindow.bind(J),
 		isOverview: B.isActive.bind(B),
 		isFocused: q.isFocused.bind(q),
@@ -2788,37 +2713,72 @@ function z(a, s) {
 		previewVideo: K.previewVideo.bind(K),
 		showPreview: K.previewIframe.bind(K),
 		hidePreview: K.close.bind(K),
-		addEventListeners: He,
-		removeEventListeners: Ue,
+		addEventListeners: nr,
+		removeEventListeners: rr,
 		dispatchEvent: Y,
-		getState: Ft,
-		setState: It,
-		getProgress: wt,
-		getIndices: Tt,
-		getSlidesAttributes: jt,
-		getSlidePastCount: Ct,
-		getTotalSlides: Mt,
-		getSlide: Nt,
+		getState: to,
+		setState: function(e) {
+			if (typeof e == "object") {
+				Z(r(e.indexh), r(e.indexv), r(e.indexf));
+				let t = r(e.paused), n = r(e.overview);
+				typeof t == "boolean" && t !== li() && ci(t), typeof n == "boolean" && n !== B.isActive() && B.toggle(n), K.setState(e);
+			}
+		},
+		getProgress: function() {
+			let e = da(), t = aa();
+			if (y) {
+				let e = y.querySelectorAll(".fragment");
+				if (e.length > 0) {
+					let n = y.querySelectorAll(".fragment.visible");
+					t += n.length / e.length * .9;
+				}
+			}
+			return Math.min(t / (e - 1), 1);
+		},
+		getIndices: oa,
+		getSlidesAttributes: function() {
+			return sa().map((e) => {
+				let t = {};
+				for (let n = 0; n < e.attributes.length; n++) {
+					let r = e.attributes[n];
+					t[r.name] = r.value;
+				}
+				return t;
+			});
+		},
+		getSlidePastCount: aa,
+		getTotalSlides: da,
+		getSlide: eo,
 		getPreviousSlide: () => v,
 		getCurrentSlide: () => y,
-		getSlideBackground: Pt,
+		getSlideBackground: function(e, t) {
+			let n = typeof e == "number" ? eo(e, t) : e;
+			if (n) return n.slideBackgroundElement;
+		},
 		getSlideNotes: J.getSlideNotes.bind(J),
-		getSlides: Et,
+		getSlides: sa,
 		getHorizontalSlides: $,
-		getVerticalSlides: Dt,
-		hasHorizontalSlides: kt,
-		hasVerticalSlides: At,
+		getVerticalSlides: ca,
+		hasHorizontalSlides: la,
+		hasVerticalSlides: ua,
 		hasNavigatedHorizontally: () => b.hasNavigatedHorizontally,
 		hasNavigatedVertically: () => b.hasNavigatedVertically,
-		shouldAutoAnimateBetween: pt,
+		shouldAutoAnimateBetween: ui,
 		addKeyBinding: V.addKeyBinding.bind(V),
 		removeKeyBinding: V.removeKeyBinding.bind(V),
 		triggerKey: V.triggerKey.bind(V),
 		registerKeyboardShortcut: V.registerKeyboardShortcut.bind(V),
-		getComputedSlideSize: Qe,
-		setCurrentScrollPage: mt,
-		removeHiddenSlides: Me,
-		getScale: () => S,
+		getComputedSlideSize: dr,
+		setCurrentScrollPage: function(e, t, n) {
+			let r = h || 0;
+			h = t, _ = n;
+			let i = y !== e;
+			v = y, (y = e) && v && f.autoAnimate && ui(v, y, r, _) && st.run(v, y), i && (M.afterSlideChanged(), v && (M.stopEmbeddedContent(v), M.stopEmbeddedContent(v.slideBackgroundElement)), M.startEmbeddedContent(y), M.startEmbeddedContent(y.slideBackgroundElement)), requestAnimationFrame(() => {
+				un(dn(y));
+			}), sr();
+		},
+		removeHiddenSlides: sn,
+		getScale: () => w,
 		getConfig: () => f,
 		getQueryHash: u,
 		getSlidePath: H.getHash.bind(H),
@@ -2831,9 +2791,9 @@ function z(a, s) {
 		getPlugin: G.getPlugin.bind(G),
 		getPlugins: G.getRegisteredPlugins.bind(G)
 	};
-	return e(l, F(F({}, tn), {}, {
-		announceStatus: Fe,
-		getStatusText: Ie,
+	return e(l, P(P({}, cs), {}, {
+		announceStatus: un,
+		getStatusText: dn,
 		focus: q,
 		scroll: L,
 		progress: W,
@@ -2845,22 +2805,23 @@ function z(a, s) {
 		backgrounds: I,
 		slideContent: M,
 		slideNumber: N,
-		onUserInput: qt,
+		onUserInput: function(e) {
+			f.autoSlideStoppable && io();
+		},
 		closeOverlay: K.close.bind(K),
-		updateSlidesVisibility: St,
-		layoutSlideContents: Xe,
-		transformSlides: qe,
-		cueAutoSlide: Lt,
-		cancelAutoSlide: Rt
-	})), tn;
+		updateSlidesVisibility: ia,
+		layoutSlideContents: lr,
+		transformSlides: or,
+		cueAutoSlide: no,
+		cancelAutoSlide: ro
+	})), cs;
 }
-//#endregion
-//#region vendor/reveal.js/js/index.ts
-var B = z, V = [];
-B.initialize = (e) => {
+// vendor/reveal.js/js/index.ts
+var z = R, B = [];
+z.initialize = (e) => {
 	let t = document.querySelector(".reveal");
 	if (!(t instanceof HTMLElement)) throw Error("Unable to find presentation root (<div class=\"reveal\">).");
-	return Object.assign(B, new z(t, e)), V.map((e) => e(B)), B.initialize();
+	return Object.assign(z, new R(t, e)), B.map((e) => e(z)), z.initialize();
 }, [
 	"configure",
 	"on",
@@ -2869,9 +2830,8 @@ B.initialize = (e) => {
 	"removeEventListener",
 	"registerPlugin"
 ].forEach((e) => {
-	B[e] = (...t) => {
-		V.push((n) => n[e].call(null, ...t));
+	z[e] = (...t) => {
+		B.push((n) => n[e].call(null, ...t));
 	};
-}), B.isReady = () => !1, B.VERSION = Te;
-//#endregion
-export { B as default };
+}), z.isReady = () => !1, z.VERSION = tn;
+export { z as default };
