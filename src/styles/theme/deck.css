@@ -90,6 +90,12 @@
 		padding: 0;
 	}
 
+	/* Reveal sizes a non-media .r-stretch to the full slide width, ignoring the
+	   gutter above (its height already allows for it); cap it at the content box. */
+	.reveal .slides section > :is(.r-stretch, .stretch):not(img, video) {
+		max-width: 100%;
+	}
+
 	/* Reading measure. Body copy sits in a column instead of running the full
 	   slide width; headings, components and explicit layouts are untouched.
 	   :where() keeps specificity at 0 so a slide can still opt out. */
@@ -179,5 +185,22 @@
 	   data-hide-chrome attribute. */
 	.reveal.deck-chrome-hidden :is(.deck-logo, .deck-footer) {
 		display: none;
+	}
+}
+
+/* PDF export (?print-pdf, `deck pdf`): Reveal's print stylesheet zeroes every
+   slide's padding with !important, which would drop the gutter above from the
+   PDF. Important declarations in an earlier layer win, so this sits in
+   reveal.reset, the first. Camera slides and slides with their own inline
+   padding keep theirs. */
+@layer reveal.reset {
+	/* any slide but a stack wrapper; matches before print view moves slides into
+	   .pdf-page wrappers, so Reveal sizes .r-stretch elements with the gutter */
+	html.print-pdf .reveal .slides section:not(.stack, :has(> section), [data-camera], [style*='padding']) {
+		padding: var(--slide-padding) !important;
+	}
+	/* things libraries append to <body> (Vega's tooltip) would print as a last page */
+	html.print-pdf body > :not(.reveal, script) {
+		display: none !important;
 	}
 }

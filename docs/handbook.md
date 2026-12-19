@@ -123,7 +123,9 @@ Two files at the repo root set a deck's look and behaviour. Nothing under `src/`
 ```
 npm run deck -- lint      # unknown classes, unregistered <deck-*> tags, deck.config.js errors
 npm test                  # every test suite
+npm run deck -- check     # every slide in a browser: overflow, alt text, labels
 npm run deck -- build     # static deck in deck-dist/ - upload the folder to any static host
+npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing)
 ```
 
 `deck-dist/` is a self-contained static site. Its asset paths are absolute (`/assets/…`), so serve
@@ -191,6 +193,7 @@ src/
     gsap.js                     gsap with deck defaults - hero / section-break motion; bundled only via components that import it
     d3.js                       d3 + topojson + readPalette(); imported lazily by components
     alpine.js                   initAlpine() - reactive UI + Alpine.store('deck') cross-slide state; loaded when a slide uses x-data
+    near-slide.js               nearSlide(el) - resolves when el's slide is one step from the current one (Mermaid, Vega wait on it)
 
 slides/
   README.md                     slide portability contract + numbering
@@ -272,6 +275,11 @@ hacks. `deck` (the root `deck.css`) is highest. Nothing of ours is left unlayere
   builds each one from a kind recipe (`d3-chart`, `d3-circle-pack`, `svg-diagram`,
   `gsap-hero`, `alpine-interactive`); Alpine markup in a shadow root needs
   `Alpine.initTree(this.shadowRoot)` after loading Alpine with `initAlpine()` from `@/lib/alpine.js`.
+- **A component that needs a heavy library loads it late.** `await nearSlide(this)` (from
+  `@/lib/near-slide.js`) before the dynamic `import()`: it resolves once the component's slide
+  is one step from the current slide (at once in print view, the overview, or outside a deck),
+  so the title slide does not download Mermaid or Vega for slide 12. `<deck-mermaid>` and
+  `<deck-chart-vega>` do this.
 - **Registration is automatic.** `src/components/registry.js` (machinery,
   does not move) discovers every `components/<kebab>/index.js` via Vite's
   `import.meta.glob` and builds `COMPONENTS` from it - there is nothing to
@@ -1216,6 +1224,8 @@ command line and the editor's Problems panel always report the same thing.
 | `deck build` | static export of the deck to `deck-dist/` | `npm run build:deck` |
 | `deck lint [--json]` | checks slides, the shared vocabulary and `deck.config.js` | `npm run lint` (also `lint:slides`, `check:vocab`) |
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
+| `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
+| `deck pdf [--out FILE]` | prints the deck to a PDF (default `deck.pdf`), one page per slide step | — |
 | `deck new slide <options>` | scaffold a slide in `slides/` | `npm run make:slide -- …` |
 | `deck new component <options>` | scaffold a `<deck-*>` component in `components/` | `npm run make:component -- …` |
 | `deck doctor` | checks Node, dependencies, the Reveal build, `deck.config.js`, Git and Chromium | — |
@@ -1254,6 +1264,41 @@ Reveal's own QUnit suite is `npm run test:vendor`. It runs in the same `playwrig
 Chromium as the smoke test (`CHROMIUM_PATH`, or `npx playwright-core install chromium`). CI
 runs it; locally it matters after upgrading the vendored Reveal. Its MathJax test loads MathJax
 from cdn.jsdelivr.net, so four of its assertions fail offline.
+
+<a id="commands-deck-check"></a>
+
+### `deck check`
+
+`deck lint` reads the files; `deck check` looks at the deck as an audience would. It starts
+the deck in Chromium (the `playwright-core` one: `CHROMIUM_PATH`, or
+`npx playwright-core install chromium`), shows every slide with all its fragments revealed,
+waits for charts and diagrams to draw, and reports `✗ slide <n> (slides/<file>) — <message>`:
+
+- **Content past the frame**: an element ending below the slide's `height` or past its sides
+  (where Reveal clips it on screen). A margin running into the gutter is fine. Camera slides
+  (`data-camera`) are skipped: their world is larger than the frame by design.
+- **Images without `alt`**: give a meaningful one, or `alt=""` for a decorative image.
+- **Links with no text or `aria-label`**.
+- **`<deck-mermaid>` / `<deck-chart-vega>` without `label`**: what a screen reader announces.
+- **Script errors** thrown while the deck runs.
+
+`--json` prints `{ "ok": true|false, "problems": [{ slide, id, file, message }] }`. Run it
+before presenting or publishing; CI runs it on every push.
+
+<a id="commands-deck-pdf"></a>
+
+### `deck pdf`
+
+Writes the deck as a PDF through Reveal's print view (`?print-pdf`), in Chromium, to
+`deck.pdf` or `--out FILE`. Each fragment step is its own page (Reveal's
+`pdfSeparateFragments`, on by default; set it `false` in `deck.config.js` for one page per
+slide). Charts and diagrams are drawn before the pages are laid out (`src/lib/print-ready.js`
+holds Reveal's start-up until they are), the slide gutter is kept, and a slide never spills
+onto a second page (`pdfMaxPagesPerSlide: 1`, which `deck.config.js` can override). A camera
+slide prints each step's whole world, not the camera's view of it.
+
+The same print view works by hand: open the deck with `?print-pdf` and print to PDF from
+Chrome with margins *None* and *Background graphics* on.
 
 <a id="commands-npm-scripts"></a>
 
@@ -1316,9 +1361,10 @@ handbook section must be added there, or `npm test` fails.
 
 - **check**, on Node 20.19 (the `devEngines` floor), 22 and 24: `npm ci`, `deck lint`,
   `npm test` and `deck build`. The Node 22 run keeps `deck-dist/` as an artifact.
-- **browser**: installs Chromium with `npx playwright-core install --with-deps chromium` and
-  runs the deck studio smoke test, keeping its step screenshots as an artifact, then Reveal's
-  own QUnit suite (`npm run test:vendor`).
+- **browser**: installs Chromium with `npx playwright-core install --with-deps chromium`,
+  runs the deck studio smoke test (keeping its step screenshots as an artifact), Reveal's own
+  QUnit suite (`npm run test:vendor`) and `deck check`, and keeps a `deck pdf` of the deck as
+  an artifact.
 
 
 <a id="configuration"></a>

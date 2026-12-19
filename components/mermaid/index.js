@@ -11,6 +11,7 @@
 // `.fragment` elements `steps` adds: each node appears in source order, with the
 // edge that leads into it.
 import { readTokens } from '@/lib/vega.js';
+import { nearSlide } from '@/lib/near-slide.js';
 
 const SLIDE_FONT_PX = 24; // md-doc draws labels at 12px; a 1920px slide is ~2x a page column
 
@@ -38,6 +39,7 @@ class DeckMermaid extends HTMLElement {
 	static tag = 'deck-mermaid';
 
 	connectedCallback() {
+		this.style.display ||= 'block'; // measured and stretched like any block
 		if (this._source === undefined) {
 			// `src` attribute (what Markdown fences become) or an inline <script type="text/mermaid">
 			const script = this.querySelector('script[type="text/mermaid"]');
@@ -54,7 +56,9 @@ class DeckMermaid extends HTMLElement {
 
 	async _draw() {
 		const token = (this._token = Symbol());
+		await nearSlide(this); // Mermaid + ELK are ~2.5 MB: fetch them when the slide comes close
 		const mermaid = await loadMermaid();
+		if (token !== this._token) return;
 		const t = readTokens(this);
 		const bg = t.dark ? '#0d1117' : '#ffffff';
 		// Same colour recipe as md-doc-pipeline's renderer (mermaid.py _tokens), so a diagram
@@ -119,8 +123,15 @@ class DeckMermaid extends HTMLElement {
 		el?.setAttribute('aria-label', this.getAttribute('label') || 'diagram');
 		el?.style.setProperty('max-width', '100%');
 		el?.style.setProperty('height', 'auto');
+		// Never taller than the slide: 72% of its height (room for a heading), or the
+		// space Reveal leaves it under .r-stretch. Wider diagrams scale down to fit.
+		const slideHeight = window.Reveal?.getConfig?.().height;
+		const cap = this.matches('.r-stretch, .stretch') ? '100%' : slideHeight ? `${Math.round(slideHeight * 0.72)}px` : '';
+		if (cap) el?.style.setProperty('max-height', cap);
 		this._markTerminals(el);
 		if (this.hasAttribute('steps')) this._applySteps(el);
+		// Reveal centred the slide around the empty element; centre it again around the diagram.
+		window.Reveal?.isReady?.() && window.Reveal.layout();
 	}
 
 	/** Stadium `id(["…"])` and circle `id(("…"))` nodes are md-doc's filled terminals. */

@@ -13,6 +13,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSharedVocabulary, lintSlides } from './lib/lint.js';
 import { CONFIG_FILE, lintConfig } from './lib/schema.js';
+import { inspectSlide, slideFiles, waitForDrawn, withDeck } from './lib/browser-deck.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -51,6 +52,18 @@ export const COMMANDS = [
 		name: 'new component',
 		usage: 'new component <opts>',
 		summary: 'scaffold a <deck-*> component (see `deck new component --help`)',
+	},
+	{
+		name: 'check',
+		usage: 'check [--json]',
+		flags: ['--json'],
+		summary: 'open every slide in Chromium: overflow, alt text, link and chart labels',
+	},
+	{
+		name: 'pdf',
+		usage: 'pdf [--out FILE]',
+		flags: ['--out'],
+		summary: 'print the deck to a PDF (default deck.pdf), one page per slide step',
 	},
 	{ name: 'doctor', usage: 'doctor', summary: 'check Node, dependencies and the optional browser' },
 	{ name: 'help', usage: 'help', summary: 'this text' },
@@ -155,6 +168,73 @@ async function test(args) {
 	return failed.length ? 1 : 0;
 }
 
+// ── check / pdf (in Chromium) ────────────────────────────────────────────────
+
+/** Every slide's layout and accessibility problems: [{ slide, file, indices, message }]. */
+export async function checkDeck(dir = root) {
+	const files = slideFiles(dir);
+	return withDeck(dir, '/', async ({ page, errors }) => {
+		const problems = [];
+		const slides = await page.evaluate(() =>
+			[...document.querySelectorAll('.reveal .slides section')]
+				.filter((s) => !s.querySelector('section'))
+				.map((s) => ({ ...window.Reveal.getIndices(s), id: s.id }))
+		);
+		for (const { h, v, id } of slides) {
+			await page.evaluate(([h, v]) => window.Reveal.slide(h, v, -1), [h, v]);
+			await waitForDrawn(page, '.reveal .slides section.present').catch(() => {});
+			// Show every fragment so the slide is measured fully built.
+			await page.evaluate(() =>
+				window.Reveal.getCurrentSlide().querySelectorAll('.fragment').forEach((f) => f.classList.add('visible'))
+			);
+			const base = id.replace(/-\d+$/, '');
+			const file = files.get(id) || files.get(base) || null;
+			for (const message of await page.evaluate(inspectSlide))
+				problems.push({ slide: `${h}${v ? `.${v}` : ''}`, id, file, message });
+		}
+		for (const message of errors) problems.push({ slide: '-', id: '', file: null, message: `script error: ${message}` });
+		return { problems, slideCount: slides.length };
+	});
+}
+
+async function check(args) {
+	const { problems, slideCount } = await checkDeck();
+	if (args.includes('--json')) {
+		console.log(JSON.stringify({ ok: !problems.length, problems }, null, 2));
+	} else if (problems.length) {
+		for (const p of problems)
+			console.error(`✗ slide ${p.slide}${p.file ? ` (slides/${p.file})` : p.id ? ` (#${p.id})` : ''} — ${p.message}`);
+		console.error(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}`);
+	} else {
+		console.log(`✓ ${slideCount} slides fit their frame, with alt text and labels`);
+	}
+	return problems.length ? 1 : 0;
+}
+
+export async function printPdf(out, dir = root) {
+	return withDeck(dir, '/?print-pdf', async ({ page }) => {
+		await waitForDrawn(page);
+		// Reveal builds the .pdf-page wrappers after start-up; wait for its layout to settle.
+		await page.waitForFunction(() => document.querySelector('.reveal .pdf-page') && !document.querySelector('.loading-scroll-mode'), null, { timeout: 30000 });
+		await page.evaluate(() => document.fonts.ready);
+		await page.emulateMedia({ media: 'print' });
+		await page.pdf({ path: out, printBackground: true, preferCSSPageSize: true });
+	});
+}
+
+async function pdf(args) {
+	const at = args.indexOf('--out');
+	if (at >= 0 && !args[at + 1]) {
+		console.error('Usage: deck pdf [--out FILE]');
+		return 2;
+	}
+	const out = resolve(process.cwd(), at >= 0 ? args[at + 1] : 'deck.pdf');
+	await printPdf(out);
+	const shown = relative(process.cwd(), out);
+	console.log(`✓ wrote ${shown.startsWith('..') ? out : shown}`);
+	return 0;
+}
+
 // ── doctor ───────────────────────────────────────────────────────────────────
 
 async function doctor() {
@@ -214,7 +294,7 @@ async function doctor() {
 			? relative(root, chromium).startsWith('..')
 				? chromium
 				: relative(root, chromium)
-			: 'not found - only `deck test --browser` needs it: set CHROMIUM_PATH or run `npx playwright-core install chromium`',
+			: 'not found - `deck check`, `deck pdf` and `deck test --browser` need it: set CHROMIUM_PATH or run `npx playwright-core install chromium`',
 		true
 	);
 
@@ -251,6 +331,10 @@ export async function main(argv) {
 			return lint(args);
 		case 'test':
 			return test(args);
+		case 'check':
+			return check(args);
+		case 'pdf':
+			return pdf(args);
 		case 'doctor':
 			return doctor();
 		case 'new': {

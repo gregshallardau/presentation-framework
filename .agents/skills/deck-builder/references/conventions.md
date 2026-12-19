@@ -59,6 +59,7 @@ src/
     gsap.js                     gsap with deck defaults - hero / section-break motion; bundled only via components that import it
     d3.js                       d3 + topojson + readPalette(); imported lazily by components
     alpine.js                   initAlpine() - reactive UI + Alpine.store('deck') cross-slide state; loaded when a slide uses x-data
+    near-slide.js               nearSlide(el) - resolves when el's slide is one step from the current one (Mermaid, Vega wait on it)
 
 slides/
   README.md                     slide portability contract + numbering
@@ -140,6 +141,11 @@ hacks. `deck` (the root `deck.css`) is highest. Nothing of ours is left unlayere
   builds each one from a kind recipe (`d3-chart`, `d3-circle-pack`, `svg-diagram`,
   `gsap-hero`, `alpine-interactive`); Alpine markup in a shadow root needs
   `Alpine.initTree(this.shadowRoot)` after loading Alpine with `initAlpine()` from `@/lib/alpine.js`.
+- **A component that needs a heavy library loads it late.** `await nearSlide(this)` (from
+  `@/lib/near-slide.js`) before the dynamic `import()`: it resolves once the component's slide
+  is one step from the current slide (at once in print view, the overview, or outside a deck),
+  so the title slide does not download Mermaid or Vega for slide 12. `<deck-mermaid>` and
+  `<deck-chart-vega>` do this.
 - **Registration is automatic.** `src/components/registry.js` (machinery,
   does not move) discovers every `components/<kebab>/index.js` via Vite's
   `import.meta.glob` and builds `COMPONENTS` from it - there is nothing to

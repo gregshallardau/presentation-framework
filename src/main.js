@@ -12,6 +12,7 @@ import '@/components/registry.js';
 import Reveal from 'reveal.js';
 import RevealNotes from 'reveal.js/plugin/notes';
 import RevealMarkdown from 'reveal.js/plugin/markdown';
+import PrintReady from '@/lib/print-ready.js';
 
 import deckConfig from '/deck.config.js';
 // Loaded only when a deck needs them, so a deck pays for what it uses:
@@ -27,8 +28,11 @@ const { chrome, theme, ...revealConfig } = deckConfig;
 if (theme && !document.documentElement.dataset.theme) document.documentElement.dataset.theme = theme;
 
 const deck = new Reveal({
+	// A slide is one PDF page: content past the frame (a camera slide's world) is
+	// cut off, as on screen, rather than spilling onto extra pages.
+	pdfMaxPagesPerSlide: 1,
 	...revealConfig,
-	plugins: [RevealNotes, RevealMarkdown],
+	plugins: [RevealNotes, RevealMarkdown, PrintReady()],
 });
 
 deck.initialize().then(() => {

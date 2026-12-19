@@ -79,6 +79,19 @@ jobs:
       - name: Reveal's own test suite
         run: npm run test:vendor
 
+      - name: Every slide fits and is labelled
+        run: npm run deck -- check
+
+      - name: Print the deck to PDF
+        run: npm run deck -- pdf --out "$RUNNER_TEMP/deck.pdf"
+
+      - name: Keep the PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: deck-pdf
+          path: ${{ runner.temp }}/deck.pdf
+          retention-days: 7
+
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v7

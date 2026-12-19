@@ -51,6 +51,7 @@ src/
     gsap.js                     gsap with deck defaults - hero / section-break motion; bundled only via components that import it
     d3.js                       d3 + topojson + readPalette(); imported lazily by components
     alpine.js                   initAlpine() - reactive UI + Alpine.store('deck') cross-slide state; loaded when a slide uses x-data
+    near-slide.js               nearSlide(el) - resolves when el's slide is one step from the current one (Mermaid, Vega wait on it)
 
 slides/
   README.md                     slide portability contract + numbering

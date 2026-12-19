@@ -12,6 +12,7 @@
 import { DeckElement } from '@/components/deck-element.js';
 import { SHARED_STYLES } from '@/components/shared-styles.js';
 import { isFixedLayout, isVega, loadEmbed, prepareFixed, prepareSpec, readTokens, resolveBuiltinData, vegaConfig } from '@/lib/vega.js';
+import { nearSlide } from '@/lib/near-slide.js';
 
 const SAMPLE = {
 	data: {
@@ -41,7 +42,7 @@ class DeckChartVega extends DeckElement {
 
 	static styles = `
 		${SHARED_STYLES}
-		:host { display: block; width: 100%; aspect-ratio: 2 / 1; }
+		:host { display: block; width: 100%; aspect-ratio: 2 / 1; min-height: 0; } /* 0: the box keeps its ratio, never grows to the chart's content */
 		.root { position: relative; width: 100%; height: 100%; }
 		.chart { width: 100%; height: 100%; }
 		/* width/height: 'container' sizing measures .vega-embed, which collapses to its content by default */
@@ -130,6 +131,8 @@ class DeckChartVega extends DeckElement {
 		}
 		const token = (this._token = Symbol());
 		try {
+			await nearSlide(this); // vega-embed is ~1 MB: fetch it when the slide comes close
+			if (token !== this._token) return;
 			const embed = await loadEmbed();
 			if (token !== this._token) return; // a newer draw superseded this one
 			const resolved = await resolveBuiltinData(spec);
