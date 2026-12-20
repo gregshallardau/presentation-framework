@@ -37,7 +37,10 @@ const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 
 const wait = (ms) => page.waitForTimeout(ms);
-const until = async (fn, what, ms = 8000) => {
+// Generous: a cold Vite dev server on a shared CI runner can take several seconds to
+// refresh the preview. Set SMOKE_WAIT_MS to change it.
+const WAIT_MS = Number(process.env.SMOKE_WAIT_MS) || 20000;
+const until = async (fn, what, ms = WAIT_MS) => {
 	const end = Date.now() + ms;
 	while (Date.now() < end) {
 		if (await fn().catch(() => false)) return;
@@ -570,6 +573,9 @@ try {
 		await until(() => frameEval(`w.Reveal.getIndices().f === 0`), 'still on step 1');
 
 		// a camera-only step, then clear removes it again
+		// the previous cue write reloads the preview; on a slow machine a click that lands
+		// before it has caught up is lost, so wait for it as a person would
+		await current();
 		await page.click('.tl-camera >> text=Camera step');
 		// the new step starts from the framing on screen, to be tweaked
 		await until(
