@@ -1295,7 +1295,7 @@ Writes the deck as a PDF through Reveal's print view (`?print-pdf`), in Chromium
 slide). Charts and diagrams are drawn before the pages are laid out (`src/lib/print-ready.js`
 holds Reveal's start-up until they are), the slide gutter is kept, and a slide never spills
 onto a second page (`pdfMaxPagesPerSlide: 1`, which `deck.config.js` can override). A camera
-slide prints each step's whole world, not the camera's view of it.
+slide prints one page per step, each framed where that step puts the camera.
 
 The same print view works by hand: open the deck with `?print-pdf` and print to PDF from
 Chrome with margins *None* and *Background graphics* on.

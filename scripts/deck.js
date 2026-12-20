@@ -216,6 +216,8 @@ export async function printPdf(out, dir = root) {
 		await waitForDrawn(page);
 		// Reveal builds the .pdf-page wrappers after start-up; wait for its layout to settle.
 		await page.waitForFunction(() => document.querySelector('.reveal .pdf-page') && !document.querySelector('.loading-scroll-mode'), null, { timeout: 30000 });
+		// camera slides are framed per step once the pages exist (src/lib/slide-camera.js)
+		await page.waitForFunction(() => !document.querySelector('section[data-camera]') || document.documentElement.dataset.cameraPrinted, null, { timeout: 30000 });
 		await page.evaluate(() => document.fonts.ready);
 		await page.emulateMedia({ media: 'print' });
 		await page.pdf({ path: out, printBackground: true, preferCSSPageSize: true });

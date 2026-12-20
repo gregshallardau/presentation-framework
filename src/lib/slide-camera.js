@@ -38,7 +38,7 @@ const MIN_MS = 900; // camera moves read better a touch slower than a UI transit
  * it; main.js exposes it as `window.slideCamera`), or null when printing.
  */
 export function initSlideCamera(Reveal) {
-	if (Reveal.isPrintingPDF?.()) return null;
+	if (Reveal.isPrintView?.()) return printCameras(Reveal);
 
 	const rigs = new Map();
 	const state = { directing: false };
@@ -87,6 +87,22 @@ export function initSlideCamera(Reveal) {
 		/** The same for a given element (zoom = the optional extra push-in). */
 		viewOfElement: (section, el, zoom = 1) => rigAt(section)?.viewOfElement(el, zoom) ?? null,
 	};
+}
+
+/**
+ * Print view (?print-pdf, `deck pdf`) clones a slide once per fragment step, each
+ * clone with that step's fragments marked visible: frame every clone where its
+ * step puts the camera, without animation. Sets <html data-camera-printed> when done.
+ */
+function printCameras(Reveal) {
+	const frame = () => {
+		for (const section of document.querySelectorAll(`.reveal .pdf-page ${SELECTOR}`))
+			createRig(section, Reveal, { directing: false }).update({ animate: false });
+		document.documentElement.dataset.cameraPrinted = 'true';
+	};
+	if (document.querySelector('.reveal .pdf-page')) frame();
+	else Reveal.on('pdf-ready', frame);
+	return null;
 }
 
 function createRig(section, Reveal, state) {
