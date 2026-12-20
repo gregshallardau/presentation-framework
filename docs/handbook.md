@@ -125,6 +125,7 @@ npm run deck -- lint      # unknown classes, unregistered <deck-*> tags, deck.co
 npm test                  # every test suite
 npm run deck -- check     # every slide in a browser: overflow, alt text, labels
 npm run deck -- build     # static deck in deck-dist/ - upload the folder to any static host
+npm run deck -- build --single-file   # one deck-single/index.html that opens from disk
 npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing)
 ```
 
@@ -132,6 +133,14 @@ npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing
 it from the root of a site. For a subpath, such as a GitHub Pages project site, pass Vite's base
 path through: `npm run deck -- build --base /my-talk/`. Opening `index.html` straight from disk
 does not work; use any web server, for example `npx vite preview --outDir deck-dist`.
+
+To send a deck as one file (an email attachment, a USB stick, a laptop with no network), run
+`npm run deck -- build --single-file`. It writes `deck-single/index.html` with every script,
+style, font and lazily loaded library inlined. It opens with a double-click, needs no server and
+makes no network requests. It is large (about 10 MB, 3 MB gzipped), because the chart and
+diagram libraries that `deck-dist/` loads on demand are all inside it. Vite still copies
+`public/` next to it; a slide that points at a file in `public/` by URL needs that file
+shipped alongside. Images imported by slides are inlined.
 
 
 <a id="conventions"></a>
@@ -159,7 +168,7 @@ deck.config.js                 ROOT-level Reveal knobs a deck author tunes: slid
                                into .reveal; plugins stay in src.
 build/vite-plugin-slides.js     stitches slides/*.{html,md} into that marker (dev + build)
 vite.config.ts                  Reveal's config + `@ -> /src` alias + slides() plugin
-vite.config.deck.js             `npm run build:deck` -> static export in deck-dist/
+vite.config.deck.js             `deck build` -> static export in deck-dist/ (`--single-file`: deck-single/)
 vite.config.editor.js           `npm run edit` -> the dev server + deck studio (editor/)
 editor/                         TOOLING, not deck content: deck studio, the browser
                                 editor (server/ = Vite plugin API, static/ = the app).
@@ -1221,7 +1230,7 @@ command line and the editor's Problems panel always report the same thing.
 |---|---|---|
 | `deck start` (or `deck dev`) | Vite dev server for the deck on <http://localhost:8000> | `npm start` |
 | `deck edit` | the dev server plus deck studio at `/__editor/` | `npm run edit` |
-| `deck build` | static export of the deck to `deck-dist/` | `npm run build:deck` |
+| `deck build [--single-file]` | static export of the deck to `deck-dist/`; `--single-file` writes one self-contained `deck-single/index.html` | `npm run build:deck` |
 | `deck lint [--json]` | checks slides, the shared vocabulary and `deck.config.js` | `npm run lint` (also `lint:slides`, `check:vocab`) |
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
 | `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
@@ -1360,7 +1369,7 @@ handbook section must be added there, or `npm test` fails.
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request:
 
 - **check**, on Node 20.19 (the `devEngines` floor), 22 and 24: `npm ci`, `deck lint`,
-  `npm test` and `deck build`. The Node 22 run keeps `deck-dist/` as an artifact.
+  `npm test`, `deck build` and `deck build --single-file`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium`,
   runs the deck studio smoke test (keeping its step screenshots as an artifact), Reveal's own
   QUnit suite (`npm run test:vendor`) and `deck check`, and keeps a `deck pdf` of the deck as

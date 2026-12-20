@@ -16,6 +16,7 @@ dev.html
 
 # framework
 deck-dist/
+deck-single/
 .vite/
 *.log
 # deck studio (npm run edit) recovery copies and trash

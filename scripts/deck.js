@@ -30,7 +30,12 @@ export const COMMANDS = [
 		summary: 'dev server for the deck (http://localhost:8000)',
 	},
 	{ name: 'edit', usage: 'edit', summary: 'dev server + deck studio (/__editor/)' },
-	{ name: 'build', usage: 'build', summary: 'static export of the deck -> deck-dist/' },
+	{
+		name: 'build',
+		usage: 'build [--single-file]',
+		flags: ['--single-file'],
+		summary: 'static export of the deck -> deck-dist/ (--single-file: one deck-single/index.html)',
+	},
 	{
 		name: 'lint',
 		usage: 'lint [--json]',
@@ -327,8 +332,11 @@ export async function main(argv) {
 			return vite(...args);
 		case 'edit':
 			return vite('-c', 'vite.config.editor.js', '--open', '/__editor/', ...args);
-		case 'build':
-			return vite('build', '-c', 'vite.config.deck.js', ...args);
+		case 'build': {
+			const single = args.includes('--single-file');
+			if (single) process.env.DECK_SINGLE_FILE = '1';
+			return vite('build', '-c', 'vite.config.deck.js', ...args.filter((a) => a !== '--single-file'));
+		}
 		case 'lint':
 			return lint(args);
 		case 'test':

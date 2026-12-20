@@ -17,7 +17,7 @@ deck.config.js                 ROOT-level Reveal knobs a deck author tunes: slid
                                into .reveal; plugins stay in src.
 build/vite-plugin-slides.js     stitches slides/*.{html,md} into that marker (dev + build)
 vite.config.ts                  Reveal's config + `@ -> /src` alias + slides() plugin
-vite.config.deck.js             `npm run build:deck` -> static export in deck-dist/
+vite.config.deck.js             `deck build` -> static export in deck-dist/ (`--single-file`: deck-single/)
 vite.config.editor.js           `npm run edit` -> the dev server + deck studio (editor/)
 editor/                         TOOLING, not deck content: deck studio, the browser
                                 editor (server/ = Vite plugin API, static/ = the app).

@@ -76,6 +76,7 @@ npm run deck -- lint      # unknown classes, unregistered <deck-*> tags, deck.co
 npm test                  # every test suite
 npm run deck -- check     # every slide in a browser: overflow, alt text, labels
 npm run deck -- build     # static deck in deck-dist/ - upload the folder to any static host
+npm run deck -- build --single-file   # one deck-single/index.html that opens from disk
 npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing)
 ```
 
@@ -83,3 +84,11 @@ npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing
 it from the root of a site. For a subpath, such as a GitHub Pages project site, pass Vite's base
 path through: `npm run deck -- build --base /my-talk/`. Opening `index.html` straight from disk
 does not work; use any web server, for example `npx vite preview --outDir deck-dist`.
+
+To send a deck as one file (an email attachment, a USB stick, a laptop with no network), run
+`npm run deck -- build --single-file`. It writes `deck-single/index.html` with every script,
+style, font and lazily loaded library inlined. It opens with a double-click, needs no server and
+makes no network requests. It is large (about 10 MB, 3 MB gzipped), because the chart and
+diagram libraries that `deck-dist/` loads on demand are all inside it. Vite still copies
+`public/` next to it; a slide that points at a file in `public/` by URL needs that file
+shipped alongside. Images imported by slides are inlined.

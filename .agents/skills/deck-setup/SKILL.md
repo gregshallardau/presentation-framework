@@ -1,6 +1,6 @@
 ---
 name: deck-setup
-description: Install, run, check, configure and publish a deck in this reveal.js presentation framework - npm ci, deck doctor, npm start / npm run edit (deck studio), deck lint, npm test, deck check, deck build and publishing deck-dist/, deck pdf export, deck.config.js settings (slide size, transition, slide numbers, skin, logo and footer chrome), CI, and fixing lint, config, build and test errors. Use when the user asks to set up or run the deck, change a deck.config.js setting, add a logo or footer to every slide, publish or export the deck, explain a deck command, or fix a failing lint, test or build.
+description: Install, run, check, configure and publish a deck in this reveal.js presentation framework - npm ci, deck doctor, npm start / npm run edit (deck studio), deck lint, npm test, deck check, deck build and publishing deck-dist/ or a single-file deck, deck pdf export, deck.config.js settings (slide size, transition, slide numbers, skin, logo and footer chrome), CI, and fixing lint, config, build and test errors. Use when the user asks to set up or run the deck, change a deck.config.js setting, add a logo or footer to every slide, publish or export the deck, explain a deck command, or fix a failing lint, test or build.
 compatibility: Needs a checkout of the presentation framework with Node 20.19+ to run commands; without one, give the commands and settings unrun.
 ---
 
@@ -33,6 +33,8 @@ compatibility: Needs a checkout of the presentation framework with Node 20.19+ t
    overlong slide; never hide the overflow).
 3. `npm run deck -- build` writes the static site to `deck-dist/`. Its asset paths are
    absolute: for hosting under a subpath, `npm run deck -- build --base /<subpath>/`.
+   To hand someone one file that opens from disk, `npm run deck -- build --single-file`
+   writes `deck-single/index.html` (everything inlined, about 10 MB).
 4. Upload `deck-dist/` to any static host. It does not work opened straight from disk.
 5. For a PDF (handout, email, archive): `npm run deck -- pdf [--out FILE]`.
 

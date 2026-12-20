@@ -19,7 +19,7 @@ command line and the editor's Problems panel always report the same thing.
 |---|---|---|
 | `deck start` (or `deck dev`) | Vite dev server for the deck on <http://localhost:8000> | `npm start` |
 | `deck edit` | the dev server plus deck studio at `/__editor/` | `npm run edit` |
-| `deck build` | static export of the deck to `deck-dist/` | `npm run build:deck` |
+| `deck build [--single-file]` | static export of the deck to `deck-dist/`; `--single-file` writes one self-contained `deck-single/index.html` | `npm run build:deck` |
 | `deck lint [--json]` | checks slides, the shared vocabulary and `deck.config.js` | `npm run lint` (also `lint:slides`, `check:vocab`) |
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
 | `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
@@ -158,7 +158,7 @@ handbook section must be added there, or `npm test` fails.
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request:
 
 - **check**, on Node 20.19 (the `devEngines` floor), 22 and 24: `npm ci`, `deck lint`,
-  `npm test` and `deck build`. The Node 22 run keeps `deck-dist/` as an artifact.
+  `npm test`, `deck build` and `deck build --single-file`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium`,
   runs the deck studio smoke test (keeping its step screenshots as an artifact), Reveal's own
   QUnit suite (`npm run test:vendor`) and `deck check`, and keeps a `deck pdf` of the deck as
