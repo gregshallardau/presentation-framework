@@ -35,7 +35,9 @@ and procedure:
 Every feature is documented before it ships: `npm test` fails when a
 `deck.config.js` key, `deck` command or flag, npm script, `<deck-*>` component
 or attribute, guide or skill is undocumented, or a relative link is broken
-(`scripts/lib/docs-coverage.test.js`). Update the docs in the same change.
+(`scripts/lib/docs-coverage.test.js`). Update the docs in the same change,
+and add a line under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) for
+anything a deck author or agent would notice.
 
 The skills' generated references come from the handbook: after changing
 `docs/handbook.md` (or a README listed in `WHOLE_FILES`), run `npm run skills`.

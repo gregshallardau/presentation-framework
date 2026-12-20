@@ -123,7 +123,8 @@ skeleton).
 the [slide camera](docs/handbook.md#camera), [themes](docs/handbook.md#themes),
 [plans](docs/handbook.md#planning), and the [command](docs/handbook.md#commands) and
 [configuration](docs/handbook.md#configuration) references. [`docs/README.md`](docs/README.md)
-indexes it with the guides that live beside their code.
+indexes it with the guides that live beside their code. What changed, release by release,
+is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Authoring skills
 
