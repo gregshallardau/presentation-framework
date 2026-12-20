@@ -128,12 +128,12 @@ class DeckChartBarGrouped extends DeckElement {
 			.attr('fill', (d) => d.color)
 			.on('mousemove', (e, d) => {
 				const rect = this.getBoundingClientRect();
-				tip.style.opacity = 1;
+				tip.style.opacity = '1';
 				tip.style.left = `${e.clientX - rect.left + 8}px`;
 				tip.style.top = `${e.clientY - rect.top + 8}px`;
 				tip.textContent = `${d.label} · ${d.key}: ${d.value}`;
 			})
-			.on('mouseleave', () => (tip.style.opacity = 0));
+			.on('mouseleave', () => (tip.style.opacity = '0'));
 	}
 }
 

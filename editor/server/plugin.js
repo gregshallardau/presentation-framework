@@ -86,7 +86,7 @@ async function serveStatic(res, dir, relative, { cache = false } = {}) {
 }
 
 /**
- * @param {{ overlay: ReturnType<import('./overlay.js').createOverlay>, allowedHosts?: string[] }} options
+ * @param {{ overlay?: ReturnType<import('./overlay.js').createOverlay>, allowedHosts?: string[] }} options
  */
 export default function deckEditor({ overlay, allowedHosts = [] } = {}) {
 	if (!overlay) throw new Error('deckEditor() needs the overlay shared with slides({ overlay })');

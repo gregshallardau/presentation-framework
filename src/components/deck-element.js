@@ -50,7 +50,7 @@ export class DeckElement extends HTMLElement {
 	}
 
 	_sheet() {
-		const ctor = this.constructor;
+		const ctor = /** @type {typeof DeckElement} */ (this.constructor);
 		if (!styleSheets.has(ctor)) {
 			const sheet = new CSSStyleSheet();
 			sheet.replaceSync(ctor.styles);

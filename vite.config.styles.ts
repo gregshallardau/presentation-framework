@@ -14,13 +14,6 @@ const themeEntries = themeFiles.reduce((acc, file) => {
 
 export default defineConfig({
 	root: './',
-	css: {
-		preprocessorOptions: {
-			scss: {
-				api: 'modern-compiler',
-			},
-		},
-	},
 	build: {
 		outDir: 'vendor/reveal.js/dist',
 		emptyOutDir: false,

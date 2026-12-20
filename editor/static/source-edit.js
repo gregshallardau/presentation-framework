@@ -116,7 +116,7 @@ function editStartTag(text, offset, change) {
 		}
 		const raw = value === true ? name : `${name}="${escapeAttr(value)}"`;
 		if (index >= 0) tokens[index].raw = tokens[index].ws + raw;
-		else tokens.push({ ws: ' ', name, raw: ' ' + raw });
+		else tokens.push({ ws: ' ', name, raw: ' ' + raw, value: value === true ? '' : String(value), bare: value === true });
 	}
 	const rebuilt = `<${text.slice(offset + 1, offset + 1 + tag.name.length)}${tokens.map((t) => t.raw).join('')}${tag.close}`;
 	return text.slice(0, offset) + rebuilt + text.slice(tag.end);

@@ -103,6 +103,10 @@ function previewId(url) {
 	return new URL(url, 'http://localhost').searchParams.get('__preview');
 }
 
+/**
+ * @param {{ overlay?: { get(id: string): any, transform?(path: string, text: string): string }, reload?: string }} [options]
+ *   overlay: deck studio's unsaved buffers (editor/server/overlay.js); reload: 'full' (default) or 'event'
+ */
 export default function slidesPlugin({ overlay, reload: reloadMode = 'full' } = {}) {
 	let root = process.cwd();
 	return {

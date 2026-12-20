@@ -1,0 +1,24 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["ES2023", "DOM", "DOM.Iterable"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"allowJs": true,
+		"checkJs": true,
+		"strict": false,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"resolveJsonModule": true,
+		"types": ["node"],
+		"paths": {
+			"@/*": ["./src/*"],
+			"/deck.config.js": ["./deck.config.js"],
+			"/src/*": ["./src/*"],
+			"reveal.js": ["./vendor/reveal.js/dist/reveal.d.ts"],
+			"reveal.js/plugin/*": ["./vendor/reveal.js/dist/plugin/*.d.ts"]
+		}
+	},
+	"include": ["src/types/*.d.ts", "scripts/**/*.js", "build/**/*.js", "src/**/*.js", "editor/server/**/*.js", "vite.config.deck.js", "vite.config.editor.js"],
+	"exclude": ["**/*.test.js", "node_modules", "vendor"]
+}

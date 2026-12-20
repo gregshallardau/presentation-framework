@@ -97,7 +97,10 @@ ${COMMANDS.map((c) => `  ${c.usage.padEnd(46)}${c.summary}`).join('\n')}
 
 Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
 
-/** Node test suites run by `deck test`, in order: [name, glob args]. */
+/**
+ * Node test suites run by `deck test`, in order: [name, glob args].
+ * @type {[string, string[]][]}
+ */
 export const SUITES = [
 	['build', ['build/*.test.js']],
 	['camera', ['src/lib/*.test.js']],
@@ -179,6 +182,8 @@ async function test(args) {
 		const code = await run(process.execPath, ['--test', '--test-reporter=dot', ...files]);
 		if (code) failed.push(name);
 	}
+	console.log('\n▶ types (tsc -p tsconfig.checkjs.json: scripts/, build/, src/, editor/server/)');
+	if (await run(process.execPath, [resolve(root, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.checkjs.json'])) failed.push('types');
 	if (args.includes('--browser')) {
 		console.log('\n▶ editor browser smoke test');
 		if (await run(process.execPath, ['editor/tests/browser/smoke.mjs'])) failed.push('browser');

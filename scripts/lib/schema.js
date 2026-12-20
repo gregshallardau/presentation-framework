@@ -94,7 +94,7 @@ export const STRUCTURED = {
  * Checks one value against a spec. Returns an error message, or null when the
  * value is valid. `themes` (a Set) is needed only for type 'theme'.
  */
-export function checkValue(spec, value, { themes } = {}) {
+export function checkValue(spec, value, { themes } = /** @type {{ themes?: Set<string> }} */ ({})) {
 	const show = JSON.stringify(value);
 	switch (spec.type) {
 		case 'int':
@@ -218,7 +218,10 @@ function checkFields(fields, value, where, text, issues) {
  * [{ key, line, message, severity }]. `text` (the file's source) is used only
  * to point each finding at a line.
  */
-export function validateConfig(values, { revealOptions = new Set(), themes, text } = {}) {
+export function validateConfig(
+	values,
+	{ revealOptions = new Set(), themes, text } = /** @type {{ revealOptions?: Set<string>, themes?: Set<string>, text?: string }} */ ({})
+) {
 	const issues = [];
 	if (values === null || typeof values !== 'object' || Array.isArray(values)) {
 		return [
@@ -261,7 +264,7 @@ export function validateConfig(values, { revealOptions = new Set(), themes, text
  * source (deck studio's buffers) instead of the file on disk. Returns
  * { issues, values } - a file that fails to load is one issue.
  */
-export async function lintConfig(root, { text } = {}) {
+export async function lintConfig(root, { text } = /** @type {{ text?: string }} */ ({})) {
 	const file = resolve(root, CONFIG_FILE);
 	let source = text;
 	try {

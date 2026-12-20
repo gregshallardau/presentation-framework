@@ -26,11 +26,4 @@ export default defineConfig({
 	},
 	// reload: 'event' - the editor refreshes its preview itself, off screen (no flash).
 	plugins: [slides({ overlay, reload: 'event' }), deckEditor({ overlay })],
-	css: {
-		preprocessorOptions: {
-			scss: {
-				api: 'modern-compiler',
-			},
-		},
-	},
 });

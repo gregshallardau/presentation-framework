@@ -177,16 +177,15 @@ export function collect() {
 					.map((i) => lines[i])
 					.join('\n')
 					.replace(/^\n+|\n+$/g, '') + '\n';
-			refs.push({ skill, name, source: 'docs/handbook.md', lines: idx, text });
+			refs.push({ skill, name, source: 'docs/handbook.md', lines: idx, text, path: join(SKILLS_DIR, skill, 'references', name) });
 		}
 	}
 	for (const [skill, files] of Object.entries(WHOLE_FILES)) {
 		for (const [name, source] of Object.entries(files)) {
 			const text = readFileSync(join(ROOT, source), 'utf8').replace(/^\n+|\n+$/g, '') + '\n';
-			refs.push({ skill, name, source, lines: [], text });
+			refs.push({ skill, name, source, lines: [], text, path: join(SKILLS_DIR, skill, 'references', name) });
 		}
 	}
-	for (const ref of refs) ref.path = join(SKILLS_DIR, ref.skill, 'references', ref.name);
 	return refs;
 }
 

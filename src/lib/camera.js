@@ -40,6 +40,7 @@ export function fitView(rects, { pad = 60, aspect = 16 / 9, minW = 0 } = {}) {
  * @param {() => {width:number, height:number}} stageSize current stage px size
  */
 export function makeCamera(apply, stageSize) {
+	/** @type {[number, number, number]} */
 	let current = [0, 0, 1];
 	let timer = null;
 

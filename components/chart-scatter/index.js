@@ -95,12 +95,12 @@ class DeckChartScatter extends DeckElement {
 			.attr('fill-opacity', 0.7)
 			.on('mousemove', (e, d) => {
 				const rect = this.getBoundingClientRect();
-				tip.style.opacity = 1;
+				tip.style.opacity = '1';
 				tip.style.left = `${e.clientX - rect.left + 8}px`;
 				tip.style.top = `${e.clientY - rect.top + 8}px`;
 				tip.textContent = `(${d.x}, ${d.y})`;
 			})
-			.on('mouseleave', () => (tip.style.opacity = 0));
+			.on('mouseleave', () => (tip.style.opacity = '0'));
 	}
 }
 

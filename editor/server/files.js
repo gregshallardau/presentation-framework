@@ -246,7 +246,7 @@ export async function scanTree(root) {
 		});
 	// Folders first, like md-doc's tree.
 	const order = (nodes) => {
-		nodes.sort((a, b) => (b.type === 'dir') - (a.type === 'dir'));
+		nodes.sort((a, b) => Number(b.type === 'dir') - Number(a.type === 'dir'));
 		nodes.forEach((node) => node.children && order(node.children));
 		return nodes;
 	};

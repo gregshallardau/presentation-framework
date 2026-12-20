@@ -101,8 +101,12 @@ export function stubBody(format, title, slug) {
  *   { after: slug } | { before: slug } | { position: N } | { verticalOf: N } | { end: true }
  * Returns { renames, newFile, body, slug, rebalanced, promoted }. `renames`
  * are applied first, in order (bottom-up for a rebalance).
+ * @param {{ major: number, minor: number | null, slug: string, ext: string, file: string }[]} slides
+ *   the deck's slide files, parsed (listSlideFiles)
+ * @param {{ title?: string, slug?: string, format?: string, [where: string]: any }} request
  */
-export function planInsert(slides, { title, slug: rawSlug, format = 'md', ...where }) {
+export function planInsert(slides, request) {
+	const { title, slug: rawSlug, format = 'md', ...where } = request;
 	if (!title) fail('--title "..." is required');
 	const modeFlags = ['after', 'before', 'position', 'verticalOf'].filter((k) => where[k] != null).length + (where.end ? 1 : 0);
 	if (modeFlags !== 1) fail('pass exactly one of --after <slug> / --before <slug> / --position <N> / --vertical-of <N> / --end');

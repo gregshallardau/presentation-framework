@@ -22,11 +22,4 @@ export default defineConfig({
 		alias: aliases,
 	},
 	plugins: [slides(), ...(single ? [viteSingleFile({ removeViteModuleLoader: true })] : [])],
-	css: {
-		preprocessorOptions: {
-			scss: {
-				api: 'modern-compiler',
-			},
-		},
-	},
 });

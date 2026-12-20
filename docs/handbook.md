@@ -171,6 +171,7 @@ build/vite-plugin-slides.js     stitches slides/*.{html,md} into that marker (de
 vite.config.ts                  Reveal's config + `@ -> /src` alias + slides() plugin
 vite.config.deck.js             `deck build` -> static export in deck-dist/ (`--single-file`: deck-single/)
 visual-baselines/               `deck visual` screenshots, one PNG per slide (committed)
+tsconfig.checkjs.json           `npm run typecheck`: JSDoc type check of scripts/, build/, src/, editor/server/
 vite.config.editor.js           `npm run edit` -> the dev server + deck studio (editor/)
 editor/                         TOOLING, not deck content: deck studio, the browser
                                 editor (server/ = Vite plugin API, static/ = the app).
@@ -178,6 +179,7 @@ editor/                         TOOLING, not deck content: deck studio, the brow
 
 src/
   main.js                       single entry: styles -> registry -> Reveal(../deck.config.js + Notes,Markdown) -> highlight/alpine on demand
+  types/globals.d.ts            ambient types for `npm run typecheck` (window.Reveal, Vite's import.meta)
   styles/
     layers.css                  the @layer order declaration
     index.css                   ordered @imports of everything below, incl. ../../deck.css last
@@ -1311,10 +1313,18 @@ agents and editors, with `source` one of `slides`, `vocab` or `config`.
 ### `deck test`
 
 Runs the node test suites in turn: `build/` (the slide assembler and fences), `src/lib/` (the
-camera), `scripts/lib/` (the schema and this command) and `editor/tests/` (deck studio). With
+camera), `scripts/lib/` (the schema and this command) and `editor/tests/` (deck studio), then
+type-checks the framework's JavaScript (`npm run typecheck`, below). With
 `--browser` it also drives deck studio in Chromium (`editor/tests/browser/smoke.mjs`), which
 needs a Chromium for `playwright-core`: set `CHROMIUM_PATH`, or run
 `npx playwright-core install chromium` once. `deck doctor` reports whether one is found.
+
+The type check is `tsc -p tsconfig.checkjs.json` over the framework machinery: `scripts/`,
+`build/`, `src/` and `editor/server/`, as plain JavaScript checked from its JSDoc. It is
+not `strict`; it catches wrong properties, wrong argument shapes and stale JSDoc. Globals
+such as `window.Reveal` and Vite's `import.meta.glob` are declared in
+`src/types/globals.d.ts`, and `reveal.js` resolves to the built `vendor/reveal.js/dist/*.d.ts`.
+A deck's own `components/` are left out, so authors don't have to satisfy d3's generic types.
 
 Reveal's own QUnit suite is `npm run test:vendor`. It runs in the same `playwright-core`
 Chromium as the smoke test (`CHROMIUM_PATH`, or `npx playwright-core install chromium`). CI
@@ -1404,6 +1414,7 @@ rebuild the vendored Reveal or run one suite on its own.
 | `npm run deck` | the `deck` command itself: `npm run deck -- <command>` |
 | `npm run lint` | `deck lint` |
 | `npm test` | `deck test` |
+| `npm run typecheck` | the type check of `deck test` alone (`tsconfig.checkjs.json`) |
 | `npm run lint:slides` | the slide check of `deck lint` alone |
 | `npm run check:vocab` | the shared-vocabulary check of `deck lint` alone |
 | `npm run make:slide` | `deck new slide` |

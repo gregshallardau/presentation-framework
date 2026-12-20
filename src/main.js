@@ -31,7 +31,8 @@ const deck = new Reveal({
 	// A slide is one PDF page: content past the frame (a camera slide's world) is
 	// cut off, as on screen, rather than spilling onto extra pages.
 	pdfMaxPagesPerSlide: 1,
-	...revealConfig,
+	// deck.config.js is plain data (strings for enums); lint checks it against the schema
+	.../** @type {import('reveal.js').RevealConfig} */ (revealConfig),
 	plugins: [RevealNotes, RevealMarkdown, PrintReady()],
 });
 
@@ -40,7 +41,7 @@ deck.initialize().then(() => {
 	// Markdown slides are rendered by now, so their code blocks and x-data are in the DOM.
 	// A plugin registered after initialize() is initialised straight away.
 	if (document.querySelector('.reveal pre code')) {
-		import('reveal.js/plugin/highlight').then((m) => deck.registerPlugin(m.default));
+		import('reveal.js/plugin/highlight').then((m) => deck.registerPlugin(m.default()));
 	}
 	if (document.querySelector('.reveal [x-data]')) {
 		import('@/lib/alpine.js').then((m) => m.initAlpine());

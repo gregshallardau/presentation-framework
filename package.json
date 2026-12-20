@@ -81,6 +81,7 @@
 		"package": "node vendor/reveal.js/scripts/zip.js",
 		"deck": "node scripts/deck.js",
 		"lint": "node scripts/deck.js lint",
+		"typecheck": "tsc -p tsconfig.checkjs.json",
 		"test": "node scripts/deck.js test",
 		"test:vendor": "node vendor/reveal.js/scripts/test.js",
 		"skills": "node scripts/build-skills.js",
