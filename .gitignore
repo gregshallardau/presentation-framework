@@ -24,3 +24,5 @@ deck-single/
 .editor-trash/
 *.tsbuildinfo
 .deck-visual/
+# deck pdf output (deck.pdf, <name>.pdf with --deck)
+/*.pdf

@@ -28,9 +28,11 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SlidePlanError, listSlideFiles, planInsert } from './lib/slide-plan.js';
+import { deckPaths } from './lib/deck-dir.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SLIDES_DIR = resolve(root, 'slides');
+const SLIDES_DIR = deckPaths(root).abs.slides; // slides/, or decks/<name>/slides/ with `deck --deck <name>`
+const SLIDES_REL = deckPaths(root).rel.slides;
 
 function parseArgs(argv) {
 	const args = { format: 'md' };
@@ -62,8 +64,8 @@ function isGitTracked(path) {
 function movePath(fromRel, toRel) {
 	const from = resolve(SLIDES_DIR, fromRel);
 	const to = resolve(SLIDES_DIR, toRel);
-	if (isGitTracked(`slides/${fromRel}`)) {
-		execFileSync('git', ['mv', `slides/${fromRel}`, `slides/${toRel}`], { cwd: root });
+	if (isGitTracked(`${SLIDES_REL}/${fromRel}`)) {
+		execFileSync('git', ['mv', `${SLIDES_REL}/${fromRel}`, `${SLIDES_REL}/${toRel}`], { cwd: root });
 	} else {
 		renameSync(from, to);
 	}
@@ -87,8 +89,8 @@ if (rebalanced) {
 } else if (pendingRenames.length) {
 	console.log(`  [promoting the bare major to .1 so it can take a vertical sibling]`);
 }
-for (const { from, to } of pendingRenames) console.log(`  git mv slides/${from} slides/${to}`);
-console.log(`  write slides/${newFile}`);
+for (const { from, to } of pendingRenames) console.log(`  git mv ${SLIDES_REL}/${from} ${SLIDES_REL}/${to}`);
+console.log(`  write ${SLIDES_REL}/${newFile}`);
 
 if (args.dryRun) process.exit(0);
 
@@ -96,5 +98,5 @@ for (const { from, to } of pendingRenames) movePath(from, to);
 mkdirSync(SLIDES_DIR, { recursive: true });
 writeFileSync(resolve(SLIDES_DIR, newFile), body, 'utf8');
 
-console.log(`\n✓ created slides/${newFile}`);
+console.log(`\n✓ created ${SLIDES_REL}/${newFile}`);
 if (rebalanced) console.log(`✓ rebalanced ${pendingRenames.length} file(s)`);

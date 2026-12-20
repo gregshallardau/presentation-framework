@@ -27,6 +27,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   directives) into one portable `.md` slide per slide, so one Markdown file builds both a
   PowerPoint (md-doc) and a reveal.js deck. Columns, stat tiles, quotes, centred and image
   layouts, backgrounds, notes, Mermaid and local images all carry across.
+- **Several decks in one repo.** `decks/<name>/slides/` (with an optional own
+  `deck.config.js` and `deck.css`) is another deck; `deck --deck <name> <command>` works on
+  it, with its own build folder, PDF and screenshot baselines. Components and `public/` are
+  shared.
 - **`.stat` utility** for big-number KPI tiles, and light text on any slide with a dark
   background (`.has-dark-background`).
 - **Handbook and skills pack.** `docs/handbook.md` is the one guide. The nine agent skills in

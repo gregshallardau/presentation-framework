@@ -42,6 +42,9 @@ compatibility: Needs a checkout of the presentation framework with Node 20.19+ t
    writes `deck-single/index.html` (everything inlined, about 10 MB).
 4. Upload `deck-dist/` to any static host. It does not work opened straight from disk.
 5. For a PDF (handout, email, archive): `npm run deck -- pdf [--out FILE]`.
+6. Another deck in the same repo lives in `decks/<name>/` (own `slides/`, optional
+   `deck.config.js` / `deck.css`): add `--deck <name>` to any command above
+   (`references/commands.md`, "Several decks in one repo").
 
 ## Recipe: fix a failure
 

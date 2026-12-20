@@ -66,6 +66,12 @@ layout you need has no utility, it is one of:
 - **Edit** - change the content of an existing slide: rewrite body, add/remove
   bullets, change the heading, add a scoped artefact, convert `.md` <-> `.html`.
 
+## Which deck
+
+The root deck's slides are in `slides/`. If the user names another deck, its slides are in
+`decks/<name>/slides/`: work there, and add `--deck <name>` to every command
+(`npm run deck -- --deck <name> new slide …`, `… lint`).
+
 ## Inputs
 
 - for a new slide: title / topic, target position ("after `architecture`",

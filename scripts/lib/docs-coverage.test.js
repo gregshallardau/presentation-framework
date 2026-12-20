@@ -14,7 +14,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'n
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { COMMANDS } from '../deck.js';
+import { COMMANDS, GLOBAL_FLAGS } from '../deck.js';
 import { SCHEMA, STRUCTURED } from './schema.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -101,6 +101,7 @@ describe('docs coverage', () => {
 			for (const flag of flags)
 				if (!COMMANDS_DOC.includes(flag)) missing.push(`deck ${name} ${flag}`);
 		}
+		for (const flag of GLOBAL_FLAGS) if (!COMMANDS_DOC.includes(flag)) missing.push(`deck ${flag}`);
 		assert.deepEqual(missing, []);
 	});
 

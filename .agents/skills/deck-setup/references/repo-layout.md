@@ -19,6 +19,7 @@ build/vite-plugin-slides.js     stitches slides/*.{html,md} into that marker (de
 vite.config.ts                  Reveal's config + `@ -> /src` alias + slides() plugin
 vite.config.deck.js             `deck build` -> static export in deck-dist/ (`--single-file`: deck-single/)
 visual-baselines/               `deck visual` screenshots, one PNG per slide (committed)
+decks/<name>/                   more decks: slides/ (+ optional deck.config.js, deck.css); `deck --deck <name> …`
 tsconfig.checkjs.json           `npm run typecheck`: JSDoc type check of scripts/, build/, src/, editor/server/
 vite.config.editor.js           `npm run edit` -> the dev server + deck studio (editor/)
 editor/                         TOOLING, not deck content: deck studio, the browser

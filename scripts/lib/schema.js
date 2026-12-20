@@ -11,6 +11,7 @@
 //                list follows a Reveal upgrade; passed through unchecked
 // Anything else is an error, with a "did you mean" when a known key is close.
 
+import { deckPaths } from './deck-dir.js';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -265,7 +266,7 @@ export function validateConfig(
  * { issues, values } - a file that fails to load is one issue.
  */
 export async function lintConfig(root, { text } = /** @type {{ text?: string }} */ ({})) {
-	const file = resolve(root, CONFIG_FILE);
+	const file = deckPaths(root).abs.config;
 	let source = text;
 	try {
 		source ??= await readFile(file, 'utf8');

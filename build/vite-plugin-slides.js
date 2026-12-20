@@ -32,10 +32,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SLIDE_RE, natSort, parseSlideFilename as parse } from '../scripts/lib/slide-files.js';
+import { deckPaths } from '../scripts/lib/deck-dir.js';
 import { transformFences } from './mermaid-fences.js';
 import { transformChartFences } from './chart-fences.js';
 
-const DIR = 'slides';
+/** The current deck's slides folder, relative to the root: slides/, or decks/<name>/slides/ (scripts/lib/deck-dir.js). */
+const slidesRel = (root) => deckPaths(root).rel.slides;
 const MARKER = '<!-- @slides -->';
 const VSEP = '\\r?\\n--\\r?\\n'; // "--" fence => vertical sub-slide within one .md file
 const NSEP = '^Note:';
@@ -56,7 +58,7 @@ function injectAttrs(html, slug) {
 }
 
 function assemble(root, read = (file) => fs.readFileSync(file, 'utf8')) {
-	const dir = path.join(root, DIR);
+	const dir = path.join(root, slidesRel(root));
 	if (!fs.existsSync(dir)) return '';
 
 	const files = fs
@@ -92,7 +94,7 @@ function assemble(root, read = (file) => fs.readFileSync(file, 'utf8')) {
 // lets the overlay decorate every file (the editor adds source positions).
 function overlayReader(overlay, buffers) {
 	return (file) => {
-		const key = `${DIR}/${path.basename(file)}`;
+		const key = `slides/${path.basename(file)}`; // deck studio's buffers are keyed by slides/<file>
 		const text = buffers[key] ?? fs.readFileSync(file, 'utf8');
 		return overlay.transform ? overlay.transform(key, text) : text;
 	};
@@ -128,7 +130,7 @@ export default function slidesPlugin({ overlay, reload: reloadMode = 'full' } = 
 			},
 		},
 		configureServer(server) {
-			const dir = path.join(root, DIR);
+			const dir = path.join(root, slidesRel(root));
 			server.watcher.add(dir);
 			const reload = (file) => {
 				if (file.startsWith(dir) && SLIDE_RE.test(file)) {

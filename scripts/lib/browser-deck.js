@@ -4,6 +4,7 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SLIDE_RE, parseSlideFilename } from './slide-files.js';
+import { deckPaths } from './deck-dir.js';
 
 /** Components that draw asynchronously (the list lives with the print-ready plugin). */
 export { ASYNC_COMPONENTS } from '../../src/lib/print-ready.js';
@@ -56,7 +57,7 @@ export function waitForDrawn(page, scope = '.reveal', timeout = 30000) {
 /** Slide id -> source file name, from the slides/ folder (ids default to the filename slug). */
 export function slideFiles(root) {
 	const map = new Map();
-	for (const file of readdirSync(resolve(root, 'slides')).filter((f) => SLIDE_RE.test(f))) {
+	for (const file of readdirSync(deckPaths(root).abs.slides).filter((f) => SLIDE_RE.test(f))) {
 		const parsed = parseSlideFilename(file);
 		if (parsed?.slug && !map.has(parsed.slug)) map.set(parsed.slug, file);
 	}

@@ -16,6 +16,7 @@ import { CONFIG_FILE, lintConfig } from './lib/schema.js';
 import { inspectSlide, slideFiles, waitForDrawn, withDeck } from './lib/browser-deck.js';
 import { localImages, parseDeck, planImport } from './lib/mddoc-import.js';
 import { listSlideFiles } from './lib/slide-plan.js';
+import { checkDeckName, deckPaths } from './lib/deck-dir.js';
 import { applySkin, extractBrand, loadCssWithImports } from './lib/theme-import.js';
 import { BASELINE_DIR, DEFAULT_TOLERANCE, OUTPUT_DIR, compareShots, shotName } from './lib/visual.js';
 
@@ -103,6 +104,8 @@ Usage: npm run deck -- <command> [options]
 Commands:
 ${COMMANDS.map((c) => `  ${c.usage.padEnd(58)}${c.summary}`).join('\n')}
 
+Every command takes --deck <name> to work on decks/<name>/ instead of the root deck.
+
 Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
 
 /**
@@ -133,7 +136,7 @@ export async function lintAll(dir = root) {
 	const problems = [];
 	const { issues, slideFiles } = await lintSlides(dir);
 	for (const { file, line, message } of issues)
-		problems.push({ path: `slides/${file}`, line, message, source: 'slides' });
+		problems.push({ path: `${deckPaths(dir).rel.slides}/${file}`, line, message, source: 'slides' });
 	try {
 		const { drift } = await checkSharedVocabulary(dir);
 		for (const { name } of drift)
@@ -262,7 +265,7 @@ async function pdf(args) {
 		console.error('Usage: deck pdf [--out FILE]');
 		return 2;
 	}
-	const out = resolve(process.cwd(), at >= 0 ? args[at + 1] : 'deck.pdf');
+	const out = resolve(process.cwd(), at >= 0 ? args[at + 1] : deckPaths(root).pdf);
 	await printPdf(out);
 	const shown = relative(process.cwd(), out);
 	console.log(`✓ wrote ${shown.startsWith('..') ? out : shown}`);
@@ -311,7 +314,7 @@ export function visualImage(dir = root) {
 /** `deck visual --docker`: the same command inside the pinned image, so fonts match CI. */
 function visualInDocker(args) {
 	const rest = args.filter((a) => a !== '--docker');
-	const cmd = ['run', '--rm', '--network', 'none', '-v', `${root}:/work`, '-w', '/work', '-e', 'HOME=/tmp'];
+	const cmd = ['run', '--rm', '--network', 'none', '-v', `${root}:/work`, '-w', '/work', '-e', 'HOME=/tmp', '-e', `DECK=${process.env.DECK || ''}`];
 	let inner = `node scripts/deck.js visual ${rest.join(' ')}`;
 	if (process.platform === 'linux' && process.getuid) {
 		// write the baselines as you, not root
@@ -335,17 +338,18 @@ async function visual(args) {
 	}
 	const update = args.includes('--update');
 	const shots = await captureSlides();
-	const r = compareShots(root, shots, { update, tolerance });
+	const baselineDir = deckPaths(root).baselines;
+	const r = compareShots(root, shots, { update, tolerance, baselineDir });
 	if (update) {
-		console.log(`✓ ${shots.length} slides: ${r.updated} baseline${r.updated === 1 ? '' : 's'} written, ${r.removed} removed (${BASELINE_DIR}/)`);
+		console.log(`✓ ${shots.length} slides: ${r.updated} baseline${r.updated === 1 ? '' : 's'} written, ${r.removed} removed (${baselineDir}/)`);
 		return 0;
 	}
 	if (!r.failures.length) {
-		console.log(`✓ ${shots.length} slides match ${BASELINE_DIR}/`);
+		console.log(`✓ ${shots.length} slides match ${baselineDir}/`);
 		return 0;
 	}
 	for (const f of r.failures) console.error(`✗ ${f.name} — ${f.message}`);
-	console.error(`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --docker --update\` and commit ${BASELINE_DIR}/.`);
+	console.error(`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --docker --update\` and commit ${baselineDir}/.`);
 	return 1;
 }
 
@@ -363,7 +367,7 @@ async function importDeck(args) {
 		console.error(`✗ no such file: ${source}`);
 		return 1;
 	}
-	const slidesDir = resolve(root, 'slides');
+	const slidesDir = deckPaths(root).abs.slides;
 	const existing = listSlideFiles(slidesDir);
 	if (existing.length && !append && !replace) {
 		console.error(`✗ slides/ already has ${existing.length} slide${existing.length === 1 ? '' : 's'}: pass --append to add after them, or --replace to remove them first (they stay in git history)`);
@@ -396,7 +400,7 @@ async function importDeck(args) {
 
 	for (const w of parsed.warnings) console.warn(`! ${w}`);
 	if (replace && existing.length) console.log(`- remove ${existing.length} existing slide${existing.length === 1 ? '' : 's'}`);
-	for (const p of plan) console.log(`+ slides/${p.file}`);
+	for (const p of plan) console.log(`+ ${deckPaths(root).rel.slides}/${p.file}`);
 	for (const to of assets.values()) console.log(`+ public/${to}`);
 	if (dryRun) {
 		console.log('\n(dry run: nothing written)');
@@ -496,7 +500,7 @@ async function doctor() {
 		'Reveal build',
 		'vendor/reveal.js/dist/reveal.mjs (rebuild with `npm run build`)'
 	);
-	add(existsSync(resolve(root, 'slides')), 'Slides', 'slides/');
+	add(existsSync(deckPaths(root).abs.slides), 'Slides', `${deckPaths(root).rel.slides}/`);
 	const { issues } = await lintConfig(root);
 	add(!issues.length, CONFIG_FILE, issues.length ? issues[0].message : 'loads and validates');
 	const git = spawnSync('git', ['--version'], { encoding: 'utf8' });
@@ -546,13 +550,33 @@ function usageFromHeader(file) {
 
 // ── main ─────────────────────────────────────────────────────────────────────
 
+/** Options every command takes, for `deck help` and the docs test. */
+export const GLOBAL_FLAGS = ['--deck'];
+
 export async function main(argv) {
+	// `--deck <name>`, anywhere: work on decks/<name>/ instead of the root deck (scripts/lib/deck-dir.js)
+	argv = [...argv];
+	const at = argv.indexOf('--deck');
+	if (at >= 0) {
+		const name = argv[at + 1] || '';
+		const problem = checkDeckName(root, name);
+		if (problem) {
+			console.error(problem);
+			return 2;
+		}
+		process.env.DECK = name;
+		argv.splice(at, 2);
+	}
 	const [command, ...args] = argv;
 	switch (command) {
 		case 'start':
 		case 'dev':
 			return vite(...args);
 		case 'edit':
+			if (process.env.DECK) {
+				console.error('deck studio edits the root deck (slides/); --deck is not supported by `deck edit`');
+				return 2;
+			}
 			return vite('-c', 'vite.config.editor.js', '--open', '/__editor/', ...args);
 		case 'build': {
 			const single = args.includes('--single-file');

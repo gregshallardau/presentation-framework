@@ -35,12 +35,12 @@ export function comparePng(baselineBuf, actualBuf) {
 }
 
 /**
- * Compares shots ([{ name, png }]) with the baselines in `dir`/visual-baselines.
+ * Compares shots ([{ name, png }]) with the baselines in `dir`/`baselineDir` (default visual-baselines).
  * With update, writes the shots as the new baselines and removes stale ones.
  * Returns { failures: [{ name, message }], updated, removed, compared }.
  */
-export function compareShots(dir, shots, { update = false, tolerance = DEFAULT_TOLERANCE } = {}) {
-	const baselines = resolve(dir, BASELINE_DIR);
+export function compareShots(dir, shots, { update = false, tolerance = DEFAULT_TOLERANCE, baselineDir = BASELINE_DIR } = {}) {
+	const baselines = resolve(dir, baselineDir);
 	const out = resolve(dir, OUTPUT_DIR);
 	const names = new Set(shots.map((s) => s.name));
 	const existing = existsSync(baselines) ? readdirSync(baselines).filter((f) => f.endsWith('.png')) : [];

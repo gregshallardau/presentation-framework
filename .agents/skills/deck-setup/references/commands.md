@@ -13,7 +13,9 @@ node scripts/deck.js <command> [options] # the same, without npm
 ```
 
 Every subcommand calls the same library code as deck studio (`scripts/lib/`), so the
-command line and the editor's Problems panel always report the same thing.
+command line and the editor's Problems panel always report the same thing. Every command
+also takes `--deck <name>` to work on another deck in the same repo (see
+[Several decks in one repo](#commands-several-decks)).
 
 | Command | What it does | Old script (still works) |
 |---|---|---|
@@ -50,6 +52,36 @@ Three checks, each reported as `✗ <file>:<line> — <message>`:
 
 `--json` prints `{ "ok": true|false, "problems": [{ path, line, message, source }] }` for
 agents and editors, with `source` one of `slides`, `vocab` or `config`.
+
+<a id="commands-several-decks"></a>
+
+### Several decks in one repo
+
+The deck at the repo root (`slides/`, `deck.config.js`, `deck.css`) is the default. More
+decks live under `decks/<name>/`:
+
+```
+decks/sales/slides/          its slides (required)
+decks/sales/deck.config.js   its own Reveal settings and theme (optional; else the root's)
+decks/sales/deck.css         its own look (optional; else the root's)
+```
+
+`components/`, `public/` and the framework are shared, so a component built for one deck
+works in all of them. Pass `--deck <name>` to any command:
+
+```
+mkdir -p decks/sales/slides
+npm run deck -- --deck sales new slide --title "The pitch" --end
+npm run deck -- --deck sales start
+npm run deck -- --deck sales import ../docs/sales.md --replace
+npm run deck -- --deck sales build      # -> deck-dist/sales/ (--single-file: deck-single/sales/)
+npm run deck -- --deck sales pdf        # -> sales.pdf
+npm run deck -- --deck sales visual --docker --update   # -> visual-baselines/sales/
+```
+
+The flag sets the `DECK` environment variable. The Vite configs and the slide assembler
+read it (`scripts/lib/deck-dir.js`), so `/deck.config.js` and `/deck.css` resolve to the
+deck's own files when it has them. Deck studio (`deck edit`) works on the root deck only.
 
 <a id="commands-deck-test"></a>
 

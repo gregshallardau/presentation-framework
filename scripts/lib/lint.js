@@ -4,6 +4,7 @@
 // shows exactly what the CLIs report. See each CLI's header comment for the
 // rationale of the rules themselves.
 
+import { deckPaths } from './deck-dir.js';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 
@@ -109,7 +110,7 @@ export function lintSlideText(name, fileText, vocab) {
 // Lints every slides/*.{html,md}. `overrides` maps a slide filename to unsaved text.
 export async function lintSlides(root, overrides = {}) {
 	const vocab = await slideVocabulary(root);
-	const slidesDir = resolve(root, 'slides');
+	const slidesDir = deckPaths(root).abs.slides;
 	const slideFiles = (await readdir(slidesDir))
 		.filter((name) => ['.html', '.md'].includes(extname(name)))
 		.sort();
