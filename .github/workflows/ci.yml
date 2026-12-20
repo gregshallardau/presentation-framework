@@ -85,18 +85,6 @@ jobs:
       - name: Every slide fits and is labelled
         run: npm run deck -- check
 
-      - name: Every slide matches its screenshot
-        run: npm run deck -- visual
-
-      - name: Keep the screenshot diffs
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: deck-visual
-          path: .deck-visual/
-          include-hidden-files: true
-          retention-days: 7
-
       - name: Print the deck to PDF
         run: npm run deck -- pdf --out "$RUNNER_TEMP/deck.pdf"
 
@@ -114,4 +102,29 @@ jobs:
           name: deck-studio-screenshots
           path: ${{ runner.temp }}/smoke/deck-studio-shots-*/
           if-no-files-found: ignore
+          retention-days: 7
+
+  visual:
+    name: Screenshots match visual-baselines/
+    runs-on: ubuntu-24.04
+    # The image pins the fonts and the browser the baselines were made with
+    # (`deck visual --docker` locally). Its tag must match the playwright-core
+    # pin in package.json - scripts/lib/visual.test.js checks.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Every slide matches its screenshot
+        run: npm run deck -- visual
+
+      - name: Keep the screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deck-visual
+          path: .deck-visual/
+          include-hidden-files: true
           retention-days: 7

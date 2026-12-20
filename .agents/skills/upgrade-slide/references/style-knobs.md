@@ -48,6 +48,7 @@ A whole alternate palette (light + dark, per-client themes) is a
 | Slide size / default transition / slide numbers | `deck.config.js` (repo root) |
 | Logo / footer on every slide | `chrome` in `deck.config.js` |
 | A full brand theme / dark mode | run `skin-builder` → `[data-theme]` block in `semantic.css` |
+| The same brand as your md-doc-pipeline documents | `deck theme import <md-doc _theme.css> --name <skin>` (see below) |
 | Add a chart / diagram / animated widget | run `artefact-builder` → a `<deck-*>` |
 | Add / rewrite / reorder a slide | run `slide-builder` |
 | A one-slide-only visual | scoped `<style>` + inline `<script>` in that slide file (Shape 3 above) |

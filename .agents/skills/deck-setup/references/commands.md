@@ -24,7 +24,8 @@ command line and the editor's Problems panel always report the same thing.
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
 | `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
 | `deck pdf [--out FILE]` | prints the deck to a PDF (default `deck.pdf`), one page per slide step | — |
-| `deck visual [--update] [--tolerance PCT]` | screenshots every slide and compares it with `visual-baselines/`; `--update` rewrites the baselines | — |
+| `deck theme import <css> --name <skin> [--dry-run]` | makes a `[data-theme]` skin from an md-doc-pipeline theme CSS (see [One brand for documents and decks](../../skin-builder/references/themes.md#themes-md-doc-brand)) | — |
+| `deck visual [--update] [--tolerance PCT] [--docker]` | screenshots every slide and compares it with `visual-baselines/`; `--update` rewrites the baselines; `--docker` runs in the pinned Playwright image | — |
 | `deck new slide <options>` | scaffold a slide in `slides/` | `npm run make:slide -- …` |
 | `deck new component <options>` | scaffold a `<deck-*>` component in `components/` | `npm run make:component -- …` |
 | `deck doctor` | checks Node, dependencies, the Reveal build, `deck.config.js`, Git and Chromium | — |
@@ -113,14 +114,24 @@ A camera slide is shot at its first step. Each screenshot is compared with
   baseline, a baseline whose slide is gone, and a change of size also fail.
 - On a failure, `.deck-visual/` (gitignored) holds `<id>.actual.png` and `<id>.diff.png`,
   with the changed pixels in red.
-- When the change is intended, `npm run deck -- visual --update` rewrites the baselines that
-  changed, adds new ones and deletes stale ones. Commit `visual-baselines/` with the change.
+- When the change is intended, `npm run deck -- visual --docker --update` rewrites the
+  baselines that changed, adds new ones and deletes stale ones. Commit `visual-baselines/`
+  with the change.
 
-The baselines are this deck's own, so a new deck starts by running `--update` once. Make
-them on the machine CI matches: Linux, with the Chromium that the pinned `playwright-core`
-installs (`npx playwright-core install chromium`) and `CHROMIUM_PATH` unset. Another browser
-build, full Chrome instead of the headless shell, or another operating system renders text
-slightly differently.
+Text renders with whatever fonts the machine has: the default font stacks end in
+`system-ui` / `sans-serif`, so two computers with the same browser still differ by about
+1% of pixels. The baselines are therefore made in one pinned environment, Playwright's
+Docker image `mcr.microsoft.com/playwright:v<playwright-core version>-noble`, which fixes
+the fonts and the browser build. `--docker` runs the command in that image (it needs
+Docker; the tag follows the exact `playwright-core` pin in `package.json`), and CI's
+`visual` job runs in the same image, so a run that passes locally passes in CI. On macOS
+and Windows, `--docker` keeps a Linux `node_modules` in a Docker volume and installs it on
+first use. Without `--docker` the command still works, against baselines you made on the
+same machine.
+
+The baselines are this deck's own, so a new deck starts with `--docker --update` once.
+When you upgrade `playwright-core`, change the CI image tag to match (`npm test` fails
+until you do), then run `--docker --update`.
 
 <a id="commands-npm-scripts"></a>
 
@@ -185,5 +196,7 @@ handbook section must be added there, or `npm test` fails.
   `npm test`, `deck build` and `deck build --single-file`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium`,
   runs the deck studio smoke test (keeping its step screenshots as an artifact), Reveal's own
-  QUnit suite (`npm run test:vendor`), `deck check` and `deck visual` (keeping `.deck-visual/`
-  as an artifact when it fails), and keeps a `deck pdf` of the deck as an artifact.
+  QUnit suite (`npm run test:vendor`) and `deck check`, and keeps a `deck pdf` of the deck as
+  an artifact.
+- **visual**: runs `deck visual` inside `mcr.microsoft.com/playwright:v<pin>-noble` (the
+  image `deck visual --docker` uses), keeping `.deck-visual/` as an artifact when it fails.

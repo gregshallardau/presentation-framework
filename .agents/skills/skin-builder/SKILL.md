@@ -14,6 +14,16 @@ description: >-
 **Before anything: read `references/themes.md` and
 `references/variable-tiers.md`.**
 
+## From an md-doc-pipeline theme
+
+If the brand already lives in an md-doc-pipeline theme (`_theme.css` / `_pdf-theme.css`),
+don't hand-build it: run
+`npm run deck -- theme import <path/to/_theme.css> --name <kebab>` (`--dry-run` first to
+show the mapping), then set `theme: '<kebab>'` in `deck.config.js`. The mapping is in
+`references/themes.md` ("One brand for documents and decks"). Re-run the same command when
+the brand changes. Use the procedure below only for what the import can't infer (radius,
+motion), or when there is no md-doc theme.
+
 ## Inputs
 
 - theme name (kebab)

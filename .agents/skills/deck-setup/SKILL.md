@@ -31,9 +31,11 @@ compatibility: Needs a checkout of the presentation framework with Node 20.19+ t
 2. `npm run deck -- check` shows every slide in Chromium and reports content past the frame,
    images without alt text and unlabelled links or charts. Fix each slide it names (split an
    overlong slide; never hide the overflow).
-   `npm run deck -- visual` compares every slide with its screenshot in `visual-baselines/`;
-   on a failure look at `.deck-visual/<id>.diff.png`. If the change was intended, run
-   `npm run deck -- visual --update` and commit the baselines; if not, fix the slide.
+   `npm run deck -- visual --docker` compares every slide with its screenshot in
+   `visual-baselines/`, inside the pinned Playwright image CI uses (fonts differ between
+   machines, so always use `--docker` for baselines you commit). On a failure look at
+   `.deck-visual/<id>.diff.png`. If the change was intended, run
+   `npm run deck -- visual --docker --update` and commit the baselines; if not, fix the slide.
 3. `npm run deck -- build` writes the static site to `deck-dist/`. Its asset paths are
    absolute: for hosting under a subpath, `npm run deck -- build --base /<subpath>/`.
    To hand someone one file that opens from disk, `npm run deck -- build --single-file`

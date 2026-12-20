@@ -1,8 +1,9 @@
 // `deck visual`'s comparison (scripts/lib/visual.js), on tiny synthetic PNGs.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, describe, it } from 'node:test';
 import { PNG } from 'pngjs';
 import { BASELINE_DIR, OUTPUT_DIR, comparePng, compareShots, shotName } from './visual.js';
@@ -78,5 +79,15 @@ describe('compareShots', () => {
 		assert.deepEqual(readdirSync(join(dir, BASELINE_DIR)).sort(), ['changed.png', 'new.png', 'same.png']);
 		assert.equal(compareShots(dir, [{ name: 'changed.png', png: png(10, 10, 20) }, { name: 'new.png', png: png(10, 10) }, { name: 'same.png', png: png(10, 10) }]).failures.length, 0);
 		assert.ok(!existsSync(join(dir, OUTPUT_DIR)));
+	});
+});
+
+describe('the pinned screenshot environment', () => {
+	it("CI's visual job runs in the Playwright image that matches the playwright-core pin", () => {
+		const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+		const pin = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).devDependencies['playwright-core'];
+		assert.match(pin, /^\d+\.\d+\.\d+$/, 'playwright-core must be pinned to an exact version (the baselines depend on its browser build)');
+		const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+		assert.match(ci, new RegExp(`container: mcr\\.microsoft\\.com/playwright:v${pin.replaceAll('.', '\\.')}-noble`));
 	});
 });

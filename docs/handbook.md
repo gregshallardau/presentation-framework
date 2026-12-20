@@ -124,7 +124,7 @@ Two files at the repo root set a deck's look and behaviour. Nothing under `src/`
 npm run deck -- lint      # unknown classes, unregistered <deck-*> tags, deck.config.js errors
 npm test                  # every test suite
 npm run deck -- check     # every slide in a browser: overflow, alt text, labels
-npm run deck -- visual    # every slide compared with its screenshot in visual-baselines/
+npm run deck -- visual --docker   # every slide compared with its screenshot in visual-baselines/
 npm run deck -- build     # static deck in deck-dist/ - upload the folder to any static host
 npm run deck -- build --single-file   # one deck-single/index.html that opens from disk
 npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing)
@@ -1122,6 +1122,7 @@ A whole alternate palette (light + dark, per-client themes) is a
 | Slide size / default transition / slide numbers | `deck.config.js` (repo root) |
 | Logo / footer on every slide | `chrome` in `deck.config.js` |
 | A full brand theme / dark mode | run `skin-builder` → `[data-theme]` block in `semantic.css` |
+| The same brand as your md-doc-pipeline documents | `deck theme import <md-doc _theme.css> --name <skin>` (see below) |
 | Add a chart / diagram / animated widget | run `artefact-builder` → a `<deck-*>` |
 | Add / rewrite / reorder a slide | run `slide-builder` |
 | A one-slide-only visual | scoped `<style>` + inline `<script>` in that slide file (Shape 3 above) |
@@ -1136,6 +1137,48 @@ applies it to `<html data-theme>`; an explicit `<html data-theme="<name>">` in
 to `src/styles/vars/semantic.css` by `skin-builder`. Reveal's `--r-*` (via
 `theme/deck.css`) and D3 palettes (read live via `getComputedStyle`) follow
 automatically.
+
+<a id="themes-md-doc-brand"></a>
+
+### One brand for documents and decks
+
+A brand that already lives in an [md-doc-pipeline](https://github.com/gregshallardau/md-doc-pipeline)
+theme does not need re-typing. `deck theme import` reads the theme CSS (`_theme.css` or
+`_pdf-theme.css`, local `@import`s followed) and writes the skin:
+
+```
+npm run deck -- theme import ../docs/workspace/acme/_theme.css --name acme
+```
+
+It reads the colours with md-doc's own diagram-theming rules, so a document's diagrams and
+the deck agree. Explicit custom properties win; otherwise the colour comes from the CSS rules
+md-doc styles. Where a colour is declared more than once, the last declaration wins, as in
+the cascade.
+
+| md-doc theme (explicit, else inferred) | Deck semantic |
+|---|---|
+| `--mddoc-diagram-primary`, else `.cover-title` / `h1` colour / `th` background | `--primary` (+ `--primary-strong`, `--primary-fg`) |
+| `--mddoc-diagram-accent`, else `h2` / `a` / `.cover-label` colour | `--secondary` (+ `-strong`, `-fg`) |
+| `--mddoc-diagram-text`, else `body` colour | `--fg` |
+| `--mddoc-diagram-muted`, else `h3` / `em` colour | `--muted` |
+| `--mddoc-diagram-surface`, else `body` / `@page` background | `--bg` |
+| `--mddoc-diagram-font`, else `body` font-family | `--font-heading`, `--font-body` |
+
+The output keeps the tier contract. The raw colours go into `primitives.css` as
+`--color-<skin>-*` and the font as `--font-<skin>`. The `[data-theme="<skin>"]` block goes in
+`semantic.css` and only points at them.
+
+- `-strong` variants are mixed 18% toward black (toward white on a dark skin). `-fg` is ink
+  or white, whichever reads on the fill. `--line` is mixed from the background and text.
+- A dark surface, or `--mddoc-diagram-mode: dark`, makes a dark skin.
+- Both blocks sit between `deck theme import` marker comments. Run the command again when
+  the brand changes, and it replaces them.
+- It refuses a name that a hand-written skin already uses. `--dry-run` prints the
+  declarations and changes nothing.
+
+Then set `theme: '<skin>'` in `deck.config.js`. `deck.css` is the highest layer, so a
+`--font-heading` / `--font-body` set there wins over the skin's font; the command warns
+when it does.
 
 
 <a id="planning"></a>
@@ -1237,7 +1280,8 @@ command line and the editor's Problems panel always report the same thing.
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
 | `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
 | `deck pdf [--out FILE]` | prints the deck to a PDF (default `deck.pdf`), one page per slide step | — |
-| `deck visual [--update] [--tolerance PCT]` | screenshots every slide and compares it with `visual-baselines/`; `--update` rewrites the baselines | — |
+| `deck theme import <css> --name <skin> [--dry-run]` | makes a `[data-theme]` skin from an md-doc-pipeline theme CSS (see [One brand for documents and decks](#themes-md-doc-brand)) | — |
+| `deck visual [--update] [--tolerance PCT] [--docker]` | screenshots every slide and compares it with `visual-baselines/`; `--update` rewrites the baselines; `--docker` runs in the pinned Playwright image | — |
 | `deck new slide <options>` | scaffold a slide in `slides/` | `npm run make:slide -- …` |
 | `deck new component <options>` | scaffold a `<deck-*>` component in `components/` | `npm run make:component -- …` |
 | `deck doctor` | checks Node, dependencies, the Reveal build, `deck.config.js`, Git and Chromium | — |
@@ -1326,14 +1370,24 @@ A camera slide is shot at its first step. Each screenshot is compared with
   baseline, a baseline whose slide is gone, and a change of size also fail.
 - On a failure, `.deck-visual/` (gitignored) holds `<id>.actual.png` and `<id>.diff.png`,
   with the changed pixels in red.
-- When the change is intended, `npm run deck -- visual --update` rewrites the baselines that
-  changed, adds new ones and deletes stale ones. Commit `visual-baselines/` with the change.
+- When the change is intended, `npm run deck -- visual --docker --update` rewrites the
+  baselines that changed, adds new ones and deletes stale ones. Commit `visual-baselines/`
+  with the change.
 
-The baselines are this deck's own, so a new deck starts by running `--update` once. Make
-them on the machine CI matches: Linux, with the Chromium that the pinned `playwright-core`
-installs (`npx playwright-core install chromium`) and `CHROMIUM_PATH` unset. Another browser
-build, full Chrome instead of the headless shell, or another operating system renders text
-slightly differently.
+Text renders with whatever fonts the machine has: the default font stacks end in
+`system-ui` / `sans-serif`, so two computers with the same browser still differ by about
+1% of pixels. The baselines are therefore made in one pinned environment, Playwright's
+Docker image `mcr.microsoft.com/playwright:v<playwright-core version>-noble`, which fixes
+the fonts and the browser build. `--docker` runs the command in that image (it needs
+Docker; the tag follows the exact `playwright-core` pin in `package.json`), and CI's
+`visual` job runs in the same image, so a run that passes locally passes in CI. On macOS
+and Windows, `--docker` keeps a Linux `node_modules` in a Docker volume and installs it on
+first use. Without `--docker` the command still works, against baselines you made on the
+same machine.
+
+The baselines are this deck's own, so a new deck starts with `--docker --update` once.
+When you upgrade `playwright-core`, change the CI image tag to match (`npm test` fails
+until you do), then run `--docker --update`.
 
 <a id="commands-npm-scripts"></a>
 
@@ -1398,8 +1452,10 @@ handbook section must be added there, or `npm test` fails.
   `npm test`, `deck build` and `deck build --single-file`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium`,
   runs the deck studio smoke test (keeping its step screenshots as an artifact), Reveal's own
-  QUnit suite (`npm run test:vendor`), `deck check` and `deck visual` (keeping `.deck-visual/`
-  as an artifact when it fails), and keeps a `deck pdf` of the deck as an artifact.
+  QUnit suite (`npm run test:vendor`) and `deck check`, and keeps a `deck pdf` of the deck as
+  an artifact.
+- **visual**: runs `deck visual` inside `mcr.microsoft.com/playwright:v<pin>-noble` (the
+  image `deck visual --docker` uses), keeping `.deck-visual/` as an artifact when it fails.
 
 
 <a id="configuration"></a>

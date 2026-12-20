@@ -8,12 +8,13 @@
 // See `deck help` for the commands, and docs/handbook.md#commands for the full reference.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSharedVocabulary, lintSlides } from './lib/lint.js';
 import { CONFIG_FILE, lintConfig } from './lib/schema.js';
 import { inspectSlide, slideFiles, waitForDrawn, withDeck } from './lib/browser-deck.js';
+import { applySkin, extractBrand, loadCssWithImports } from './lib/theme-import.js';
 import { BASELINE_DIR, DEFAULT_TOLERANCE, OUTPUT_DIR, compareShots, shotName } from './lib/visual.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,9 +74,15 @@ export const COMMANDS = [
 	},
 	{
 		name: 'visual',
-		usage: 'visual [--update] [--tolerance PCT]',
-		flags: ['--update', '--tolerance'],
+		usage: 'visual [--update] [--tolerance PCT] [--docker]',
+		flags: ['--update', '--tolerance', '--docker'],
 		summary: `screenshot every slide and compare with ${BASELINE_DIR}/ (--update rewrites them)`,
+	},
+	{
+		name: 'theme import',
+		usage: 'theme import <css> --name <skin> [--dry-run]',
+		flags: ['--name', '--dry-run'],
+		summary: 'make a [data-theme] skin from an md-doc-pipeline theme CSS (re-run to update it)',
 	},
 	{ name: 'doctor', usage: 'doctor', summary: 'check Node, dependencies and the optional browser' },
 	{ name: 'help', usage: 'help', summary: 'this text' },
@@ -86,7 +93,7 @@ const HELP = `deck - presentation-framework command line
 Usage: npm run deck -- <command> [options]
 
 Commands:
-${COMMANDS.map((c) => `  ${c.usage.padEnd(38)}${c.summary}`).join('\n')}
+${COMMANDS.map((c) => `  ${c.usage.padEnd(46)}${c.summary}`).join('\n')}
 
 Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
 
@@ -282,11 +289,35 @@ export async function captureSlides(dir = root) {
 	});
 }
 
+/** The Playwright image whose fonts and browser the baselines are made with (matches the playwright-core pin). */
+export function visualImage(dir = root) {
+	const { version } = JSON.parse(readFileSync(resolve(dir, 'node_modules/playwright-core/package.json'), 'utf8'));
+	return `mcr.microsoft.com/playwright:v${version}-noble`;
+}
+
+/** `deck visual --docker`: the same command inside the pinned image, so fonts match CI. */
+function visualInDocker(args) {
+	const rest = args.filter((a) => a !== '--docker');
+	const cmd = ['run', '--rm', '--network', 'none', '-v', `${root}:/work`, '-w', '/work', '-e', 'HOME=/tmp'];
+	let inner = `node scripts/deck.js visual ${rest.join(' ')}`;
+	if (process.platform === 'linux' && process.getuid) {
+		// write the baselines as you, not root
+		cmd.push('--user', `${process.getuid()}:${process.getgid()}`);
+	} else {
+		// node_modules built for macOS/Windows cannot run in the Linux image: keep a Linux copy in a volume
+		cmd.splice(cmd.indexOf('--network'), 2);
+		cmd.push('-v', 'deck-visual-node-modules:/work/node_modules');
+		inner = `npm ci --no-audit --no-fund >/dev/null && ${inner}`;
+	}
+	return run('docker', [...cmd, visualImage(), 'sh', '-c', inner]);
+}
+
 async function visual(args) {
+	if (args.includes('--docker')) return visualInDocker(args);
 	const at = args.indexOf('--tolerance');
 	const tolerance = at >= 0 ? Number(args[at + 1]) : DEFAULT_TOLERANCE;
 	if (!(tolerance >= 0 && tolerance <= 100)) {
-		console.error('Usage: deck visual [--update] [--tolerance PCT]  (PCT: 0-100, share of pixels allowed to differ)');
+		console.error('Usage: deck visual [--update] [--tolerance PCT] [--docker]  (PCT: 0-100, share of pixels allowed to differ)');
 		return 2;
 	}
 	const update = args.includes('--update');
@@ -301,8 +332,59 @@ async function visual(args) {
 		return 0;
 	}
 	for (const f of r.failures) console.error(`✗ ${f.name} — ${f.message}`);
-	console.error(`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --update\` and commit ${BASELINE_DIR}/.`);
+	console.error(`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --docker --update\` and commit ${BASELINE_DIR}/.`);
 	return 1;
+}
+
+const PRIMITIVES = 'src/styles/vars/primitives.css';
+const SEMANTIC = 'src/styles/vars/semantic.css';
+
+async function theme(args) {
+	const [sub, ...rest] = args;
+	const at = rest.indexOf('--name');
+	const name = at >= 0 ? rest[at + 1] : undefined;
+	const css = rest.find((a, i) => !a.startsWith('--') && i !== at + 1);
+	const usage = 'Usage: deck theme import <path/to/_theme.css> --name <skin> [--dry-run]';
+	if (sub !== 'import' || !css || !name) {
+		console.error(usage);
+		return 2;
+	}
+	if (!/^[a-z][a-z0-9-]*$/.test(name)) {
+		console.error(`--name must be kebab-case (a-z, 0-9, -), got "${name}"`);
+		return 2;
+	}
+	const file = resolve(process.cwd(), css);
+	if (!existsSync(file)) {
+		console.error(`✗ no such file: ${css}`);
+		return 1;
+	}
+	const brand = extractBrand(loadCssWithImports(file));
+	let out;
+	try {
+		out = applySkin(
+			{ primitivesCss: readFileSync(resolve(root, PRIMITIVES), 'utf8'), semanticCss: readFileSync(resolve(root, SEMANTIC), 'utf8') },
+			name,
+			brand,
+			relative(root, file).startsWith('..') ? css : relative(root, file)
+		);
+	} catch (e) {
+		console.error(`✗ ${e.message}`);
+		return 1;
+	}
+	for (const [prop, value] of out.semantics) console.log(`  ${prop.padEnd(20)}${value}`);
+	if (args.includes('--dry-run')) {
+		console.log(`\n(dry run: ${PRIMITIVES} and ${SEMANTIC} not changed)`);
+		return 0;
+	}
+	writeFileSync(resolve(root, PRIMITIVES), out.primitivesCss);
+	writeFileSync(resolve(root, SEMANTIC), out.semanticCss);
+	console.log(`\n✓ [data-theme="${name}"] written to ${SEMANTIC} (colours in ${PRIMITIVES}).\n  Use it: set theme: '${name}' in ${CONFIG_FILE}.`);
+	// deck.css is the highest layer: an uncommented font knob there beats any skin.
+	const deckCss = existsSync(resolve(root, 'deck.css')) ? readFileSync(resolve(root, 'deck.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') : '';
+	const knobs = brand.font ? ['--font-heading', '--font-body'].filter((p) => new RegExp(`${p}\\s*:`).test(deckCss)) : [];
+	if (knobs.length)
+		console.log(`  Note: deck.css sets ${knobs.join(' and ')}, which win over the skin's font; comment ${knobs.length > 1 ? 'them' : 'it'} out to use ${brand.font}.`);
+	return 0;
 }
 
 // ── doctor ───────────────────────────────────────────────────────────────────
@@ -410,6 +492,8 @@ export async function main(argv) {
 			return pdf(args);
 		case 'visual':
 			return visual(args);
+		case 'theme':
+			return theme(args);
 		case 'doctor':
 			return doctor();
 		case 'new': {
