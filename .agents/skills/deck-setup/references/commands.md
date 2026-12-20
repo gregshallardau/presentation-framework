@@ -24,6 +24,7 @@ command line and the editor's Problems panel always report the same thing.
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
 | `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
 | `deck pdf [--out FILE]` | prints the deck to a PDF (default `deck.pdf`), one page per slide step | — |
+| `deck visual [--update] [--tolerance PCT]` | screenshots every slide and compares it with `visual-baselines/`; `--update` rewrites the baselines | — |
 | `deck new slide <options>` | scaffold a slide in `slides/` | `npm run make:slide -- …` |
 | `deck new component <options>` | scaffold a `<deck-*>` component in `components/` | `npm run make:component -- …` |
 | `deck doctor` | checks Node, dependencies, the Reveal build, `deck.config.js`, Git and Chromium | — |
@@ -98,6 +99,29 @@ slide prints one page per step, each framed where that step puts the camera.
 The same print view works by hand: open the deck with `?print-pdf` and print to PDF from
 Chrome with margins *None* and *Background graphics* on.
 
+<a id="commands-deck-visual"></a>
+
+### `deck visual`
+
+Screenshot tests for the deck. It opens every slide in Chromium at 1600×900, fully built:
+every fragment shown, charts and diagrams drawn, transitions off and CSS animations finished.
+A camera slide is shot at its first step. Each screenshot is compared with
+`visual-baselines/<slide id>.png` (pixelmatch; `scripts/lib/visual.js`).
+
+- A slide fails when more than `--tolerance` percent of its pixels differ (default `0.01`,
+  about 140 pixels: one changed word fails, font-hinting noise does not). A slide with no
+  baseline, a baseline whose slide is gone, and a change of size also fail.
+- On a failure, `.deck-visual/` (gitignored) holds `<id>.actual.png` and `<id>.diff.png`,
+  with the changed pixels in red.
+- When the change is intended, `npm run deck -- visual --update` rewrites the baselines that
+  changed, adds new ones and deletes stale ones. Commit `visual-baselines/` with the change.
+
+The baselines are this deck's own, so a new deck starts by running `--update` once. Make
+them on the machine CI matches: Linux, with the Chromium that the pinned `playwright-core`
+installs (`npx playwright-core install chromium`) and `CHROMIUM_PATH` unset. Another browser
+build, full Chrome instead of the headless shell, or another operating system renders text
+slightly differently.
+
 <a id="commands-npm-scripts"></a>
 
 ### npm scripts
@@ -161,5 +185,5 @@ handbook section must be added there, or `npm test` fails.
   `npm test`, `deck build` and `deck build --single-file`. The Node 22 run keeps `deck-dist/` as an artifact.
 - **browser**: installs Chromium with `npx playwright-core install --with-deps chromium`,
   runs the deck studio smoke test (keeping its step screenshots as an artifact), Reveal's own
-  QUnit suite (`npm run test:vendor`) and `deck check`, and keeps a `deck pdf` of the deck as
-  an artifact.
+  QUnit suite (`npm run test:vendor`), `deck check` and `deck visual` (keeping `.deck-visual/`
+  as an artifact when it fails), and keeps a `deck pdf` of the deck as an artifact.

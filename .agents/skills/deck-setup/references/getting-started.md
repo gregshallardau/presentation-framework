@@ -75,6 +75,7 @@ Two files at the repo root set a deck's look and behaviour. Nothing under `src/`
 npm run deck -- lint      # unknown classes, unregistered <deck-*> tags, deck.config.js errors
 npm test                  # every test suite
 npm run deck -- check     # every slide in a browser: overflow, alt text, labels
+npm run deck -- visual    # every slide compared with its screenshot in visual-baselines/
 npm run deck -- build     # static deck in deck-dist/ - upload the folder to any static host
 npm run deck -- build --single-file   # one deck-single/index.html that opens from disk
 npm run deck -- pdf       # deck.pdf, one page per slide step (handouts, sharing)

@@ -1,6 +1,6 @@
 ---
 name: deck-setup
-description: Install, run, check, configure and publish a deck in this reveal.js presentation framework - npm ci, deck doctor, npm start / npm run edit (deck studio), deck lint, npm test, deck check, deck build and publishing deck-dist/ or a single-file deck, deck pdf export, deck.config.js settings (slide size, transition, slide numbers, skin, logo and footer chrome), CI, and fixing lint, config, build and test errors. Use when the user asks to set up or run the deck, change a deck.config.js setting, add a logo or footer to every slide, publish or export the deck, explain a deck command, or fix a failing lint, test or build.
+description: Install, run, check, configure and publish a deck in this reveal.js presentation framework - npm ci, deck doctor, npm start / npm run edit (deck studio), deck lint, npm test, deck check, deck visual screenshot tests, deck build and publishing deck-dist/ or a single-file deck, deck pdf export, deck.config.js settings (slide size, transition, slide numbers, skin, logo and footer chrome), CI, and fixing lint, config, build and test errors. Use when the user asks to set up or run the deck, change a deck.config.js setting, add a logo or footer to every slide, publish or export the deck, explain a deck command, or fix a failing lint, test or build.
 compatibility: Needs a checkout of the presentation framework with Node 20.19+ to run commands; without one, give the commands and settings unrun.
 ---
 
@@ -31,6 +31,9 @@ compatibility: Needs a checkout of the presentation framework with Node 20.19+ t
 2. `npm run deck -- check` shows every slide in Chromium and reports content past the frame,
    images without alt text and unlabelled links or charts. Fix each slide it names (split an
    overlong slide; never hide the overflow).
+   `npm run deck -- visual` compares every slide with its screenshot in `visual-baselines/`;
+   on a failure look at `.deck-visual/<id>.diff.png`. If the change was intended, run
+   `npm run deck -- visual --update` and commit the baselines; if not, fix the slide.
 3. `npm run deck -- build` writes the static site to `deck-dist/`. Its asset paths are
    absolute: for hosting under a subpath, `npm run deck -- build --base /<subpath>/`.
    To hand someone one file that opens from disk, `npm run deck -- build --single-file`

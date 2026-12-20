@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { checkSharedVocabulary, lintSlides } from './lib/lint.js';
 import { CONFIG_FILE, lintConfig } from './lib/schema.js';
 import { inspectSlide, slideFiles, waitForDrawn, withDeck } from './lib/browser-deck.js';
+import { BASELINE_DIR, DEFAULT_TOLERANCE, OUTPUT_DIR, compareShots, shotName } from './lib/visual.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -70,6 +71,12 @@ export const COMMANDS = [
 		flags: ['--out'],
 		summary: 'print the deck to a PDF (default deck.pdf), one page per slide step',
 	},
+	{
+		name: 'visual',
+		usage: 'visual [--update] [--tolerance PCT]',
+		flags: ['--update', '--tolerance'],
+		summary: `screenshot every slide and compare with ${BASELINE_DIR}/ (--update rewrites them)`,
+	},
 	{ name: 'doctor', usage: 'doctor', summary: 'check Node, dependencies and the optional browser' },
 	{ name: 'help', usage: 'help', summary: 'this text' },
 ];
@@ -79,7 +86,7 @@ const HELP = `deck - presentation-framework command line
 Usage: npm run deck -- <command> [options]
 
 Commands:
-${COMMANDS.map((c) => `  ${c.usage.padEnd(22)}${c.summary}`).join('\n')}
+${COMMANDS.map((c) => `  ${c.usage.padEnd(38)}${c.summary}`).join('\n')}
 
 Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
 
@@ -242,6 +249,62 @@ async function pdf(args) {
 	return 0;
 }
 
+/**
+ * Every leaf slide as a PNG ([{ name, png }]), fully built: all fragments shown, async
+ * components drawn, transitions off, CSS animations finished. A camera slide is shot at
+ * its first step.
+ */
+export async function captureSlides(dir = root) {
+	return withDeck(dir, '/', async ({ page }) => {
+		await page.evaluate(() => window.Reveal.configure({ transition: 'none', backgroundTransition: 'none', controls: false, progress: false }));
+		const slides = await page.evaluate(() =>
+			[...document.querySelectorAll('.reveal .slides section')]
+				.filter((s) => !s.querySelector('section'))
+				.map((s) => ({ ...window.Reveal.getIndices(s), id: s.id }))
+		);
+		const shots = [];
+		for (const slide of slides) {
+			const camera = await page.evaluate(([h, v]) => {
+				window.Reveal.slide(h, v, -1);
+				return window.Reveal.getCurrentSlide().hasAttribute('data-camera');
+			}, [slide.h, slide.v]);
+			await waitForDrawn(page, '.reveal .slides section.present').catch(() => {});
+			if (!camera)
+				await page.evaluate(() =>
+					window.Reveal.getCurrentSlide().querySelectorAll('.fragment').forEach((f) => f.classList.add('visible'))
+				);
+			await page.evaluate(() => document.fonts.ready);
+			// let layout, the camera and any transition-free re-render settle
+			await page.waitForTimeout(camera ? 1200 : 300);
+			shots.push({ name: shotName(slide), png: await page.screenshot({ animations: 'disabled', caret: 'hide' }) });
+		}
+		return shots;
+	});
+}
+
+async function visual(args) {
+	const at = args.indexOf('--tolerance');
+	const tolerance = at >= 0 ? Number(args[at + 1]) : DEFAULT_TOLERANCE;
+	if (!(tolerance >= 0 && tolerance <= 100)) {
+		console.error('Usage: deck visual [--update] [--tolerance PCT]  (PCT: 0-100, share of pixels allowed to differ)');
+		return 2;
+	}
+	const update = args.includes('--update');
+	const shots = await captureSlides();
+	const r = compareShots(root, shots, { update, tolerance });
+	if (update) {
+		console.log(`✓ ${shots.length} slides: ${r.updated} baseline${r.updated === 1 ? '' : 's'} written, ${r.removed} removed (${BASELINE_DIR}/)`);
+		return 0;
+	}
+	if (!r.failures.length) {
+		console.log(`✓ ${shots.length} slides match ${BASELINE_DIR}/`);
+		return 0;
+	}
+	for (const f of r.failures) console.error(`✗ ${f.name} — ${f.message}`);
+	console.error(`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --update\` and commit ${BASELINE_DIR}/.`);
+	return 1;
+}
+
 // ── doctor ───────────────────────────────────────────────────────────────────
 
 async function doctor() {
@@ -345,6 +408,8 @@ export async function main(argv) {
 			return check(args);
 		case 'pdf':
 			return pdf(args);
+		case 'visual':
+			return visual(args);
 		case 'doctor':
 			return doctor();
 		case 'new': {
