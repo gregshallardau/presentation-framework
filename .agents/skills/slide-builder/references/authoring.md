@@ -243,6 +243,7 @@ custom properties, so they follow a re-skin.
 | `.flex-cols` / `.flex-rows` | children in a row / column, `--space-block` gap |
 | `.columns` / `.columns-3` | flow children into 2 / 3 newspaper columns (a `<dl>`, a long list) |
 | `.list-compact` | drop the gap between items of a list inside it |
+| `.stat` | a big brand-colour number for a KPI tile: `<div class="box"><span class="stat">47%</span>growth</div>` in a `.flex-cols` row |
 | `.box` | white padded panel, no border |
 | `.box border` | + hairline border |
 | `.box bar` | no border, thick left bar — a callout / "the answer" block |
@@ -389,6 +390,9 @@ Attributes on `<section>` (in `.md`, use `<!-- .slide: ... -->`).
 | `data-background-gradient` | `data-background-gradient="linear-gradient(to bottom, var(--primary), #000)"` |
 | `data-background-video` | `data-background-video="/clip.mp4"` |
 | `data-transition` | `data-transition="fade"` (`none` / `slide` / `convex` / `concave` / `zoom`) |
+
+On a dark background, Reveal tags the section `.has-dark-background`, and its text and headings
+switch to `--primary-fg` (white by default), so dark fills never carry dark text.
 | `data-auto-animate` | put on two consecutive `<section>`s - matching elements tween between them |
 
 Background colours accept semantic custom properties.

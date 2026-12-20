@@ -24,6 +24,7 @@ command line and the editor's Problems panel always report the same thing.
 | `deck test [--browser]` | every node test suite; `--browser` adds the deck studio smoke test | `npm test` |
 | `deck check [--json]` | opens every slide in Chromium: content past the frame, missing alt text, link and chart labels | — |
 | `deck pdf [--out FILE]` | prints the deck to a PDF (default `deck.pdf`), one page per slide step | — |
+| `deck import <md-doc deck.md> [--append\|--replace] [--dry-run]` | turns an md-doc-pipeline slide deck into one `.md` slide per slide (see [`deck import`](#commands-deck-import)) | — |
 | `deck theme import <css> --name <skin> [--dry-run]` | makes a `[data-theme]` skin from an md-doc-pipeline theme CSS (see [One brand for documents and decks](../../skin-builder/references/themes.md#themes-md-doc-brand)) | — |
 | `deck visual [--update] [--tolerance PCT] [--docker]` | screenshots every slide and compares it with `visual-baselines/`; `--update` rewrites the baselines; `--docker` runs in the pinned Playwright image | — |
 | `deck new slide <options>` | scaffold a slide in `slides/` | `npm run make:slide -- …` |
@@ -107,6 +108,50 @@ slide prints one page per step, each framed where that step puts the camera.
 
 The same print view works by hand: open the deck with `?print-pdf` and print to PDF from
 Chrome with margins *None* and *Background graphics* on.
+
+<a id="commands-deck-import"></a>
+
+### `deck import`
+
+md-doc-pipeline builds PowerPoint from one Markdown file, split into slides by headings
+and layout directives (its handbook, *Slides*). `deck import` turns that same file into
+this framework's slides. The deck is written once and builds both ways: a `.pptx` from
+md-doc, a reveal.js deck here.
+
+```
+npm run deck -- import ../docs/decks/quarterly-review.md --replace
+```
+
+It splits the file exactly as md-doc does:
+- the first `# H1` (or `title`) becomes a title slide, with `product` / `author` / `date`
+  underneath;
+- later H1s become section slides, and each `## H2` a slide;
+- `<!-- slide -->` starts a new slide, and `slide_split` (`h2` / `h1` / `marker`) is honoured;
+- after a `<!-- slide: … -->` directive, the next heading titles that slide.
+
+Each slide becomes a portable `.md` file in `slides/`, numbered in steps of 10 and named
+from its title. Each construct maps like this:
+
+| md-doc | In the slide file |
+|---|---|
+| `<!-- slide: columns -->` + `<!-- col -->` | `<div class="flex-cols">`, one `<div>` per column |
+| `<!-- slide: stat -->`, `- **47%** caption` | `.box` tiles with a `.stat` number, in a `.flex-cols` row |
+| `<!-- slide: quote -->`, `> …` and `— Name` | `<blockquote class="quote">` with a `<cite>` |
+| `<!-- slide: image -->` / `center` | the content inside `<div class="text-center">` |
+| `<!-- slide: section -->` | a section slide (`# Title`) |
+| `background=#hex` | `<!-- .slide: data-background-color="#hex" -->`; dark fills get light text |
+| `<!-- notes: … -->` | Reveal's `Note:` |
+| ` ```mermaid ` | the same fence, given `label="<slide title>"` for screen readers |
+| `{{ variable }}` | resolved from the file's front matter |
+| a local image | copied to `public/imported/<deck>/` and linked there |
+
+When `slides/` already has slides, pass `--append` to number the import after them, or
+`--replace` to remove them first (they stay in git history). `--dry-run` lists the files
+and changes nothing. An unknown layout is imported as a plain slide with a warning, as md-doc
+does. Variables set in a parent `_meta.yml` are not read: only the file's own front matter.
+
+Bring the brand across with [`deck theme import`](../../skin-builder/references/themes.md#themes-md-doc-brand), then run
+`deck lint` and `deck check`.
 
 <a id="commands-deck-visual"></a>
 

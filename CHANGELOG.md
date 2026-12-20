@@ -23,6 +23,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Playwright's pinned image, so they match CI pixel for pixel.
 - **`deck theme import`** turns an md-doc-pipeline theme CSS into a `[data-theme]` skin, reading
   colours and fonts with md-doc's own rules, so documents and decks share one brand source.
+- **`deck import`** turns an md-doc-pipeline slide deck (headings and `<!-- slide: … -->`
+  directives) into one portable `.md` slide per slide, so one Markdown file builds both a
+  PowerPoint (md-doc) and a reveal.js deck. Columns, stat tiles, quotes, centred and image
+  layouts, backgrounds, notes, Mermaid and local images all carry across.
+- **`.stat` utility** for big-number KPI tiles, and light text on any slide with a dark
+  background (`.has-dark-background`).
 - **Handbook and skills pack.** `docs/handbook.md` is the one guide. The nine agent skills in
   `.agents/skills/` take their references from it (`npm run skills`), and `AGENTS.md` (with a
   `CLAUDE.md` shim) is the agent entry point.

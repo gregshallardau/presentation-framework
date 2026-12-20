@@ -65,6 +65,7 @@ export const PACK = {
 		'plan-format.md': [['planning', 'commands']],
 		'conventions.md': [['conventions', 'authoring']],
 		'slide-files.md': [['authoring-slide-files', 'authoring-headings--text']],
+		'import-from-md-doc.md': [['commands-deck-import', 'commands-deck-visual']],
 	},
 	'slide-builder': {
 		'conventions.md': [['conventions', 'authoring']],

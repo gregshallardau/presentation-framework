@@ -42,7 +42,7 @@ status colours, `--bg` / `--fg` / `--muted` / `--line`, `--font-*`, type scale)
 plus active `--text-root-size` (shipped 32px; the primitive default stays
 Reveal's 40px), `--slide-padding`, deck-wide element tweaks (list type-scale),
 and the **utility classes** (`.text-primary`, `.text-muted`, `.text-center`,
-`.flex-cols`, `.flex-rows`, `.list-compact`, `.box` + `.border` / `.bar`,
+`.flex-cols`, `.flex-rows`, `.list-compact`, `.stat`, `.box` + `.border` / `.bar`,
 `.chip`, and the shared colour modifiers `.primary` / `.secondary` / `.success`
 / `.danger` / `.warning`) - a framework surface a slide may use so it never needs
 its own `<style>` for common things. `@import`ed last by `src/styles/index.css`.

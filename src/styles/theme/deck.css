@@ -186,6 +186,17 @@
 	.reveal.deck-chrome-hidden :is(.deck-logo, .deck-footer) {
 		display: none;
 	}
+
+	/* A slide with a dark data-background-color (or image): Reveal tags it
+	   .has-dark-background. Its text and headings take the on-primary colour
+	   (white by default), so a dark fill never leaves dark-on-dark text. */
+	.reveal .slides section.has-dark-background,
+	.reveal .slides section.has-dark-background :is(h1, h2, h3, h4, h5, h6, strong, a) {
+		color: var(--primary-fg);
+	}
+	.reveal .slides section.has-dark-background .text-muted {
+		color: color-mix(in srgb, var(--primary-fg) 75%, transparent);
+	}
 }
 
 /* PDF export (?print-pdf, `deck pdf`): Reveal's print stylesheet zeroes every

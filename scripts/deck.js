@@ -8,12 +8,14 @@
 // See `deck help` for the commands, and docs/handbook.md#commands for the full reference.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSharedVocabulary, lintSlides } from './lib/lint.js';
 import { CONFIG_FILE, lintConfig } from './lib/schema.js';
 import { inspectSlide, slideFiles, waitForDrawn, withDeck } from './lib/browser-deck.js';
+import { localImages, parseDeck, planImport } from './lib/mddoc-import.js';
+import { listSlideFiles } from './lib/slide-plan.js';
 import { applySkin, extractBrand, loadCssWithImports } from './lib/theme-import.js';
 import { BASELINE_DIR, DEFAULT_TOLERANCE, OUTPUT_DIR, compareShots, shotName } from './lib/visual.js';
 
@@ -79,6 +81,12 @@ export const COMMANDS = [
 		summary: `screenshot every slide and compare with ${BASELINE_DIR}/ (--update rewrites them)`,
 	},
 	{
+		name: 'import',
+		usage: 'import <md-doc deck.md> [--append|--replace] [--dry-run]',
+		flags: ['--append', '--replace', '--dry-run'],
+		summary: 'turn an md-doc-pipeline slide deck into slides/ (one .md per slide)',
+	},
+	{
 		name: 'theme import',
 		usage: 'theme import <css> --name <skin> [--dry-run]',
 		flags: ['--name', '--dry-run'],
@@ -93,7 +101,7 @@ const HELP = `deck - presentation-framework command line
 Usage: npm run deck -- <command> [options]
 
 Commands:
-${COMMANDS.map((c) => `  ${c.usage.padEnd(46)}${c.summary}`).join('\n')}
+${COMMANDS.map((c) => `  ${c.usage.padEnd(58)}${c.summary}`).join('\n')}
 
 Exit status: 0 on success, 1 when a check fails, 2 on a usage error.`;
 
@@ -341,6 +349,70 @@ async function visual(args) {
 	return 1;
 }
 
+async function importDeck(args) {
+	const source = args.find((a) => !a.startsWith('--'));
+	const append = args.includes('--append');
+	const replace = args.includes('--replace');
+	const dryRun = args.includes('--dry-run');
+	if (!source || (append && replace)) {
+		console.error('Usage: deck import <md-doc deck.md> [--append|--replace] [--dry-run]');
+		return 2;
+	}
+	const file = resolve(process.cwd(), source);
+	if (!existsSync(file)) {
+		console.error(`✗ no such file: ${source}`);
+		return 1;
+	}
+	const slidesDir = resolve(root, 'slides');
+	const existing = listSlideFiles(slidesDir);
+	if (existing.length && !append && !replace) {
+		console.error(`✗ slides/ already has ${existing.length} slide${existing.length === 1 ? '' : 's'}: pass --append to add after them, or --replace to remove them first (they stay in git history)`);
+		return 1;
+	}
+	const parsed = parseDeck(readFileSync(file, 'utf8'));
+	if (!parsed.slides.length) {
+		console.error('✗ no slides found');
+		return 1;
+	}
+	const keep = append ? existing : [];
+	const startMajor = keep.length ? Math.ceil((Math.max(...keep.map((s) => s.major)) + 1) / 10) * 10 : 0;
+	const plan = planImport(parsed, { startMajor, takenSlugs: new Set(keep.map((s) => s.slug)) });
+
+	// local images: copied to public/imported/<deck>/ and linked relative to the page
+	const deckName = basename(file).replace(/\.[^.]+$/, '');
+	const assets = new Map();
+	for (const p of plan) {
+		for (const src of localImages(p.text)) {
+			const from = resolve(dirname(file), decodeURI(src));
+			if (!existsSync(from)) {
+				parsed.warnings.push(`${p.file}: image ${src} not found next to the source; left as written`);
+				continue;
+			}
+			const to = `imported/${deckName}/${basename(from)}`;
+			assets.set(from, to);
+			p.text = p.text.split(`(${src}`).join(`(${to}`).split(`"${src}"`).join(`"${to}"`);
+		}
+	}
+
+	for (const w of parsed.warnings) console.warn(`! ${w}`);
+	if (replace && existing.length) console.log(`- remove ${existing.length} existing slide${existing.length === 1 ? '' : 's'}`);
+	for (const p of plan) console.log(`+ slides/${p.file}`);
+	for (const to of assets.values()) console.log(`+ public/${to}`);
+	if (dryRun) {
+		console.log('\n(dry run: nothing written)');
+		return 0;
+	}
+	if (replace) for (const s of existing) rmSync(resolve(slidesDir, s.file));
+	mkdirSync(slidesDir, { recursive: true });
+	for (const p of plan) writeFileSync(resolve(slidesDir, p.file), p.text);
+	for (const [from, to] of assets) {
+		mkdirSync(dirname(resolve(root, 'public', to)), { recursive: true });
+		copyFileSync(from, resolve(root, 'public', to));
+	}
+	console.log(`\n✓ ${plan.length} slides imported. Next: npm run deck -- lint, then npm start.`);
+	return 0;
+}
+
 const PRIMITIVES = 'src/styles/vars/primitives.css';
 const SEMANTIC = 'src/styles/vars/semantic.css';
 
@@ -499,6 +571,8 @@ export async function main(argv) {
 			return visual(args);
 		case 'theme':
 			return theme(args);
+		case 'import':
+			return importDeck(args);
 		case 'doctor':
 			return doctor();
 		case 'new': {

@@ -15,6 +15,15 @@ description: >-
 **Before anything: read `references/conventions.md`, `references/numbering.md`,
 `references/slide-files.md`, and `references/plan-format.md`.**
 
+## From an md-doc-pipeline deck
+
+If the input is an md-doc-pipeline slide deck (a Markdown file with `<!-- slide: … -->`
+directives, or one md-doc builds with `outputs: [pptx]`), don't scaffold stubs by hand: run
+`npm run deck -- import <file.md> --replace` (or `--append`; `--dry-run` first to show the
+files), then `npm run deck -- lint` and `npm run deck -- check`. The mapping is in
+[`references/import-from-md-doc.md`](references/import-from-md-doc.md). For the brand, use `deck theme import` (the
+skin-builder skill).
+
 ## Inputs
 
 - path to the input file - either a plain outline (`wireframe.md`) **or** a
