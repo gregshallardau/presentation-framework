@@ -294,6 +294,11 @@ hacks. `deck` (the root `deck.css`) is highest. Nothing of ours is left unlayere
   is one step from the current slide (at once in print view, the overview, or outside a deck),
   so the title slide does not download Mermaid or Vega for slide 12. `<deck-mermaid>` and
   `<deck-chart-vega>` do this.
+- **A new npm package goes in `optimizeDeps.include`** in `build/aliases.js`. The dev
+  server bundles those up front; a package it meets only when a slide first loads it makes
+  Vite re-bundle and reload every open page, deck studio's visible preview included.
+  `npm test` (`build/aliases.test.js`) fails when a package `src/` or `components/` imports
+  is missing from the list.
 - **Registration is automatic.** `src/components/registry.js` (machinery,
   does not move) discovers every `components/<kebab>/index.js` via Vite's
   `import.meta.glob` and builds `COMPONENTS` from it - there is nothing to

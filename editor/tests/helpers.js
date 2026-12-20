@@ -80,11 +80,13 @@ export async function startEditor(root, { live = false } = {}) {
 	const { default: slides } = await import('../../build/vite-plugin-slides.js');
 	const { default: deckEditor } = await import('../server/plugin.js');
 	const { createOverlay } = await import('../server/overlay.js');
+	const { aliases, optimizeDeps } = await import('../../build/aliases.js');
 	const overlay = createOverlay();
 	const server = await createServer({
 		root,
 		configFile: false,
-		logLevel: 'silent',
+		// SMOKE_VITE_LOG=info shows the dev server's log (re-bundles, reloads) while debugging.
+		logLevel: process.env.SMOKE_VITE_LOG || 'silent',
 		server: live
 			? {
 					host: '127.0.0.1',
@@ -92,14 +94,9 @@ export async function startEditor(root, { live = false } = {}) {
 					watch: { ignored: ['**/.editor-history/**', '**/.editor-trash/**'] },
 				}
 			: { host: '127.0.0.1', port: 0, ws: false, watch: null },
-		optimizeDeps: live ? {} : { noDiscovery: true, include: [] },
-		resolve: {
-			alias: {
-				'reveal.js/plugin': '/vendor/reveal.js/plugin',
-				'reveal.js': '/vendor/reveal.js/js',
-				'@': '/src',
-			},
-		},
+		// Live: the real configs' pre-bundling, so the browser test sees what users do.
+		optimizeDeps: live ? optimizeDeps : { noDiscovery: true, include: [] },
+		resolve: { alias: aliases },
 		plugins: [slides({ overlay, reload: 'event' }), deckEditor({ overlay })],
 	});
 	await server.listen();

@@ -8,7 +8,7 @@ import { defineConfig } from 'vite';
 import slides from './build/vite-plugin-slides.js';
 import deckEditor from './editor/server/plugin.js';
 import { createOverlay } from './editor/server/overlay.js';
-import { aliases } from './build/aliases.js';
+import { aliases, optimizeDeps } from './build/aliases.js';
 
 const overlay = createOverlay();
 
@@ -24,6 +24,7 @@ export default defineConfig({
 	resolve: {
 		alias: aliases,
 	},
+	optimizeDeps,
 	// reload: 'event' - the editor refreshes its preview itself, off screen (no flash).
 	plugins: [slides({ overlay, reload: 'event' }), deckEditor({ overlay })],
 });

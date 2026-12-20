@@ -34,3 +34,29 @@ export const aliases = [
 	{ find: '@', replacement: '/src' },
 	{ find: /^highlight\.js$/, replacement: 'highlight.js/lib/common' },
 ];
+
+/**
+ * Dev-server dependency pre-bundling, shared by `npm start` and deck studio.
+ * Vite otherwise finds a lazily imported package (vega-embed, mermaid, d3, ...)
+ * only when a slide first loads it, re-bundles, and sends a full reload to every
+ * open page: in deck studio that reloads the visible preview in place. Listing
+ * them here bundles them all before the first page loads. `entries` keeps the
+ * start-up scan to the deck page, away from vendor/reveal.js's own test pages.
+ * A package a new component imports belongs in this list too.
+ */
+export const optimizeDeps = {
+	entries: ['index.html'],
+	include: [
+		'@mermaid-js/layout-elk',
+		'alpinejs',
+		'd3',
+		'fitty',
+		'gsap',
+		'highlight.js/lib/common',
+		'marked',
+		'marked-smartypants',
+		'mermaid',
+		'topojson-client',
+		'vega-embed',
+	],
+};

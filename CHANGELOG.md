@@ -72,6 +72,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Stale configuration and types:** the removed Vite 8 `scss.api` option, and the highlight
   plugin registered as a factory.
 - Every `npm audit` advisory (0 remaining).
+- **Deck studio's preview reloading in place** the first time a slide loaded Mermaid, Vega or
+  D3: the dev server now bundles every package the deck imports before the first page loads.
 
 ## [0.1.0]
 
