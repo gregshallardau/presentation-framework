@@ -15,14 +15,40 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const NAMED = {
-	black: '#000000', white: '#ffffff', red: '#ff0000', green: '#008000', blue: '#0000ff',
-	navy: '#000080', teal: '#008080', gray: '#808080', grey: '#808080', silver: '#c0c0c0',
-	maroon: '#800000', purple: '#800080', olive: '#808000', orange: '#ffa500',
-	darkblue: '#00008b', darkgreen: '#006400', darkred: '#8b0000', dimgray: '#696969',
-	dimgrey: '#696969', darkgray: '#a9a9a9', darkgrey: '#a9a9a9', slategray: '#708090',
-	slategrey: '#708090', midnightblue: '#191970', steelblue: '#4682b4', royalblue: '#4169e1',
-	crimson: '#dc143c', firebrick: '#b22222', ivory: '#fffff0', whitesmoke: '#f5f5f5',
-	gainsboro: '#dcdcdc', lightgray: '#d3d3d3', lightgrey: '#d3d3d3', indigo: '#4b0082',
+	black: '#000000',
+	white: '#ffffff',
+	red: '#ff0000',
+	green: '#008000',
+	blue: '#0000ff',
+	navy: '#000080',
+	teal: '#008080',
+	gray: '#808080',
+	grey: '#808080',
+	silver: '#c0c0c0',
+	maroon: '#800000',
+	purple: '#800080',
+	olive: '#808000',
+	orange: '#ffa500',
+	darkblue: '#00008b',
+	darkgreen: '#006400',
+	darkred: '#8b0000',
+	dimgray: '#696969',
+	dimgrey: '#696969',
+	darkgray: '#a9a9a9',
+	darkgrey: '#a9a9a9',
+	slategray: '#708090',
+	slategrey: '#708090',
+	midnightblue: '#191970',
+	steelblue: '#4682b4',
+	royalblue: '#4169e1',
+	crimson: '#dc143c',
+	firebrick: '#b22222',
+	ivory: '#fffff0',
+	whitesmoke: '#f5f5f5',
+	gainsboro: '#dcdcdc',
+	lightgray: '#d3d3d3',
+	lightgrey: '#d3d3d3',
+	indigo: '#4b0082',
 };
 
 /** Reads `file` with its local @imports inlined in place (remote and missing ones are skipped). */
@@ -45,12 +71,16 @@ function cssVariables(css) {
 
 function resolveVars(value, vars, depth = 0) {
 	if (depth > 10) return value;
-	return value.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, (_, name, fallback) =>
-		resolveVars(vars[name] ?? fallback ?? '', vars, depth + 1)
+	return value.replace(
+		/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g,
+		(_, name, fallback) => resolveVars(vars[name] ?? fallback ?? '', vars, depth + 1)
 	);
 }
 
-const hex2 = (n) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0');
+const hex2 = (n) =>
+	Math.round(Math.max(0, Math.min(255, n)))
+		.toString(16)
+		.padStart(2, '0');
 
 function hslToRgb(h, s, l) {
 	s /= 100;
@@ -64,7 +94,10 @@ function hslToRgb(h, s, l) {
 /** A CSS colour (hex, rgb(), hsl(), a common name, var()) as #rrggbb, or null. */
 export function toHex(raw, vars = {}) {
 	if (!raw) return null;
-	const value = resolveVars(String(raw), vars).trim().replace(/\s*!important$/, '').toLowerCase();
+	const value = resolveVars(String(raw), vars)
+		.trim()
+		.replace(/\s*!important$/, '')
+		.toLowerCase();
 	let m = value.match(/^#([0-9a-f]{3,8})$/);
 	if (m) {
 		let h = m[1];
@@ -72,7 +105,11 @@ export function toHex(raw, vars = {}) {
 		return h.length >= 6 ? `#${h.slice(0, 6)}` : null;
 	}
 	m = value.match(/^rgba?\(\s*([\d.]+)%?[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?/);
-	if (m) return `#${m.slice(1, 4).map((n) => hex2(Number(n))).join('')}`;
+	if (m)
+		return `#${m
+			.slice(1, 4)
+			.map((n) => hex2(Number(n)))
+			.join('')}`;
 	m = value.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/);
 	if (m) return `#${hslToRgb(Number(m[1]), Number(m[2]), Number(m[3])).map(hex2).join('')}`;
 	return NAMED[value] || null;
@@ -114,15 +151,40 @@ export function extractBrand(css) {
 	const bg = '(?:background-color|background)';
 	const explicit = (name) => toHex(vars[`--mddoc-diagram-${name}`], vars);
 	const brand = {
-		primary: explicit('primary') || latest([['\\.cover-title\\b', 'color'], ['\\bh1\\b', 'color'], ['\\bth\\b', bg]]),
-		accent: explicit('accent') || latest([['\\bh2\\b', 'color'], ['\\ba\\b', 'color'], ['\\.cover-label\\b', 'color']]),
+		primary:
+			explicit('primary') ||
+			latest([
+				['\\.cover-title\\b', 'color'],
+				['\\bh1\\b', 'color'],
+				['\\bth\\b', bg],
+			]),
+		accent:
+			explicit('accent') ||
+			latest([
+				['\\bh2\\b', 'color'],
+				['\\ba\\b', 'color'],
+				['\\.cover-label\\b', 'color'],
+			]),
 		text: explicit('text') || latest([['\\bbody\\b', 'color']]),
-		muted: explicit('muted') || latest([['\\bh3\\b', 'color'], ['\\bem\\b', 'color']]),
-		surface: explicit('surface') || latest([['\\bbody\\b', bg], ['@page', bg]]),
-		font: vars['--mddoc-diagram-font'] ? resolveVars(vars['--mddoc-diagram-font'], vars).trim() : latest([['\\bbody\\b', 'font-family']], false),
+		muted:
+			explicit('muted') ||
+			latest([
+				['\\bh3\\b', 'color'],
+				['\\bem\\b', 'color'],
+			]),
+		surface:
+			explicit('surface') ||
+			latest([
+				['\\bbody\\b', bg],
+				['@page', bg],
+			]),
+		font: vars['--mddoc-diagram-font']
+			? resolveVars(vars['--mddoc-diagram-font'], vars).trim()
+			: latest([['\\bbody\\b', 'font-family']], false),
 	};
 	const mode = (vars['--mddoc-diagram-mode'] || '').trim().toLowerCase();
-	brand.dark = mode === 'dark' || (mode !== 'light' && !!brand.surface && luminance(brand.surface) < 0.2);
+	brand.dark =
+		mode === 'dark' || (mode !== 'light' && !!brand.surface && luminance(brand.surface) < 0.2);
 	if (brand.font) brand.font = brand.font.replace(/\s*!important$/, '');
 	return brand;
 }
@@ -160,7 +222,8 @@ export function skinFor(name, brand) {
 	if (brand.muted) semantics.push(['--muted', prim('muted', brand.muted)]);
 	const base = brand.surface || (brand.dark ? '#0b0c0e' : '#ffffff');
 	const ink = brand.text || (brand.dark ? '#f6f7f9' : '#0b0c0e');
-	if (brand.surface || brand.text || brand.dark) semantics.push(['--line', prim('line', mix(base, ink, 0.2))]);
+	if (brand.surface || brand.text || brand.dark)
+		semantics.push(['--line', prim('line', mix(base, ink, 0.2))]);
 	if (brand.font) {
 		const prop = `--font-${name}`;
 		primitives.push([prop, brand.font]);
@@ -169,7 +232,10 @@ export function skinFor(name, brand) {
 	return { primitives, semantics };
 }
 
-const fence = (name) => [`/* deck theme import: ${name} (generated - re-run to update) */`, `/* end deck theme import: ${name} */`];
+const fence = (name) => [
+	`/* deck theme import: ${name} (generated - re-run to update) */`,
+	`/* end deck theme import: ${name} */`,
+];
 
 /**
  * `css` with the fenced block for `name` replaced by `block`, or inserted before the
@@ -197,7 +263,9 @@ function upsert(css, name, block, indent, depth) {
 export function applySkin({ primitivesCss, semanticCss }, name, brand, source) {
 	const [open] = fence(name);
 	if (semanticCss.includes(`[data-theme="${name}"]`) && !semanticCss.includes(open))
-		throw new Error(`[data-theme="${name}"] already exists in semantic.css and was not made by \`deck theme import\`; choose another --name`);
+		throw new Error(
+			`[data-theme="${name}"] already exists in semantic.css and was not made by \`deck theme import\`; choose another --name`
+		);
 	const { primitives, semantics } = skinFor(name, brand);
 	if (!semantics.length) throw new Error('no brand colours or font found in the theme');
 	const note = (indent) => (source ? `${indent}/* from ${source} */\n` : '');

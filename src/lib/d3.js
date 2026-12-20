@@ -31,7 +31,10 @@ export function readPalette(varNames, root = document.documentElement) {
 export function roundedRectPath(x, y, width, height, r, corners = { tl: true, tr: true }) {
 	r = Math.max(0, Math.min(r, width / 2, height / 2));
 	const { tl, tr, br, bl } = corners;
-	const rTL = tl ? r : 0, rTR = tr ? r : 0, rBR = br ? r : 0, rBL = bl ? r : 0;
+	const rTL = tl ? r : 0,
+		rTR = tr ? r : 0,
+		rBR = br ? r : 0,
+		rBL = bl ? r : 0;
 	return [
 		`M${x + rTL},${y}`,
 		`H${x + width - rTR}`,
@@ -43,7 +46,9 @@ export function roundedRectPath(x, y, width, height, r, corners = { tl: true, tr
 		`V${y + rTL}`,
 		rTL ? `A${rTL},${rTL} 0 0 1 ${x + rTL},${y}` : '',
 		'Z',
-	].filter(Boolean).join(' ');
+	]
+		.filter(Boolean)
+		.join(' ');
 }
 
 /**

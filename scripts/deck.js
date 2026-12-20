@@ -8,7 +8,15 @@
 // See `deck help` for the commands, and docs/handbook.md#commands for the full reference.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSharedVocabulary, lintSlides } from './lib/lint.js';
@@ -18,7 +26,13 @@ import { localImages, parseDeck, planImport } from './lib/mddoc-import.js';
 import { listSlideFiles } from './lib/slide-plan.js';
 import { checkDeckName, deckPaths } from './lib/deck-dir.js';
 import { applySkin, extractBrand, loadCssWithImports } from './lib/theme-import.js';
-import { BASELINE_DIR, DEFAULT_TOLERANCE, OUTPUT_DIR, compareShots, shotName } from './lib/visual.js';
+import {
+	BASELINE_DIR,
+	DEFAULT_TOLERANCE,
+	OUTPUT_DIR,
+	compareShots,
+	shotName,
+} from './lib/visual.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -136,7 +150,12 @@ export async function lintAll(dir = root) {
 	const problems = [];
 	const { issues, slideFiles } = await lintSlides(dir);
 	for (const { file, line, message } of issues)
-		problems.push({ path: `${deckPaths(dir).rel.slides}/${file}`, line, message, source: 'slides' });
+		problems.push({
+			path: `${deckPaths(dir).rel.slides}/${file}`,
+			line,
+			message,
+			source: 'slides',
+		});
 	try {
 		const { drift } = await checkSharedVocabulary(dir);
 		for (const { name } of drift)
@@ -194,7 +213,18 @@ async function test(args) {
 		if (code) failed.push(name);
 	}
 	console.log('\n▶ types (tsc -p tsconfig.checkjs.json: scripts/, build/, src/, editor/server/)');
-	if (await run(process.execPath, [resolve(root, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.checkjs.json'])) failed.push('types');
+	if (
+		await run(process.execPath, [
+			resolve(root, 'node_modules/typescript/bin/tsc'),
+			'-p',
+			'tsconfig.checkjs.json',
+		])
+	)
+		failed.push('types');
+	console.log('\n▶ format (prettier --check .; npm run format fixes it)');
+	const prettier = resolve(root, 'node_modules/prettier/bin/prettier.cjs');
+	if (await run(process.execPath, [prettier, '--check', '--log-level=warn', '.']))
+		failed.push('format');
 	if (args.includes('--browser')) {
 		console.log('\n▶ editor browser smoke test');
 		if (await run(process.execPath, ['editor/tests/browser/smoke.mjs'])) failed.push('browser');
@@ -220,14 +250,17 @@ export async function checkDeck(dir = root) {
 			await waitForDrawn(page, '.reveal .slides section.present').catch(() => {});
 			// Show every fragment so the slide is measured fully built.
 			await page.evaluate(() =>
-				window.Reveal.getCurrentSlide().querySelectorAll('.fragment').forEach((f) => f.classList.add('visible'))
+				window.Reveal.getCurrentSlide()
+					.querySelectorAll('.fragment')
+					.forEach((f) => f.classList.add('visible'))
 			);
 			const base = id.replace(/-\d+$/, '');
 			const file = files.get(id) || files.get(base) || null;
 			for (const message of await page.evaluate(inspectSlide))
 				problems.push({ slide: `${h}${v ? `.${v}` : ''}`, id, file, message });
 		}
-		for (const message of errors) problems.push({ slide: '-', id: '', file: null, message: `script error: ${message}` });
+		for (const message of errors)
+			problems.push({ slide: '-', id: '', file: null, message: `script error: ${message}` });
 		return { problems, slideCount: slides.length };
 	});
 }
@@ -238,7 +271,9 @@ async function check(args) {
 		console.log(JSON.stringify({ ok: !problems.length, problems }, null, 2));
 	} else if (problems.length) {
 		for (const p of problems)
-			console.error(`✗ slide ${p.slide}${p.file ? ` (slides/${p.file})` : p.id ? ` (#${p.id})` : ''} — ${p.message}`);
+			console.error(
+				`✗ slide ${p.slide}${p.file ? ` (slides/${p.file})` : p.id ? ` (#${p.id})` : ''} — ${p.message}`
+			);
 		console.error(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}`);
 	} else {
 		console.log(`✓ ${slideCount} slides fit their frame, with alt text and labels`);
@@ -250,9 +285,21 @@ export async function printPdf(out, dir = root) {
 	return withDeck(dir, '/?print-pdf', async ({ page }) => {
 		await waitForDrawn(page);
 		// Reveal builds the .pdf-page wrappers after start-up; wait for its layout to settle.
-		await page.waitForFunction(() => document.querySelector('.reveal .pdf-page') && !document.querySelector('.loading-scroll-mode'), null, { timeout: 30000 });
+		await page.waitForFunction(
+			() =>
+				document.querySelector('.reveal .pdf-page') &&
+				!document.querySelector('.loading-scroll-mode'),
+			null,
+			{ timeout: 30000 }
+		);
 		// camera slides are framed per step once the pages exist (src/lib/slide-camera.js)
-		await page.waitForFunction(() => !document.querySelector('section[data-camera]') || document.documentElement.dataset.cameraPrinted, null, { timeout: 30000 });
+		await page.waitForFunction(
+			() =>
+				!document.querySelector('section[data-camera]') ||
+				document.documentElement.dataset.cameraPrinted,
+			null,
+			{ timeout: 30000 }
+		);
 		await page.evaluate(() => document.fonts.ready);
 		await page.emulateMedia({ media: 'print' });
 		await page.pdf({ path: out, printBackground: true, preferCSSPageSize: true });
@@ -279,7 +326,14 @@ async function pdf(args) {
  */
 export async function captureSlides(dir = root) {
 	return withDeck(dir, '/', async ({ page }) => {
-		await page.evaluate(() => window.Reveal.configure({ transition: 'none', backgroundTransition: 'none', controls: false, progress: false }));
+		await page.evaluate(() =>
+			window.Reveal.configure({
+				transition: 'none',
+				backgroundTransition: 'none',
+				controls: false,
+				progress: false,
+			})
+		);
 		const slides = await page.evaluate(() =>
 			[...document.querySelectorAll('.reveal .slides section')]
 				.filter((s) => !s.querySelector('section'))
@@ -287,19 +341,27 @@ export async function captureSlides(dir = root) {
 		);
 		const shots = [];
 		for (const slide of slides) {
-			const camera = await page.evaluate(([h, v]) => {
-				window.Reveal.slide(h, v, -1);
-				return window.Reveal.getCurrentSlide().hasAttribute('data-camera');
-			}, [slide.h, slide.v]);
+			const camera = await page.evaluate(
+				([h, v]) => {
+					window.Reveal.slide(h, v, -1);
+					return window.Reveal.getCurrentSlide().hasAttribute('data-camera');
+				},
+				[slide.h, slide.v]
+			);
 			await waitForDrawn(page, '.reveal .slides section.present').catch(() => {});
 			if (!camera)
 				await page.evaluate(() =>
-					window.Reveal.getCurrentSlide().querySelectorAll('.fragment').forEach((f) => f.classList.add('visible'))
+					window.Reveal.getCurrentSlide()
+						.querySelectorAll('.fragment')
+						.forEach((f) => f.classList.add('visible'))
 				);
 			await page.evaluate(() => document.fonts.ready);
 			// let layout, the camera and any transition-free re-render settle
 			await page.waitForTimeout(camera ? 1200 : 300);
-			shots.push({ name: shotName(slide), png: await page.screenshot({ animations: 'disabled', caret: 'hide' }) });
+			shots.push({
+				name: shotName(slide),
+				png: await page.screenshot({ animations: 'disabled', caret: 'hide' }),
+			});
 		}
 		return shots;
 	});
@@ -307,14 +369,29 @@ export async function captureSlides(dir = root) {
 
 /** The Playwright image whose fonts and browser the baselines are made with (matches the playwright-core pin). */
 export function visualImage(dir = root) {
-	const { version } = JSON.parse(readFileSync(resolve(dir, 'node_modules/playwright-core/package.json'), 'utf8'));
+	const { version } = JSON.parse(
+		readFileSync(resolve(dir, 'node_modules/playwright-core/package.json'), 'utf8')
+	);
 	return `mcr.microsoft.com/playwright:v${version}-noble`;
 }
 
 /** `deck visual --docker`: the same command inside the pinned image, so fonts match CI. */
 function visualInDocker(args) {
 	const rest = args.filter((a) => a !== '--docker');
-	const cmd = ['run', '--rm', '--network', 'none', '-v', `${root}:/work`, '-w', '/work', '-e', 'HOME=/tmp', '-e', `DECK=${process.env.DECK || ''}`];
+	const cmd = [
+		'run',
+		'--rm',
+		'--network',
+		'none',
+		'-v',
+		`${root}:/work`,
+		'-w',
+		'/work',
+		'-e',
+		'HOME=/tmp',
+		'-e',
+		`DECK=${process.env.DECK || ''}`,
+	];
 	let inner = `node scripts/deck.js visual ${rest.join(' ')}`;
 	if (process.platform === 'linux' && process.getuid) {
 		// write the baselines as you, not root
@@ -333,7 +410,9 @@ async function visual(args) {
 	const at = args.indexOf('--tolerance');
 	const tolerance = at >= 0 ? Number(args[at + 1]) : DEFAULT_TOLERANCE;
 	if (!(tolerance >= 0 && tolerance <= 100)) {
-		console.error('Usage: deck visual [--update] [--tolerance PCT] [--docker]  (PCT: 0-100, share of pixels allowed to differ)');
+		console.error(
+			'Usage: deck visual [--update] [--tolerance PCT] [--docker]  (PCT: 0-100, share of pixels allowed to differ)'
+		);
 		return 2;
 	}
 	const update = args.includes('--update');
@@ -341,7 +420,9 @@ async function visual(args) {
 	const baselineDir = deckPaths(root).baselines;
 	const r = compareShots(root, shots, { update, tolerance, baselineDir });
 	if (update) {
-		console.log(`✓ ${shots.length} slides: ${r.updated} baseline${r.updated === 1 ? '' : 's'} written, ${r.removed} removed (${baselineDir}/)`);
+		console.log(
+			`✓ ${shots.length} slides: ${r.updated} baseline${r.updated === 1 ? '' : 's'} written, ${r.removed} removed (${baselineDir}/)`
+		);
 		return 0;
 	}
 	if (!r.failures.length) {
@@ -349,7 +430,9 @@ async function visual(args) {
 		return 0;
 	}
 	for (const f of r.failures) console.error(`✗ ${f.name} — ${f.message}`);
-	console.error(`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --docker --update\` and commit ${baselineDir}/.`);
+	console.error(
+		`\n${r.failures.length} slide${r.failures.length === 1 ? '' : 's'} changed; actual and diff images in ${OUTPUT_DIR}/.\nIf the change is intended, run \`npm run deck -- visual --docker --update\` and commit ${baselineDir}/.`
+	);
 	return 1;
 }
 
@@ -370,7 +453,9 @@ async function importDeck(args) {
 	const slidesDir = deckPaths(root).abs.slides;
 	const existing = listSlideFiles(slidesDir);
 	if (existing.length && !append && !replace) {
-		console.error(`✗ slides/ already has ${existing.length} slide${existing.length === 1 ? '' : 's'}: pass --append to add after them, or --replace to remove them first (they stay in git history)`);
+		console.error(
+			`✗ slides/ already has ${existing.length} slide${existing.length === 1 ? '' : 's'}: pass --append to add after them, or --replace to remove them first (they stay in git history)`
+		);
 		return 1;
 	}
 	const parsed = parseDeck(readFileSync(file, 'utf8'));
@@ -379,7 +464,9 @@ async function importDeck(args) {
 		return 1;
 	}
 	const keep = append ? existing : [];
-	const startMajor = keep.length ? Math.ceil((Math.max(...keep.map((s) => s.major)) + 1) / 10) * 10 : 0;
+	const startMajor = keep.length
+		? Math.ceil((Math.max(...keep.map((s) => s.major)) + 1) / 10) * 10
+		: 0;
 	const plan = planImport(parsed, { startMajor, takenSlugs: new Set(keep.map((s) => s.slug)) });
 
 	// local images: copied to public/imported/<deck>/ and linked relative to the page
@@ -389,7 +476,9 @@ async function importDeck(args) {
 		for (const src of localImages(p.text)) {
 			const from = resolve(dirname(file), decodeURI(src));
 			if (!existsSync(from)) {
-				parsed.warnings.push(`${p.file}: image ${src} not found next to the source; left as written`);
+				parsed.warnings.push(
+					`${p.file}: image ${src} not found next to the source; left as written`
+				);
 				continue;
 			}
 			const to = `imported/${deckName}/${basename(from)}`;
@@ -399,7 +488,8 @@ async function importDeck(args) {
 	}
 
 	for (const w of parsed.warnings) console.warn(`! ${w}`);
-	if (replace && existing.length) console.log(`- remove ${existing.length} existing slide${existing.length === 1 ? '' : 's'}`);
+	if (replace && existing.length)
+		console.log(`- remove ${existing.length} existing slide${existing.length === 1 ? '' : 's'}`);
 	for (const p of plan) console.log(`+ ${deckPaths(root).rel.slides}/${p.file}`);
 	for (const to of assets.values()) console.log(`+ public/${to}`);
 	if (dryRun) {
@@ -443,7 +533,10 @@ async function theme(args) {
 	let out;
 	try {
 		out = applySkin(
-			{ primitivesCss: readFileSync(resolve(root, PRIMITIVES), 'utf8'), semanticCss: readFileSync(resolve(root, SEMANTIC), 'utf8') },
+			{
+				primitivesCss: readFileSync(resolve(root, PRIMITIVES), 'utf8'),
+				semanticCss: readFileSync(resolve(root, SEMANTIC), 'utf8'),
+			},
 			name,
 			brand,
 			relative(root, file).startsWith('..') ? css : relative(root, file)
@@ -459,12 +552,20 @@ async function theme(args) {
 	}
 	writeFileSync(resolve(root, PRIMITIVES), out.primitivesCss);
 	writeFileSync(resolve(root, SEMANTIC), out.semanticCss);
-	console.log(`\n✓ [data-theme="${name}"] written to ${SEMANTIC} (colours in ${PRIMITIVES}).\n  Use it: set theme: '${name}' in ${CONFIG_FILE}.`);
+	console.log(
+		`\n✓ [data-theme="${name}"] written to ${SEMANTIC} (colours in ${PRIMITIVES}).\n  Use it: set theme: '${name}' in ${CONFIG_FILE}.`
+	);
 	// deck.css is the highest layer: an uncommented font knob there beats any skin.
-	const deckCss = existsSync(resolve(root, 'deck.css')) ? readFileSync(resolve(root, 'deck.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') : '';
-	const knobs = brand.font ? ['--font-heading', '--font-body'].filter((p) => new RegExp(`${p}\\s*:`).test(deckCss)) : [];
+	const deckCss = existsSync(resolve(root, 'deck.css'))
+		? readFileSync(resolve(root, 'deck.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+		: '';
+	const knobs = brand.font
+		? ['--font-heading', '--font-body'].filter((p) => new RegExp(`${p}\\s*:`).test(deckCss))
+		: [];
 	if (knobs.length)
-		console.log(`  Note: deck.css sets ${knobs.join(' and ')}, which win over the skin's font; comment ${knobs.length > 1 ? 'them' : 'it'} out to use ${brand.font}.`);
+		console.log(
+			`  Note: deck.css sets ${knobs.join(' and ')}, which win over the skin's font; comment ${knobs.length > 1 ? 'them' : 'it'} out to use ${brand.font}.`
+		);
 	return 0;
 }
 
@@ -574,14 +675,21 @@ export async function main(argv) {
 			return vite(...args);
 		case 'edit':
 			if (process.env.DECK) {
-				console.error('deck studio edits the root deck (slides/); --deck is not supported by `deck edit`');
+				console.error(
+					'deck studio edits the root deck (slides/); --deck is not supported by `deck edit`'
+				);
 				return 2;
 			}
 			return vite('-c', 'vite.config.editor.js', '--open', '/__editor/', ...args);
 		case 'build': {
 			const single = args.includes('--single-file');
 			if (single) process.env.DECK_SINGLE_FILE = '1';
-			return vite('build', '-c', 'vite.config.deck.js', ...args.filter((a) => a !== '--single-file'));
+			return vite(
+				'build',
+				'-c',
+				'vite.config.deck.js',
+				...args.filter((a) => a !== '--single-file')
+			);
 		}
 		case 'lint':
 			return lint(args);

@@ -31,7 +31,9 @@ export const COMPONENTS = Object.fromEntries(
 export function assertRegistered() {
 	for (const { tag } of Object.values(COMPONENTS)) {
 		if (!customElements.get(tag)) {
-			console.warn(`[registry] "${tag}" was found under components/ but never called customElements.define`);
+			console.warn(
+				`[registry] "${tag}" was found under components/ but never called customElements.define`
+			);
 		}
 	}
 }

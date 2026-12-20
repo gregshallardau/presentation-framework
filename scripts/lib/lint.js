@@ -10,17 +10,41 @@ import { resolve, extname } from 'node:path';
 
 // Reveal-native classes: not defined in deck.css, not invented by a slide author.
 export const REVEAL_NATIVE_CLASSES = new Set([
-	'fragment', 'visible', 'current-fragment',
-	'fade-in-then-out', 'fade-in-then-semi-out', 'fade-up', 'fade-down',
-	'fade-left', 'fade-right', 'fade-out', 'semi-fade-out',
-	'grow', 'shrink', 'strike', 'zoom-in',
-	'highlight-red', 'highlight-green', 'highlight-blue',
-	'highlight-current-red', 'highlight-current-green', 'highlight-current-blue',
+	'fragment',
+	'visible',
+	'current-fragment',
+	'fade-in-then-out',
+	'fade-in-then-semi-out',
+	'fade-up',
+	'fade-down',
+	'fade-left',
+	'fade-right',
+	'fade-out',
+	'semi-fade-out',
+	'grow',
+	'shrink',
+	'strike',
+	'zoom-in',
+	'highlight-red',
+	'highlight-green',
+	'highlight-blue',
+	'highlight-current-red',
+	'highlight-current-green',
+	'highlight-current-blue',
 	'current-visible',
 	'stack',
-	'r-fit-text', 'r-stretch', 'r-stack', 'r-hstack', 'r-vstack',
+	'r-fit-text',
+	'r-stretch',
+	'r-stack',
+	'r-hstack',
+	'r-vstack',
 	'notes', // Reveal speaker notes
-	'language-javascript', 'language-python', 'language-json', 'language-bash', 'language-html', 'language-css', // Highlight.js language classes
+	'language-javascript',
+	'language-python',
+	'language-json',
+	'language-bash',
+	'language-html',
+	'language-css', // Highlight.js language classes
 ]);
 
 export function extractClassSelectors(cssText) {
@@ -87,7 +111,11 @@ export function lintSlideText(name, fileText, vocab) {
 	for (const classMatch of text.matchAll(/\bclass=["']([^"']*)["']/g)) {
 		for (const token of classMatch[1].split(/\s+/).filter(Boolean)) {
 			if (!vocab.frameworkClasses.has(token) && !localClasses.has(token)) {
-				issues.push({ file: name, line: lineOf(text, classMatch.index), message: `unknown class "${token}" (not in deck.css, Reveal's built-ins, or this file's own scoped <style>)` });
+				issues.push({
+					file: name,
+					line: lineOf(text, classMatch.index),
+					message: `unknown class "${token}" (not in deck.css, Reveal's built-ins, or this file's own scoped <style>)`,
+				});
 			}
 		}
 	}
@@ -95,13 +123,21 @@ export function lintSlideText(name, fileText, vocab) {
 	for (const tagMatch of text.matchAll(/<(deck-[\w-]+)[\s>]/g)) {
 		const componentName = tagMatch[1].replace(/^deck-/, '');
 		if (!vocab.components.has(componentName)) {
-			issues.push({ file: name, line: lineOf(text, tagMatch.index), message: `<${tagMatch[1]}> has no matching components/${componentName}/ folder` });
+			issues.push({
+				file: name,
+				line: lineOf(text, tagMatch.index),
+				message: `<${tagMatch[1]}> has no matching components/${componentName}/ folder`,
+			});
 		}
 	}
 
 	for (const varMatch of text.matchAll(/var\((--[a-zA-Z][\w-]*)/g)) {
 		if (vocab.tier1Names.has(varMatch[1])) {
-			issues.push({ file: name, line: lineOf(text, varMatch.index), message: `var(${varMatch[1]}) is a tier-1 primitive; use the tier-2 semantic property instead` });
+			issues.push({
+				file: name,
+				line: lineOf(text, varMatch.index),
+				message: `var(${varMatch[1]}) is a tier-1 primitive; use the tier-2 semantic property instead`,
+			});
 		}
 	}
 	return issues;
@@ -140,8 +176,9 @@ function extractRegions(text) {
 
 function normalize(body) {
 	return body
-		.replace(/\/\*[\s\S]*?\*\//g, ' ')            // strip comments (docs are allowed to differ)
-		.split(LIGHT_DOM_PREFIX).join('')             // deck.css's only mechanical difference
+		.replace(/\/\*[\s\S]*?\*\//g, ' ') // strip comments (docs are allowed to differ)
+		.split(LIGHT_DOM_PREFIX)
+		.join('') // deck.css's only mechanical difference
 		.replace(/\s+/g, ' ')
 		.trim();
 }
@@ -153,7 +190,8 @@ function normalize(body) {
 export async function checkSharedVocabulary(root, overrides = {}) {
 	const [deckCss, sharedStylesJs] = await Promise.all([
 		overrides['deck.css'] ?? readFile(resolve(root, 'deck.css'), 'utf8'),
-		overrides['src/components/shared-styles.js'] ?? readFile(resolve(root, 'src/components/shared-styles.js'), 'utf8'),
+		overrides['src/components/shared-styles.js'] ??
+			readFile(resolve(root, 'src/components/shared-styles.js'), 'utf8'),
 	]);
 	const deckRegions = extractRegions(deckCss);
 	const sharedRegions = extractRegions(sharedStylesJs);

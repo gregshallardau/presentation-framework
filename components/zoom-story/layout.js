@@ -10,8 +10,8 @@
 
 export const ANCHOR = { w: 260, h: 120 };
 export const NODE = { w: 210, h: 96 };
-export const GAP_X = 360;   // centre-to-centre per depth
-export const GAP_Y = 140;   // centre-to-centre per leaf row
+export const GAP_X = 360; // centre-to-centre per depth
+export const GAP_Y = 140; // centre-to-centre per leaf row
 
 export const size = (n) => (n.depth === 0 ? ANCHOR : NODE);
 
@@ -61,14 +61,20 @@ export function placePanels(model, pos) {
 		const h = p.h ?? Math.round(w * 0.6);
 		const gap = p.gap ?? 40;
 		const at = pos.get(p.at);
-		if (!at) { out.set(id, { x: p.x ?? 0, y: p.y ?? 0, w, h }); continue; }
+		if (!at) {
+			out.set(id, { x: p.x ?? 0, y: p.y ?? 0, w, h });
+			continue;
+		}
 		const dir = model.nodes.get(p.at).side ?? 1;
 		const side = p.side ?? 'outer';
 		const dx = (at.w + w) / 2 + gap;
 		const dy = (at.h + h) / 2 + gap;
 		const off = {
-			outer: [dir * dx, 0], left: [-dx, 0], right: [dx, 0],
-			above: [0, -dy], below: [0, dy],
+			outer: [dir * dx, 0],
+			left: [-dx, 0],
+			right: [dx, 0],
+			above: [0, -dy],
+			below: [0, dy],
 		}[side] || [dir * dx, 0];
 		out.set(id, { x: at.x + off[0], y: at.y + off[1], w, h });
 	}

@@ -62,7 +62,10 @@ const roundDownToStep = (n) => Math.floor(n / MAJOR_STEP) * MAJOR_STEP;
 export function pickGapMajor(lower, upper) {
 	if (lower == null && upper == null) return 0; // empty deck
 	if (lower == null) return upper > 0 ? 0 : null; // inserting before the very first slide
-	if (upper == null) return roundDownToStep(lower) === lower ? lower + MAJOR_STEP : roundDownToStep(lower) + MAJOR_STEP; // append after the last
+	if (upper == null)
+		return roundDownToStep(lower) === lower
+			? lower + MAJOR_STEP
+			: roundDownToStep(lower) + MAJOR_STEP; // append after the last
 	if (upper - lower <= 1) return null; // gap exhausted - caller must rebalance
 	return lower + 1;
 }

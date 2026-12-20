@@ -25,7 +25,14 @@
  */
 import { makeCamera, fitView } from '@/lib/camera.js';
 import {
-	parseTarget, homeView, pointView, magnify, clampView, pickCue, sameView, fragmentShown,
+	parseTarget,
+	homeView,
+	pointView,
+	magnify,
+	clampView,
+	pickCue,
+	sameView,
+	fragmentShown,
 } from '@/lib/camera-targets.js';
 
 const SELECTOR = 'section[data-camera]:not(:has(> section))';
@@ -42,7 +49,8 @@ export function initSlideCamera(Reveal) {
 
 	const rigs = new Map();
 	const state = { directing: false };
-	for (const section of document.querySelectorAll(SELECTOR)) rigs.set(section, createRig(section, Reveal, state));
+	for (const section of document.querySelectorAll(SELECTOR))
+		rigs.set(section, createRig(section, Reveal, state));
 
 	const rigOf = (el) => rigs.get(el?.closest?.(SELECTOR));
 	const currentSlide = () => Reveal.getCurrentSlide?.();
@@ -210,7 +218,9 @@ function resolve(target, section, world, width, height) {
 		return null;
 	}
 	if (!el) {
-		console.warn(`[slide-camera] no element matches "${target.selector}" on #${section.id || 'slide'}`);
+		console.warn(
+			`[slide-camera] no element matches "${target.selector}" on #${section.id || 'slide'}`
+		);
 		return null;
 	}
 	return fitElement(el, target.zoom, section, world, width, height);
@@ -242,13 +252,17 @@ function fitRects(rects, zoom, section, width, height) {
 function fitRevealed(target, section, world, width, height) {
 	let roots;
 	try {
-		roots = target.scope ? [...world.querySelectorAll(target.scope)] : [world.querySelector('.camera-flow') || world];
+		roots = target.scope
+			? [...world.querySelectorAll(target.scope)]
+			: [world.querySelector('.camera-flow') || world];
 	} catch {
 		console.warn(`[slide-camera] "${target.scope}" is not a valid selector`);
 		return null;
 	}
 	if (!roots.length) {
-		console.warn(`[slide-camera] no element matches "${target.scope}" on #${section.id || 'slide'}`);
+		console.warn(
+			`[slide-camera] no element matches "${target.scope}" on #${section.id || 'slide'}`
+		);
 		return null;
 	}
 	const found = [];
@@ -258,10 +272,45 @@ function fitRevealed(target, section, world, width, height) {
 }
 
 // never part of what the audience sees
-const NOT_PAINTED = new Set(['SCRIPT', 'STYLE', 'ASIDE', 'TEMPLATE', 'NOSCRIPT', 'DEFS', 'TITLE', 'DESC', 'MARKER', 'SYMBOL', 'CLIPPATH', 'MASK']);
+const NOT_PAINTED = new Set([
+	'SCRIPT',
+	'STYLE',
+	'ASIDE',
+	'TEMPLATE',
+	'NOSCRIPT',
+	'DEFS',
+	'TITLE',
+	'DESC',
+	'MARKER',
+	'SYMBOL',
+	'CLIPPATH',
+	'MASK',
+]);
 // painted whole, never looked inside: SVG shapes and replaced elements
-const SHAPES = new Set(['CIRCLE', 'ELLIPSE', 'LINE', 'PATH', 'POLYGON', 'POLYLINE', 'RECT', 'IMAGE', 'USE']);
-const REPLACED = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME', 'OBJECT', 'EMBED', 'PICTURE', 'HR', 'INPUT', 'METER', 'PROGRESS']);
+const SHAPES = new Set([
+	'CIRCLE',
+	'ELLIPSE',
+	'LINE',
+	'PATH',
+	'POLYGON',
+	'POLYLINE',
+	'RECT',
+	'IMAGE',
+	'USE',
+]);
+const REPLACED = new Set([
+	'IMG',
+	'VIDEO',
+	'CANVAS',
+	'IFRAME',
+	'OBJECT',
+	'EMBED',
+	'PICTURE',
+	'HR',
+	'INPUT',
+	'METER',
+	'PROGRESS',
+]);
 
 /**
  * Pushes the viewport rects of what is shown under `root`: text, shapes,
@@ -297,8 +346,10 @@ function collectShown(root, out) {
 		const before = out.length;
 		const hiddenInside = collectShown(node, out);
 		skipped ||= hiddenInside;
-		const boxed = style.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style.borderTopWidth) > 0;
-		if (boxed && !hiddenInside && !(node instanceof SVGElement) && out.length > before) out.push(node.getBoundingClientRect());
+		const boxed =
+			style.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style.borderTopWidth) > 0;
+		if (boxed && !hiddenInside && !(node instanceof SVGElement) && out.length > before)
+			out.push(node.getBoundingClientRect());
 	}
 	return skipped;
 }
@@ -315,7 +366,12 @@ function slideRect(world, t) {
 	const w = world.getBoundingClientRect();
 	const scale = w.width / world.offsetWidth;
 	if (!scale || (!t.width && !t.height)) return null;
-	return { x: (t.left - w.left) / scale, y: (t.top - w.top) / scale, w: t.width / scale, h: t.height / scale };
+	return {
+		x: (t.left - w.left) / scale,
+		y: (t.top - w.top) / scale,
+		w: t.width / scale,
+		h: t.height / scale,
+	};
 }
 
 function duration(section, cue) {

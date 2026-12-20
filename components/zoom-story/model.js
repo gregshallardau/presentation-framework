@@ -18,7 +18,7 @@ export function normalise(story) {
 		nodes.set(id, {
 			id,
 			label: n.label ?? id,
-			tone: n.tone ?? null,      // a SHARED_STYLES colour modifier: primary, success, warning...
+			tone: n.tone ?? null, // a SHARED_STYLES colour modifier: primary, success, warning...
 			value: Number(n.value ?? 0),
 			children: [...(n.children || [])],
 			parent: null,
@@ -28,7 +28,10 @@ export function normalise(story) {
 	}
 	for (const n of nodes.values()) {
 		n.children = n.children.filter((c) => {
-			if (!nodes.has(c)) { warn(`node "${n.id}" lists unknown child "${c}"`); return false; }
+			if (!nodes.has(c)) {
+				warn(`node "${n.id}" lists unknown child "${c}"`);
+				return false;
+			}
 			nodes.get(c).parent = n.id;
 			return true;
 		});
@@ -36,11 +39,18 @@ export function normalise(story) {
 
 	const root = { view: 'balance', ...(story.root || {}) };
 	// two-sided views (balance, bars) name left/right; one-sided ones name a node
-	const sides = root.left && root.right
-		? [{ id: root.left, dir: -1 }, { id: root.right, dir: 1 }]
-		: [{ id: root.node ?? [...nodes.values()].find((n) => !n.parent)?.id, dir: 1 }];
+	const sides =
+		root.left && root.right
+			? [
+					{ id: root.left, dir: -1 },
+					{ id: root.right, dir: 1 },
+				]
+			: [{ id: root.node ?? [...nodes.values()].find((n) => !n.parent)?.id, dir: 1 }];
 	for (const s of sides) {
-		if (!nodes.has(s.id)) { warn(`root side "${s.id}" is not a node`); continue; }
+		if (!nodes.has(s.id)) {
+			warn(`root side "${s.id}" is not a node`);
+			continue;
+		}
 		// children inherit their nearest ancestor's tone
 		const walk = (id, depth, tone) => {
 			const n = nodes.get(id);
@@ -84,7 +94,8 @@ export function select(model, spec) {
 		const t = String(raw).trim();
 		if (!t) continue;
 		if (t === '*') out.push(...model.nodes.keys());
-		else if (t.endsWith('.*') && model.nodes.has(t.slice(0, -2))) out.push(...under(t.slice(0, -2)));
+		else if (t.endsWith('.*') && model.nodes.has(t.slice(0, -2)))
+			out.push(...under(t.slice(0, -2)));
 		else if (model.nodes.has(t) || model.panels.has(t) || t === 'root') out.push(t);
 		else warn(`unknown id "${t}"`);
 	}
@@ -128,30 +139,48 @@ export function replay(model, n) {
 		shown: new Set(),
 		hidden: new Set(),
 		expanded: new Set(),
-		leaf: new Map([...model.nodes.values()].filter((x) => !x.children.length).map((x) => [x.id, x.value])),
+		leaf: new Map(
+			[...model.nodes.values()].filter((x) => !x.children.length).map((x) => [x.id, x.value])
+		),
 		hints: [],
 		camera: null,
 	};
 
 	for (let i = 0; i <= s.beat; i++) {
 		const b = model.beats[i] || {};
-		for (const id of select(model, b.show)) { s.shown.add(id); s.hidden.delete(id); }
-		for (const id of select(model, b.hide)) { s.shown.delete(id); s.hidden.add(id); }
+		for (const id of select(model, b.show)) {
+			s.shown.add(id);
+			s.hidden.delete(id);
+		}
+		for (const id of select(model, b.hide)) {
+			s.shown.delete(id);
+			s.hidden.add(id);
+		}
 		for (const id of select(model, b.expand)) {
-			if (model.nodes.get(id)?.children.length) { s.expanded.add(id); s.hidden.delete(id); }
+			if (model.nodes.get(id)?.children.length) {
+				s.expanded.add(id);
+				s.hidden.delete(id);
+			}
 		}
 		for (const id of select(model, b.collapse)) s.expanded.delete(id);
 		for (const [id, raw] of Object.entries(b.set || {})) applySet(model, s, id, raw);
-		s.hints = [].concat(b.hint || []).flatMap((h) => String(h).split(',')).map((h) => {
-			const [dir, id] = h.trim().split(':');
-			return { dir, id };
-		}).filter((h) => model.nodes.has(h.id));
+		s.hints = []
+			.concat(b.hint || [])
+			.flatMap((h) => String(h).split(','))
+			.map((h) => {
+				const [dir, id] = h.trim().split(':');
+				return { dir, id };
+			})
+			.filter((h) => model.nodes.has(h.id));
 
 		if (b.camera != null || i === 0) {
 			const spec = b.camera ?? 'auto';
 			// flying to a panel shows it
 			for (const id of select(model, spec === 'auto' ? [] : spec)) {
-				if (model.panels.has(id)) { s.shown.add(id); s.hidden.delete(id); }
+				if (model.panels.has(id)) {
+					s.shown.add(id);
+					s.hidden.delete(id);
+				}
 			}
 			s.camera = { spec, snapshot: null };
 			s.camera.snapshot = snapshot(model, s);
@@ -172,13 +201,22 @@ function snapshot(model, s) {
 }
 
 function applySet(model, s, id, raw) {
-	if (!model.nodes.has(id)) { warn(`set: unknown node "${id}"`); return; }
+	if (!model.nodes.has(id)) {
+		warn(`set: unknown node "${id}"`);
+		return;
+	}
 	const current = totals(model, s.leaf).get(id);
 	const str = String(raw).trim();
 	const target = /^[+-]/.test(str) ? current + Number(str) : Number(str);
-	if (!Number.isFinite(target)) { warn(`set: "${raw}" is not a number`); return; }
+	if (!Number.isFinite(target)) {
+		warn(`set: "${raw}" is not a number`);
+		return;
+	}
 	const ls = leaves(model, id);
-	if (ls.length === 1 && ls[0] === id) { s.leaf.set(id, target); return; }
+	if (ls.length === 1 && ls[0] === id) {
+		s.leaf.set(id, target);
+		return;
+	}
 	for (const l of ls) {
 		s.leaf.set(l, current ? (s.leaf.get(l) * target) / current : target / ls.length);
 	}

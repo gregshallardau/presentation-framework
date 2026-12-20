@@ -207,7 +207,10 @@
 @layer reveal.reset {
 	/* any slide but a stack wrapper; matches before print view moves slides into
 	   .pdf-page wrappers, so Reveal sizes .r-stretch elements with the gutter */
-	html.print-pdf .reveal .slides section:not(.stack, :has(> section), [data-camera], [style*='padding']) {
+	html.print-pdf
+		.reveal
+		.slides
+		section:not(.stack, :has(> section), [data-camera], [style*="padding"]) {
 		padding: var(--slide-padding) !important;
 	}
 	/* things libraries append to <body> (Vega's tooltip) would print as a last page */

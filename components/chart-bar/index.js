@@ -5,7 +5,9 @@ import { DeckElement } from '@/components/deck-element.js';
 import { SHARED_STYLES } from '@/components/shared-styles.js';
 import { d3, readPalette, roundedRectPath, pxToViewBoxUnits } from '@/lib/d3.js';
 
-const W = 800, H = 400, M = { top: 16, right: 16, bottom: 32, left: 40 };
+const W = 800,
+	H = 400,
+	M = { top: 16, right: 16, bottom: 32, left: 40 };
 
 const SAMPLE = [
 	{ label: 'Jan', value: 12 },
@@ -67,7 +69,8 @@ class DeckChartBar extends DeckElement {
 		this._root.innerHTML = '';
 		if (!data.length) return;
 
-		const svg = d3.select(this._root)
+		const svg = d3
+			.select(this._root)
 			.append('svg')
 			.attr('viewBox', `0 0 ${W} ${H}`)
 			.attr('role', 'img')
@@ -82,16 +85,30 @@ class DeckChartBar extends DeckElement {
 		const rPx = this.cssVarPx('--radius-control');
 		const r = pxToViewBoxUnits(rPx, svg.node(), W);
 
-		const iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+		const iw = W - M.left - M.right,
+			ih = H - M.top - M.bottom;
 		const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
 
-		const x = d3.scaleBand().domain(data.map((d) => d.label)).range([0, iw]).padding(0.15);
-		const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d.value)]).nice().range([ih, 0]);
+		const x = d3
+			.scaleBand()
+			.domain(data.map((d) => d.label))
+			.range([0, iw])
+			.padding(0.15);
+		const y = d3
+			.scaleLinear()
+			.domain([0, d3.max(data, (d) => d.value)])
+			.nice()
+			.range([ih, 0]);
 
-		g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x));
+		g.append('g')
+			.attr('class', 'axis')
+			.attr('transform', `translate(0,${ih})`)
+			.call(d3.axisBottom(x));
 		g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5));
 
-		g.selectAll('path.bar').data(data).join('path')
+		g.selectAll('path.bar')
+			.data(data)
+			.join('path')
 			.attr('class', 'bar')
 			.attr('d', (d) => roundedRectPath(x(d.label), y(d.value), x.bandwidth(), ih - y(d.value), r))
 			.attr('fill', primary)

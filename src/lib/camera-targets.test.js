@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	parseTarget, homeView, pointView, magnify, clampView, pickCue, sameView, fragmentShown, DEFAULT_POINT_ZOOM,
+	parseTarget,
+	homeView,
+	pointView,
+	magnify,
+	clampView,
+	pickCue,
+	sameView,
+	fragmentShown,
+	DEFAULT_POINT_ZOOM,
 } from './camera-targets.js';
 
 test('parseTarget: home and empty', () => {
@@ -13,7 +21,12 @@ test('parseTarget: home and empty', () => {
 
 test('parseTarget: point with and without zoom', () => {
 	assert.deepEqual(parseTarget('25% 30% 2x'), { kind: 'point', x: 0.25, y: 0.3, zoom: 2 });
-	assert.deepEqual(parseTarget('50% 50%'), { kind: 'point', x: 0.5, y: 0.5, zoom: DEFAULT_POINT_ZOOM });
+	assert.deepEqual(parseTarget('50% 50%'), {
+		kind: 'point',
+		x: 0.5,
+		y: 0.5,
+		zoom: DEFAULT_POINT_ZOOM,
+	});
 	assert.deepEqual(parseTarget('0% 100% 1.5x'), { kind: 'point', x: 0, y: 1, zoom: 1.5 });
 	assert.deepEqual(parseTarget('-10% 110% 2x'), { kind: 'point', x: -0.1, y: 1.1, zoom: 2 });
 });
@@ -21,7 +34,11 @@ test('parseTarget: point with and without zoom', () => {
 test('parseTarget: element with optional extra zoom', () => {
 	assert.deepEqual(parseTarget('#chart'), { kind: 'element', selector: '#chart', zoom: 1 });
 	assert.deepEqual(parseTarget('#chart 1.5x'), { kind: 'element', selector: '#chart', zoom: 1.5 });
-	assert.deepEqual(parseTarget('.row > .cell 2x'), { kind: 'element', selector: '.row > .cell', zoom: 2 });
+	assert.deepEqual(parseTarget('.row > .cell 2x'), {
+		kind: 'element',
+		selector: '.row > .cell',
+		zoom: 2,
+	});
 });
 
 test('parseTarget: a zero or junk zoom falls back rather than dividing by zero', () => {
@@ -69,7 +86,11 @@ test('parseTarget: revealed, with an optional scope and zoom', () => {
 	assert.deepEqual(parseTarget('revealed'), { kind: 'revealed', scope: '', zoom: 1 });
 	assert.deepEqual(parseTarget('  Revealed  '), { kind: 'revealed', scope: '', zoom: 1 });
 	assert.deepEqual(parseTarget('revealed .board'), { kind: 'revealed', scope: '.board', zoom: 1 });
-	assert.deepEqual(parseTarget('revealed #a > .b 1.2x'), { kind: 'revealed', scope: '#a > .b', zoom: 1.2 });
+	assert.deepEqual(parseTarget('revealed #a > .b 1.2x'), {
+		kind: 'revealed',
+		scope: '#a > .b',
+		zoom: 1.2,
+	});
 	assert.deepEqual(parseTarget('revealed 2x'), { kind: 'revealed', scope: '', zoom: 2 });
 	// only the bare word: an id or a longer name is still an element
 	assert.equal(parseTarget('#revealed').kind, 'element');
@@ -82,14 +103,24 @@ test('fragmentShown follows reveal.css', () => {
 	assert.equal(fragmentShown(['fragment', 'visible']), true);
 	assert.equal(fragmentShown(['fragment', 'fade-up', 'visible']), true);
 	// there from the start
-	for (const e of ['grow', 'shrink', 'strike', 'semi-fade-out', 'highlight-red', 'highlight-current-blue'])
+	for (const e of [
+		'grow',
+		'shrink',
+		'strike',
+		'semi-fade-out',
+		'highlight-red',
+		'highlight-current-blue',
+	])
 		assert.equal(fragmentShown(['fragment', e]), true, e);
 	// fade-out: there until its step
 	assert.equal(fragmentShown(['fragment', 'fade-out']), true);
 	assert.equal(fragmentShown(['fragment', 'fade-out', 'visible']), false);
 	// fade-in-then-out / current-visible: only while it is the current step
 	assert.equal(fragmentShown(['fragment', 'fade-in-then-out']), false);
-	assert.equal(fragmentShown(['fragment', 'fade-in-then-out', 'visible', 'current-fragment']), true);
+	assert.equal(
+		fragmentShown(['fragment', 'fade-in-then-out', 'visible', 'current-fragment']),
+		true
+	);
 	assert.equal(fragmentShown(['fragment', 'fade-in-then-out', 'visible']), false);
 	assert.equal(fragmentShown(['fragment', 'current-visible', 'visible']), false);
 	// fade-in-then-semi-out: stays faintly after its step

@@ -46,8 +46,8 @@ export async function withDeck(root, path, fn, { viewport = { width: 1600, heigh
 export function waitForDrawn(page, scope = '.reveal', timeout = 30000) {
 	return page.waitForFunction(
 		([scopeSel, sel]) =>
-			[...document.querySelectorAll(`${scopeSel} :is(${sel})`)].every((el) =>
-				(el.shadowRoot || el).querySelector('svg, .error') || /error/i.test(el.textContent)
+			[...document.querySelectorAll(`${scopeSel} :is(${sel})`)].every(
+				(el) => (el.shadowRoot || el).querySelector('svg, .error') || /error/i.test(el.textContent)
 			),
 		[scope, ASYNC_COMPONENTS],
 		{ timeout, polling: 200 }
@@ -88,23 +88,39 @@ export function inspectSlide() {
 		if (r.width && r.height) bottom = Math.max(bottom, (r.bottom - box.top) / scale);
 	}
 	if (bottom > height + tol)
-		problems.push(`content runs ${Math.round(bottom - height)}px below the ${height}px slide - split it or trim it`);
-	for (const el of camera ? [] : slide.querySelectorAll('img, svg, video, iframe, table, pre, [class*="r-stretch"], :not(svg *, aside *):is(p, h1, h2, h3, ul, ol, div)')) {
+		problems.push(
+			`content runs ${Math.round(bottom - height)}px below the ${height}px slide - split it or trim it`
+		);
+	for (const el of camera
+		? []
+		: slide.querySelectorAll(
+				'img, svg, video, iframe, table, pre, [class*="r-stretch"], :not(svg *, aside *):is(p, h1, h2, h3, ul, ol, div)'
+			)) {
 		if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
 		const r = el.getBoundingClientRect();
 		if (!r.width || !r.height) continue;
 		const over = Math.max(r.right - box.right, box.left - r.left) / scale;
 		if (over > tol) {
-			problems.push(`a <${el.tagName.toLowerCase()}> runs ${Math.round(over)}px past the ${width}px slide's side`);
+			problems.push(
+				`a <${el.tagName.toLowerCase()}> runs ${Math.round(over)}px past the ${width}px slide's side`
+			);
 			break;
 		}
 	}
 	for (const img of slide.querySelectorAll('img:not([alt])'))
 		problems.push(`<img src="${img.getAttribute('src')}"> has no alt text (alt="" if decorative)`);
 	for (const a of slide.querySelectorAll('a[href]'))
-		if (!a.textContent.trim() && !a.getAttribute('aria-label') && !a.querySelector('img[alt]:not([alt=""])'))
+		if (
+			!a.textContent.trim() &&
+			!a.getAttribute('aria-label') &&
+			!a.querySelector('img[alt]:not([alt=""])')
+		)
 			problems.push(`a link to ${a.getAttribute('href')} has no text or aria-label`);
-	for (const el of slide.querySelectorAll('deck-mermaid:not([label]), deck-chart-vega:not([label])'))
-		problems.push(`<${el.tagName.toLowerCase()}> has no label attribute (what screen readers announce)`);
+	for (const el of slide.querySelectorAll(
+		'deck-mermaid:not([label]), deck-chart-vega:not([label])'
+	))
+		problems.push(
+			`<${el.tagName.toLowerCase()}> has no label attribute (what screen readers announce)`
+		);
 	return problems;
 }

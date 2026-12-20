@@ -7,7 +7,8 @@
  */
 export const ASYNC_COMPONENTS = 'deck-mermaid, deck-chart-vega';
 
-const drawn = (el) => !!(el.shadowRoot || el).querySelector('svg, .error') || /error/i.test(el.textContent);
+const drawn = (el) =>
+	!!(el.shadowRoot || el).querySelector('svg, .error') || /error/i.test(el.textContent);
 
 export function allDrawn(root = document) {
 	return [...root.querySelectorAll(ASYNC_COMPONENTS)].every(drawn);
@@ -19,7 +20,8 @@ export default () => ({
 		if (!deck.isPrintView()) return;
 		const started = Date.now();
 		return new Promise((resolve) => {
-			const poll = () => (allDrawn() || Date.now() - started > 20000 ? resolve() : setTimeout(poll, 100));
+			const poll = () =>
+				allDrawn() || Date.now() - started > 20000 ? resolve() : setTimeout(poll, 100);
 			poll();
 		});
 	},

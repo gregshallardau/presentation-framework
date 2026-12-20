@@ -6,16 +6,16 @@
 // Positive θ = right end down (SVG y points down).
 import { ANCHOR } from '../layout.js';
 
-const L = 320;                       // beam half-length
+const L = 320; // beam half-length
 const FULCRUM = { w: 110, h: 100 };
-const BEAM_T = 12;                   // beam thickness
+const BEAM_T = 12; // beam thickness
 const TILT = (40 * Math.PI) / 180;
 const MAX = (14 * Math.PI) / 180;
-const SIT = ANCHOR.h / 2 + BEAM_T;    // card centre above the beam end
+const SIT = ANCHOR.h / 2 + BEAM_T; // card centre above the beam end
 
 export const balance = {
 	reach: L,
-	tilts: true,   // anchors ride the beam, repositioned every tilt frame
+	tilts: true, // anchors ride the beam, repositioned every tilt frame
 	links: true,
 
 	tilt(model, values) {
@@ -63,7 +63,8 @@ export const balance = {
 export function readout(model, values, fmt) {
 	const l = model.nodes.get(model.root.left);
 	const r = model.nodes.get(model.root.right);
-	const a = values.get(l.id); const b = values.get(r.id);
+	const a = values.get(l.id);
+	const b = values.get(r.id);
 	if (Math.abs(a - b) < 1e-9) return 'In balance';
 	const [big, small] = a > b ? [l, r] : [r, l];
 	return `${big.label} exceeds ${small.label} by ${fmt(Math.abs(a - b))}`;

@@ -35,8 +35,15 @@ const VIEWS = { balance, tree, bars };
 // Deck-level story files, auto-discovered like the component registry:
 // saving /stories/<name>.js (default export) or <name>.json is the whole step.
 const STORIES = Object.fromEntries(
-	Object.entries(import.meta.glob('/stories/*.{js,json}', { eager: true, import: 'default' }))
-		.map(([path, mod]) => [path.split('/').pop().replace(/\.(js|json)$/, ''), mod]),
+	Object.entries(import.meta.glob('/stories/*.{js,json}', { eager: true, import: 'default' })).map(
+		([path, mod]) => [
+			path
+				.split('/')
+				.pop()
+				.replace(/\.(js|json)$/, ''),
+			mod,
+		]
+	)
 );
 
 const UP = /^(raise|increase|up|more|grow|add)/i;
@@ -151,10 +158,13 @@ class DeckZoomStory extends DeckElement {
 		this._build();
 		this._injectFragments();
 
-		this._camera = makeCamera(({ k, tx, ty }) => {
-			this._world.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-			this._world.style.setProperty('--ts', String(Math.min(1.4, Math.max(1, 1 / k))));
-		}, () => ({ width: this._stage.clientWidth, height: this._stage.clientHeight }));
+		this._camera = makeCamera(
+			({ k, tx, ty }) => {
+				this._world.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
+				this._world.style.setProperty('--ts', String(Math.min(1.4, Math.max(1, 1 / k))));
+			},
+			() => ({ width: this._stage.clientWidth, height: this._stage.clientHeight })
+		);
 
 		this._ro = new ResizeObserver(() => {
 			if (!this._stage.clientWidth) return;
@@ -310,7 +320,9 @@ class DeckZoomStory extends DeckElement {
 		const dur = animate && !reduced ? this._dur() : 0;
 		if (!dur) {
 			this._world.classList.add('instant');
-			requestAnimationFrame(() => requestAnimationFrame(() => this._world.classList.remove('instant')));
+			requestAnimationFrame(() =>
+				requestAnimationFrame(() => this._world.classList.remove('instant'))
+			);
 		}
 
 		const hints = new Map(s.hints.map((h) => [h.id, h.dir]));
@@ -325,7 +337,8 @@ class DeckZoomStory extends DeckElement {
 			if (dir) (UP.test(dir) ? up : down).textContent = `${UP.test(dir) ? '▲' : '▼'} ${dir}`;
 		}
 		for (const [id, path] of this._linkEls) path.classList.toggle('on', isVisible(m, s, id));
-		for (const [id, panel] of this._panelEls) panel.classList.toggle('on', s.shown.has(id) && !s.hidden.has(id));
+		for (const [id, panel] of this._panelEls)
+			panel.classList.toggle('on', s.shown.has(id) && !s.hidden.has(id));
 		if (this._view.place) this._placeAll(s.values);
 		this._seesaw.classList.toggle('on', s.shown.has('root'));
 		const readout = this._seesaw.querySelector('.readout');
@@ -344,21 +357,24 @@ class DeckZoomStory extends DeckElement {
 		const m = this._model;
 		const snap = s.camera.snapshot;
 		const theta = this._view.tilt(m, snap.values);
-		const ids = s.camera.spec === 'auto'
-			? [
-				...[...m.nodes.keys()].filter((id) => isVisible(m, snap, id)),
-				...[...m.panels.keys()].filter((id) => snap.shown.has(id) && !snap.hidden.has(id)),
-				...(snap.shown.has('root') ? ['root'] : []),
-			]
-			: select(m, s.camera.spec);
+		const ids =
+			s.camera.spec === 'auto'
+				? [
+						...[...m.nodes.keys()].filter((id) => isVisible(m, snap, id)),
+						...[...m.panels.keys()].filter((id) => snap.shown.has(id) && !snap.hidden.has(id)),
+						...(snap.shown.has('root') ? ['root'] : []),
+					]
+				: select(m, s.camera.spec);
 		const rectsAt = (values, th) => {
 			const geom = this._geom(values, th);
 			const panels = placePanels(m, geom);
-			return ids.map((id) => {
-				if (id === 'root') return this._view.rect(th, m, values);
-				const p = panels.get(id) ?? geom.get(id);
-				return p ? rectOf(p) : null;
-			}).filter(Boolean);
+			return ids
+				.map((id) => {
+					if (id === 'root') return this._view.rect(th, m, values);
+					const p = panels.get(id) ?? geom.get(id);
+					return p ? rectOf(p) : null;
+				})
+				.filter(Boolean);
 		};
 		const width = this._stage.clientWidth || 16;
 		const height = this._stage.clientHeight || 9;
@@ -369,7 +385,9 @@ class DeckZoomStory extends DeckElement {
 		// grew, the seesaw tipped): then it widens just enough, like the
 		// word-association slide's "only as much as the next word forces".
 		const now = rectsAt(s.values, this._view.tilt(m, s.values));
-		return now.every((r) => inside(r, view, width / height)) ? view : fitView([...held, ...now], opts);
+		return now.every((r) => inside(r, view, width / height))
+			? view
+			: fitView([...held, ...now], opts);
 	}
 
 	/** Node centre-rects for these values: a view's own place(), or the fixed
@@ -413,7 +431,10 @@ class DeckZoomStory extends DeckElement {
 	_tiltTo(target, dur) {
 		this._tilt?.stop();
 		const from = this._theta;
-		if (!dur || from === target) { this._placeLinks(target); return; }
+		if (!dur || from === target) {
+			this._placeLinks(target);
+			return;
+		}
 		const ease = d3.easeCubicInOut;
 		this._tilt = d3.timer((elapsed) => {
 			const t = Math.min(1, elapsed / dur);
@@ -480,9 +501,13 @@ function setXY(node, kx, ky, p) {
 /** Is a world rect within a view [cx, cy, w] on a stage of this aspect? */
 function inside(r, [cx, cy, w], aspect) {
 	const h = w / aspect;
-	const e = 1;   // tolerance, world units
-	return r.x >= cx - w / 2 - e && r.x + r.w <= cx + w / 2 + e
-		&& r.y >= cy - h / 2 - e && r.y + r.h <= cy + h / 2 + e;
+	const e = 1; // tolerance, world units
+	return (
+		r.x >= cx - w / 2 - e &&
+		r.x + r.w <= cx + w / 2 + e &&
+		r.y >= cy - h / 2 - e &&
+		r.y + r.h <= cy + h / 2 + e
+	);
 }
 
 function clamp(v, lo, hi) {
@@ -490,8 +515,14 @@ function clamp(v, lo, hi) {
 }
 
 function formatter({ prefix = '', suffix = '', decimals = 0, locale } = {}) {
-	const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
-	return (v) => (v == null || !Number.isFinite(v) ? '' : `${v < 0 ? '−' : ''}${prefix}${nf.format(Math.abs(v))}${suffix}`);
+	const nf = new Intl.NumberFormat(locale, {
+		maximumFractionDigits: decimals,
+		minimumFractionDigits: 0,
+	});
+	return (v) =>
+		v == null || !Number.isFinite(v)
+			? ''
+			: `${v < 0 ? '−' : ''}${prefix}${nf.format(Math.abs(v))}${suffix}`;
 }
 
 customElements.define(DeckZoomStory.tag, DeckZoomStory);

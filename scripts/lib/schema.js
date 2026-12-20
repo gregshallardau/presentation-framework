@@ -221,7 +221,11 @@ function checkFields(fields, value, where, text, issues) {
  */
 export function validateConfig(
 	values,
-	{ revealOptions = new Set(), themes, text } = /** @type {{ revealOptions?: Set<string>, themes?: Set<string>, text?: string }} */ ({})
+	{
+		revealOptions = new Set(),
+		themes,
+		text,
+	} = /** @type {{ revealOptions?: Set<string>, themes?: Set<string>, text?: string }} */ ({})
 ) {
 	const issues = [];
 	if (values === null || typeof values !== 'object' || Array.isArray(values)) {

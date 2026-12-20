@@ -1,8 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	viewToRect, specFromRegion, specFromView, labelOf, idBase, uniqueId, cueFragment,
-	addHtmlCue, addMdCue, findMdCueLine, setMdCue, removeHtmlCueFragment,
+	viewToRect,
+	specFromRegion,
+	specFromView,
+	labelOf,
+	idBase,
+	uniqueId,
+	cueFragment,
+	addHtmlCue,
+	addMdCue,
+	findMdCueLine,
+	setMdCue,
+	removeHtmlCueFragment,
 } from '../static/camera-edit.js';
 import { parseTarget } from '../../src/lib/camera-targets.js';
 
@@ -99,7 +109,10 @@ test('addHtmlCue: a nested section (a vertical stack) gets it inside its own tag
 </section>
 `;
 	const out = addHtmlCue(src, src.indexOf('<section id="two"'), '10% 10% 2x');
-	assert.match(out, /<p>B<\/p>\n\t\t<span class="fragment" data-camera="10% 10% 2x"><\/span>\n\t<\/section>/);
+	assert.match(
+		out,
+		/<p>B<\/p>\n\t\t<span class="fragment" data-camera="10% 10% 2x"><\/span>\n\t<\/section>/
+	);
 	assert.ok(out.indexOf('data-camera') > out.indexOf('id="two"'));
 });
 

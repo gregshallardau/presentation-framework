@@ -73,7 +73,10 @@ function gapBeside(slides, anchorSlug, side) {
 	const fresh = renamed(slides, renames);
 	const freshAnchor = findBySlug(fresh, anchorSlug);
 	const n2 = neighbours(fresh, freshAnchor.major);
-	gap = side === 'after' ? pickGapMajor(freshAnchor.major, n2.upper) : pickGapMajor(n2.lower, freshAnchor.major);
+	gap =
+		side === 'after'
+			? pickGapMajor(freshAnchor.major, n2.upper)
+			: pickGapMajor(n2.lower, freshAnchor.major);
 	return { major: gap, renames, slides: fresh };
 }
 
@@ -85,7 +88,8 @@ function stackSlot(slides, major) {
 	if (!siblings.length) fail(`--vertical-of ${major}: no slide with major ${major} exists yet`);
 	const renames = [];
 	const bareMajor = siblings.find((s) => s.minor == null);
-	if (bareMajor) renames.push({ from: bareMajor.file, to: formatSlideFilename({ ...bareMajor, minor: 1 }) });
+	if (bareMajor)
+		renames.push({ from: bareMajor.file, to: formatSlideFilename({ ...bareMajor, minor: 1 }) });
 	const usedMinors = siblings.filter((s) => s.minor != null).map((s) => s.minor);
 	return { major, minor: usedMinors.length ? Math.max(...usedMinors) + 1 : 2, renames };
 }
@@ -108,8 +112,13 @@ export function stubBody(format, title, slug) {
 export function planInsert(slides, request) {
 	const { title, slug: rawSlug, format = 'md', ...where } = request;
 	if (!title) fail('--title "..." is required');
-	const modeFlags = ['after', 'before', 'position', 'verticalOf'].filter((k) => where[k] != null).length + (where.end ? 1 : 0);
-	if (modeFlags !== 1) fail('pass exactly one of --after <slug> / --before <slug> / --position <N> / --vertical-of <N> / --end');
+	const modeFlags =
+		['after', 'before', 'position', 'verticalOf'].filter((k) => where[k] != null).length +
+		(where.end ? 1 : 0);
+	if (modeFlags !== 1)
+		fail(
+			'pass exactly one of --after <slug> / --before <slug> / --position <N> / --vertical-of <N> / --end'
+		);
 	if (!['md', 'html'].includes(format)) fail('--format must be "md" or "html"');
 
 	const slug = rawSlug ? kebabCase(rawSlug) : kebabCase(title);
@@ -128,22 +137,34 @@ export function planInsert(slides, request) {
 		targetMajor = pickGapMajor(majors.length ? majors[majors.length - 1] : null, null);
 	} else if (where.position != null) {
 		targetMajor = Number(where.position);
-		if (!Number.isInteger(targetMajor) || targetMajor < 0) fail('--position must be a non-negative integer');
+		if (!Number.isInteger(targetMajor) || targetMajor < 0)
+			fail('--position must be a non-negative integer');
 		if (slides.some((s) => s.major === targetMajor)) {
-			fail(`major ${targetMajor} is already used - pick a free number (see slides/README.md's gap rule), or use --after/--before to have it computed`);
+			fail(
+				`major ${targetMajor} is already used - pick a free number (see slides/README.md's gap rule), or use --after/--before to have it computed`
+			);
 		}
 	} else if (where.verticalOf != null) {
 		const slot = stackSlot(slides, Number(where.verticalOf));
 		({ major: targetMajor, minor: targetMinor, renames } = slot);
 		promoted = renames.length > 0;
 	} else {
-		const gap = gapBeside(slides, where.after ?? where.before, where.after != null ? 'after' : 'before');
+		const gap = gapBeside(
+			slides,
+			where.after ?? where.before,
+			where.after != null ? 'after' : 'before'
+		);
 		targetMajor = gap.major;
 		renames = gap.renames;
 		rebalanced = renames.length > 0 || gap.slides !== slides;
 	}
 
-	const newFile = formatSlideFilename({ major: targetMajor, minor: targetMinor, slug, ext: format });
+	const newFile = formatSlideFilename({
+		major: targetMajor,
+		minor: targetMinor,
+		slug,
+		ext: format,
+	});
 	return { renames, newFile, body: stubBody(format, title, slug), slug, rebalanced, promoted };
 }
 
@@ -156,7 +177,9 @@ export function planInsert(slides, request) {
  * (it may contain chains such as a -> b while b -> c).
  */
 export function planMove(slides, files, where) {
-	const moving = files.map((f) => slides.find((s) => s.file === f) || fail(`no slide file "${f}" in slides/`));
+	const moving = files.map(
+		(f) => slides.find((s) => s.file === f) || fail(`no slide file "${f}" in slides/`)
+	);
 	const others = slides.filter((s) => !files.includes(s.file));
 	const keepMinors = moving.length > 1;
 	let renames = [];
@@ -173,7 +196,11 @@ export function planMove(slides, files, where) {
 			const majors = majorsSorted(others);
 			major = pickGapMajor(majors.length ? majors[majors.length - 1] : null, null);
 		} else {
-			const gap = gapBeside(others, where.after ?? where.before, where.after != null ? 'after' : 'before');
+			const gap = gapBeside(
+				others,
+				where.after ?? where.before,
+				where.after != null ? 'after' : 'before'
+			);
 			({ major, renames } = gap);
 		}
 		targets = moving.map((s) => ({ ...s, major, minor: keepMinors ? s.minor : null }));
@@ -210,5 +237,7 @@ function collapse(renames) {
 		const origin = [...final.entries()].find(([, v]) => v === from)?.[0] ?? from;
 		final.set(origin, to);
 	}
-	return [...final.entries()].filter(([from, to]) => from !== to).map(([from, to]) => ({ from, to }));
+	return [...final.entries()]
+		.filter(([from, to]) => from !== to)
+		.map(([from, to]) => ({ from, to }));
 }

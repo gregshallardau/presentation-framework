@@ -10,7 +10,13 @@ import { checkDeckName, deckPaths, listDecks } from './deck-dir.js';
 
 const root = mkdtempSync(join(tmpdir(), 'deck-dir-'));
 after(() => rmSync(root, { recursive: true, force: true }));
-for (const dir of ['slides', 'decks/sales/slides', 'decks/plain/slides', 'decks/Bad Name/slides', 'decks/empty'])
+for (const dir of [
+	'slides',
+	'decks/sales/slides',
+	'decks/plain/slides',
+	'decks/Bad Name/slides',
+	'decks/empty',
+])
 	mkdirSync(join(root, dir), { recursive: true });
 writeFileSync(join(root, 'decks/sales/deck.css'), '');
 writeFileSync(join(root, 'decks/sales/deck.config.js'), 'export default {};');
@@ -20,14 +26,22 @@ writeFileSync(join(root, 'decks/sales/slides/000-pitch.md'), '## Sales pitch\n')
 describe('deckPaths', () => {
 	it('the default deck is the repo root', () => {
 		const p = deckPaths(root, '');
-		assert.deepEqual(p.rel, { dir: '.', slides: 'slides', config: 'deck.config.js', css: 'deck.css' });
+		assert.deepEqual(p.rel, {
+			dir: '.',
+			slides: 'slides',
+			config: 'deck.config.js',
+			css: 'deck.css',
+		});
 		assert.equal(p.outDir, 'deck-dist');
 		assert.equal(p.baselines, 'visual-baselines');
 		assert.equal(p.pdf, 'deck.pdf');
 	});
 	it("a named deck uses its own config and css when it has them, else the root's", () => {
 		assert.deepEqual(deckPaths(root, 'sales').rel, {
-			dir: 'decks/sales', slides: 'decks/sales/slides', config: 'decks/sales/deck.config.js', css: 'decks/sales/deck.css',
+			dir: 'decks/sales',
+			slides: 'decks/sales/slides',
+			config: 'decks/sales/deck.config.js',
+			css: 'decks/sales/deck.css',
 		});
 		const plain = deckPaths(root, 'plain');
 		assert.equal(plain.rel.config, 'deck.config.js');

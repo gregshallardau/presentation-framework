@@ -511,8 +511,10 @@ try {
 		const model = () =>
 			page.evaluate(
 				() =>
-					monaco.editor.getModels().find((m) => m.uri.path.endsWith('090-camera.html'))?.getValue() ||
-					''
+					monaco.editor
+						.getModels()
+						.find((m) => m.uri.path.endsWith('090-camera.html'))
+						?.getValue() || ''
 			);
 		const inFrame = (selector, ax, ay) =>
 			page.evaluate(
@@ -579,7 +581,8 @@ try {
 		await page.click('.tl-camera >> text=Camera step');
 		// the new step starts from the framing on screen, to be tweaked
 		await until(
-			async () => /<span class="fragment" data-camera="[\d.]+% [\d.]+% [\d.]+x"><\/span>/.test(await model()),
+			async () =>
+				/<span class="fragment" data-camera="[\d.]+% [\d.]+% [\d.]+x"><\/span>/.test(await model()),
 			'cue step'
 		);
 		await until(() => frameEval(`w.Reveal.getIndices().f === 1`), 'on the new step');

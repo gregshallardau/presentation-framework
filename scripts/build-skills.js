@@ -178,13 +178,27 @@ export function collect() {
 					.map((i) => lines[i])
 					.join('\n')
 					.replace(/^\n+|\n+$/g, '') + '\n';
-			refs.push({ skill, name, source: 'docs/handbook.md', lines: idx, text, path: join(SKILLS_DIR, skill, 'references', name) });
+			refs.push({
+				skill,
+				name,
+				source: 'docs/handbook.md',
+				lines: idx,
+				text,
+				path: join(SKILLS_DIR, skill, 'references', name),
+			});
 		}
 	}
 	for (const [skill, files] of Object.entries(WHOLE_FILES)) {
 		for (const [name, source] of Object.entries(files)) {
 			const text = readFileSync(join(ROOT, source), 'utf8').replace(/^\n+|\n+$/g, '') + '\n';
-			refs.push({ skill, name, source, lines: [], text, path: join(SKILLS_DIR, skill, 'references', name) });
+			refs.push({
+				skill,
+				name,
+				source,
+				lines: [],
+				text,
+				path: join(SKILLS_DIR, skill, 'references', name),
+			});
 		}
 	}
 	return refs;
@@ -340,7 +354,8 @@ export function install(target, { copy = false } = {}) {
 		if (lstatExists(dest)) rmSync(dest, { recursive: true, force: true });
 		if (copy) cpSync(join(SKILLS_DIR, skill), dest, { recursive: true, dereference: true });
 		// A junction needs no Developer Mode or admin rights on Windows.
-		else symlinkSync(join(SKILLS_DIR, skill), dest, process.platform === 'win32' ? 'junction' : 'dir');
+		else
+			symlinkSync(join(SKILLS_DIR, skill), dest, process.platform === 'win32' ? 'junction' : 'dir');
 		console.log(`${copy ? 'copied' : 'linked'} ${dest}`);
 	}
 	return 0;

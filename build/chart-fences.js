@@ -15,14 +15,16 @@ import { parseOptions } from './mermaid-fences.js';
 
 const FENCE = /^```(?:chart|vega-lite|vega)([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
 
-const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeAttr = (s) =>
+	s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function transformChartFences(text, warn = (m) => console.warn(m)) {
 	return text.replace(FENCE, (whole, info, src) => {
 		let spec;
 		try {
 			spec = YAML.parse(src);
-			if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('a chart spec must be a mapping');
+			if (!spec || typeof spec !== 'object' || Array.isArray(spec))
+				throw new Error('a chart spec must be a mapping');
 		} catch (e) {
 			warn(`[chart] a \`\`\`chart block was left as code: ${e.message.split('\n')[0]}`);
 			return whole;

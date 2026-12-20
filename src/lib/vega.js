@@ -13,8 +13,26 @@
 // (a quiet secondary colour such as charcoal makes a poor second series).
 // Validated categorical slots, fixed order (shared with md-doc-pipeline's
 // mermaid.py `_CATEGORICAL` / `_CATEGORICAL_DARK`).
-const CATEGORICAL = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
-const CATEGORICAL_DARK = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
+const CATEGORICAL = [
+	'#2a78d6',
+	'#eb6834',
+	'#1baf7a',
+	'#eda100',
+	'#e87ba4',
+	'#008300',
+	'#6250d6',
+	'#e34948',
+];
+const CATEGORICAL_DARK = [
+	'#3987e5',
+	'#d95926',
+	'#199e70',
+	'#c98500',
+	'#d55181',
+	'#008300',
+	'#9085e9',
+	'#e66767',
+];
 
 function rgb(hex) {
 	let h = hex.trim().replace('#', '');
@@ -24,7 +42,8 @@ function rgb(hex) {
 }
 
 function distance(a, b) {
-	const ra = rgb(a), rb = rgb(b);
+	const ra = rgb(a),
+		rb = rgb(b);
 	return Math.hypot(ra[0] - rb[0], ra[1] - rb[1], ra[2] - rb[2]);
 }
 
@@ -82,8 +101,18 @@ export function readTokens(el, scale = 1) {
 
 /** `a` mixed toward `b` by `f` (0 = a, 1 = b), as #rrggbb. */
 function mix(a, b, f) {
-	const ra = rgb(a), rb = rgb(b);
-	return '#' + ra.map((v, i) => Math.round(v + (rb[i] - v) * f).toString(16).padStart(2, '0')).join('');
+	const ra = rgb(a),
+		rb = rgb(b);
+	return (
+		'#' +
+		ra
+			.map((v, i) =>
+				Math.round(v + (rb[i] - v) * f)
+					.toString(16)
+					.padStart(2, '0')
+			)
+			.join('')
+	);
 }
 
 function rgbLuminance(hex) {
@@ -157,7 +186,11 @@ export function prepareSpec(spec) {
 
 /** True when the spec carries its own layout (a full Vega spec, a compound spec, or a numeric size). */
 export function isFixedLayout(spec) {
-	return isVega(spec) || COMPOUND_KEYS.some((k) => k in spec) || (typeof spec.width === 'number' && typeof spec.height === 'number');
+	return (
+		isVega(spec) ||
+		COMPOUND_KEYS.some((k) => k in spec) ||
+		(typeof spec.width === 'number' && typeof spec.height === 'number')
+	);
 }
 
 /** A full Vega spec with no size gets a document-column default (mirrors md-doc's charts.prepare_spec). */
@@ -196,7 +229,10 @@ export async function resolveBuiltinData(spec) {
 	if (!names.size) return spec;
 	const data = {};
 	for (const name of names) {
-		if (!BUILTIN_DATA[name]) throw new Error(`Unknown built-in dataset “${name}” (available: ${Object.keys(BUILTIN_DATA).join(', ')})`);
+		if (!BUILTIN_DATA[name])
+			throw new Error(
+				`Unknown built-in dataset “${name}” (available: ${Object.keys(BUILTIN_DATA).join(', ')})`
+			);
 		data[name] = (await BUILTIN_DATA[name]()).default;
 	}
 	const swap = (n) => {

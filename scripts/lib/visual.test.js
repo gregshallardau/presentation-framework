@@ -1,6 +1,14 @@
 // `deck visual`'s comparison (scripts/lib/visual.js), on tiny synthetic PNGs.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
+	mkdirSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +29,8 @@ function project(baselines = {}) {
 	const dir = mkdtempSync(join(tmpdir(), 'deck-visual-'));
 	dirs.push(dir);
 	if (Object.keys(baselines).length) mkdirSync(join(dir, BASELINE_DIR));
-	for (const [name, buf] of Object.entries(baselines)) writeFileSync(join(dir, BASELINE_DIR, name), buf);
+	for (const [name, buf] of Object.entries(baselines))
+		writeFileSync(join(dir, BASELINE_DIR, name), buf);
 	return dir;
 }
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -42,25 +51,39 @@ describe('comparePng', () => {
 		assert.ok(Buffer.isBuffer(r.diff));
 	});
 	it('reports a size change instead of comparing', () => {
-		assert.deepEqual(comparePng(png(10, 10), png(10, 12)), { sizeMismatch: true, expected: '10x10', actual: '10x12' });
+		assert.deepEqual(comparePng(png(10, 10), png(10, 12)), {
+			sizeMismatch: true,
+			expected: '10x10',
+			actual: '10x12',
+		});
 	});
 });
 
 describe('compareShots', () => {
 	it('passes identical shots and fails ones past the tolerance, keeping actual + diff images', () => {
 		const dir = project({ 'a.png': png(10, 10), 'b.png': png(10, 10) });
-		const r = compareShots(dir, [
-			{ name: 'a.png', png: png(10, 10) },
-			{ name: 'b.png', png: png(10, 10, 3) },
-		], { tolerance: 1 });
+		const r = compareShots(
+			dir,
+			[
+				{ name: 'a.png', png: png(10, 10) },
+				{ name: 'b.png', png: png(10, 10, 3) },
+			],
+			{ tolerance: 1 }
+		);
 		assert.equal(r.compared, 2);
-		assert.deepEqual(r.failures.map((f) => f.name), ['b.png']);
+		assert.deepEqual(
+			r.failures.map((f) => f.name),
+			['b.png']
+		);
 		assert.match(r.failures[0].message, /3\.00% of pixels differ/);
 		assert.deepEqual(readdirSync(join(dir, OUTPUT_DIR)).sort(), ['b.actual.png', 'b.diff.png']);
 	});
 	it('allows differences within the tolerance', () => {
 		const dir = project({ 'a.png': png(10, 10) });
-		assert.equal(compareShots(dir, [{ name: 'a.png', png: png(10, 10, 3) }], { tolerance: 5 }).failures.length, 0);
+		assert.equal(
+			compareShots(dir, [{ name: 'a.png', png: png(10, 10, 3) }], { tolerance: 5 }).failures.length,
+			0
+		);
 	});
 	it('fails a missing baseline and a stale one', () => {
 		const dir = project({ 'gone.png': png(4, 4) });
@@ -68,16 +91,35 @@ describe('compareShots', () => {
 		assert.deepEqual(r.failures.map((f) => f.name).sort(), ['gone.png', 'new.png']);
 	});
 	it('--update writes changed and new baselines, keeps unchanged ones, and removes stale ones', () => {
-		const dir = project({ 'same.png': png(10, 10), 'changed.png': png(10, 10), 'gone.png': png(10, 10) });
-		const r = compareShots(dir, [
-			{ name: 'same.png', png: png(10, 10) },
-			{ name: 'changed.png', png: png(10, 10, 20) },
-			{ name: 'new.png', png: png(10, 10) },
-		], { update: true });
+		const dir = project({
+			'same.png': png(10, 10),
+			'changed.png': png(10, 10),
+			'gone.png': png(10, 10),
+		});
+		const r = compareShots(
+			dir,
+			[
+				{ name: 'same.png', png: png(10, 10) },
+				{ name: 'changed.png', png: png(10, 10, 20) },
+				{ name: 'new.png', png: png(10, 10) },
+			],
+			{ update: true }
+		);
 		assert.equal(r.updated, 2);
 		assert.equal(r.removed, 1);
-		assert.deepEqual(readdirSync(join(dir, BASELINE_DIR)).sort(), ['changed.png', 'new.png', 'same.png']);
-		assert.equal(compareShots(dir, [{ name: 'changed.png', png: png(10, 10, 20) }, { name: 'new.png', png: png(10, 10) }, { name: 'same.png', png: png(10, 10) }]).failures.length, 0);
+		assert.deepEqual(readdirSync(join(dir, BASELINE_DIR)).sort(), [
+			'changed.png',
+			'new.png',
+			'same.png',
+		]);
+		assert.equal(
+			compareShots(dir, [
+				{ name: 'changed.png', png: png(10, 10, 20) },
+				{ name: 'new.png', png: png(10, 10) },
+				{ name: 'same.png', png: png(10, 10) },
+			]).failures.length,
+			0
+		);
 		assert.ok(!existsSync(join(dir, OUTPUT_DIR)));
 	});
 });
@@ -85,9 +127,18 @@ describe('compareShots', () => {
 describe('the pinned screenshot environment', () => {
 	it("CI's visual job runs in the Playwright image that matches the playwright-core pin", () => {
 		const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-		const pin = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).devDependencies['playwright-core'];
-		assert.match(pin, /^\d+\.\d+\.\d+$/, 'playwright-core must be pinned to an exact version (the baselines depend on its browser build)');
+		const pin = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).devDependencies[
+			'playwright-core'
+		];
+		assert.match(
+			pin,
+			/^\d+\.\d+\.\d+$/,
+			'playwright-core must be pinned to an exact version (the baselines depend on its browser build)'
+		);
 		const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
-		assert.match(ci, new RegExp(`container: mcr\\.microsoft\\.com/playwright:v${pin.replaceAll('.', '\\.')}-noble`));
+		assert.match(
+			ci,
+			new RegExp(`container: mcr\\.microsoft\\.com/playwright:v${pin.replaceAll('.', '\\.')}-noble`)
+		);
 	});
 });

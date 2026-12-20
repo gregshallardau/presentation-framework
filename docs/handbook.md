@@ -1357,7 +1357,8 @@ deck's own files when it has them. Deck studio (`deck edit`) works on the root d
 
 Runs the node test suites in turn: `build/` (the slide assembler and fences), `src/lib/` (the
 camera), `scripts/lib/` (the schema and this command) and `editor/tests/` (deck studio), then
-type-checks the framework's JavaScript (`npm run typecheck`, below). With
+type-checks the framework's JavaScript (`npm run typecheck`, below) and checks every file is in
+Prettier's style (`npm run format` rewrites the ones that are not). With
 `--browser` it also drives deck studio in Chromium (`editor/tests/browser/smoke.mjs`), which
 needs a Chromium for `playwright-core`: set `CHROMIUM_PATH`, or run
 `npx playwright-core install chromium` once. `deck doctor` reports whether one is found.
@@ -1502,6 +1503,7 @@ rebuild the vendored Reveal or run one suite on its own.
 | `npm run lint` | `deck lint` |
 | `npm test` | `deck test` |
 | `npm run typecheck` | the type check of `deck test` alone (`tsconfig.checkjs.json`) |
+| `npm run format` | rewrites files in Prettier's style; `deck test` fails on any it would change (`.prettierignore` lists what it leaves alone) |
 | `npm run lint:slides` | the slide check of `deck lint` alone |
 | `npm run check:vocab` | the shared-vocabulary check of `deck lint` alone |
 | `npm run make:slide` | `deck new slide` |

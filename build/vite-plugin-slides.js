@@ -126,7 +126,9 @@ export default function slidesPlugin({ overlay, reload: reloadMode = 'full' } = 
 				}
 				const id = overlay && previewId(ctx?.originalUrl);
 				const buffers = id ? overlay.get(id) : null;
-				return html.replace(MARKER, () => (buffers ? assemble(root, overlayReader(overlay, buffers)) : assemble(root)));
+				return html.replace(MARKER, () =>
+					buffers ? assemble(root, overlayReader(overlay, buffers)) : assemble(root)
+				);
 			},
 		},
 		configureServer(server) {
@@ -135,7 +137,9 @@ export default function slidesPlugin({ overlay, reload: reloadMode = 'full' } = 
 			const reload = (file) => {
 				if (file.startsWith(dir) && SLIDE_RE.test(file)) {
 					server.ws.send(
-						reloadMode === 'event' ? { type: 'custom', event: 'deck:slides-changed' } : { type: 'full-reload' }
+						reloadMode === 'event'
+							? { type: 'custom', event: 'deck:slides-changed' }
+							: { type: 'full-reload' }
 					);
 				}
 			};

@@ -5,17 +5,17 @@
  *
  * Component CSS is NOT imported here - it ships inside each Custom Element's Shadow DOM.
  */
-@import './layers.css';
-@import './vendor/reveal-base.scss';
-@import './vars/primitives.css';
-@import './vars/semantic.css';
-@import './theme/deck.css';
-@import './theme/camera.css';
+@import "./layers.css";
+@import "./vendor/reveal-base.scss";
+@import "./vars/primitives.css";
+@import "./vars/semantic.css";
+@import "./theme/deck.css";
+@import "./theme/camera.css";
 
 /* Deck-level look. Root-level file (the one a deck author edits); @layer deck,
    which the order in layers.css pins as the second-highest layer. */
-@import '/deck.css';
+@import "/deck.css";
 
 /* Framework-owned overrides that must beat a deck-author utility; @layer fx,
    pinned above `deck` in layers.css. Imported last. */
-@import './theme/fragments.css';
+@import "./theme/fragments.css";

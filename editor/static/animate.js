@@ -479,7 +479,9 @@ export function createAnimator(host) {
 		const attrs = (await slideAttrs().catch(() => null)) || {};
 		// A chart in the slide: reopen the chart wizard on its block.
 		const chart = element?.closest?.('deck-chart-vega');
-		const chartItems = chart ? [{ label: 'Edit chart…', run: () => host.editChart(chart) }, { separator: true }] : [];
+		const chartItems = chart
+			? [{ label: 'Edit chart…', run: () => host.editChart(chart) }, { separator: true }]
+			: [];
 		const items = chart
 			? [...chartItems, { label: 'Slide', items: slideItems(slide, attrs) }]
 			: element

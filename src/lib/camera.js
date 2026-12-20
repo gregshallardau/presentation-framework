@@ -61,14 +61,22 @@ export function makeCamera(apply, stageSize) {
 	return {
 		view: () => current,
 		/** Jump straight to a view. */
-		zoomTo(view) { stop(); set(view); },
+		zoomTo(view) {
+			stop();
+			set(view);
+		},
 		/** Re-apply the current view (after a stage resize). */
-		refresh() { set(current); },
+		refresh() {
+			set(current);
+		},
 		stop,
 		/** Tween to a view along the interpolateZoom path. */
 		easeTo(target, { duration = 0, ease = d3.easeCubicInOut } = {}) {
 			stop();
-			if (duration <= 0) { set(target); return; }
+			if (duration <= 0) {
+				set(target);
+				return;
+			}
 			const i = d3.interpolateZoom(current, target);
 			timer = d3.timer((elapsed) => {
 				const t = Math.min(1, elapsed / duration);

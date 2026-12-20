@@ -78,7 +78,8 @@ export function magnify([cx, cy, w], zoom) {
  */
 export function clampView([cx, cy, w], width, height) {
 	const h = (w * height) / width;
-	const fit = (c, size, max) => (size >= max ? max / 2 : Math.min(Math.max(c, size / 2), max - size / 2));
+	const fit = (c, size, max) =>
+		size >= max ? max / 2 : Math.min(Math.max(c, size / 2), max - size / 2);
 	return [fit(cx, w, width), fit(cy, h, height), w];
 }
 
@@ -110,9 +111,16 @@ export function sameView(a, b) {
 
 // Reveal's own CSS: these fragment effects are on screen before their step.
 const ALWAYS_SHOWN = [
-	'grow', 'shrink', 'semi-fade-out', 'strike',
-	'highlight-red', 'highlight-green', 'highlight-blue',
-	'highlight-current-red', 'highlight-current-green', 'highlight-current-blue',
+	'grow',
+	'shrink',
+	'semi-fade-out',
+	'strike',
+	'highlight-red',
+	'highlight-green',
+	'highlight-blue',
+	'highlight-current-red',
+	'highlight-current-green',
+	'highlight-current-blue',
 ];
 
 /**

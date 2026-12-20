@@ -10,7 +10,10 @@
 
 /** Runs fn once window.Reveal exists (main.js sets it before deck.initialize() resolves). */
 export function whenReveal(fn) {
-	if (window.Reveal) { fn(window.Reveal); return () => {}; }
+	if (window.Reveal) {
+		fn(window.Reveal);
+		return () => {};
+	}
 	const t = setInterval(() => {
 		if (window.Reveal) {
 			clearInterval(t);
@@ -38,7 +41,8 @@ export function watchSection(el, onChange) {
 		const current = () => section.contains(Reveal.getCurrentSlide?.());
 		const frag = (e) => {
 			const fs = e.fragments || [e.fragment];
-			if (fs.some((f) => f && section.contains(f))) onChange({ animate: current(), current: current() });
+			if (fs.some((f) => f && section.contains(f)))
+				onChange({ animate: current(), current: current() });
 		};
 		const slide = () => onChange({ animate: false, current: current() });
 
@@ -55,5 +59,8 @@ export function watchSection(el, onChange) {
 		if (Reveal.isReady?.()) slide();
 	});
 
-	return () => { stopPolling(); off(); };
+	return () => {
+		stopPolling();
+		off();
+	};
 }

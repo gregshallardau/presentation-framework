@@ -6,7 +6,9 @@ import { DeckElement } from '@/components/deck-element.js';
 import { SHARED_STYLES } from '@/components/shared-styles.js';
 import { d3, readPalette, roundedRectPath, pxToViewBoxUnits } from '@/lib/d3.js';
 
-const W = 800, H = 400, M = { top: 16, right: 16, bottom: 32, left: 40 };
+const W = 800,
+	H = 400,
+	M = { top: 16, right: 16, bottom: 32, left: 40 };
 const SERIES_VARS = ['--primary', '--secondary', '--success', '--warning', '--danger'];
 
 const SAMPLE = [
@@ -47,7 +49,11 @@ class DeckChartBarGrouped extends DeckElement {
 
 	get keys() {
 		const attr = this.getAttribute('keys');
-		if (attr) return attr.split(',').map((k) => k.trim()).filter(Boolean);
+		if (attr)
+			return attr
+				.split(',')
+				.map((k) => k.trim())
+				.filter(Boolean);
 		const data = this.data;
 		return data.length ? Object.keys(data[0]).filter((k) => k !== 'label') : [];
 	}
@@ -91,7 +97,8 @@ class DeckChartBarGrouped extends DeckElement {
 		});
 		this._root.append(legend);
 
-		const svg = d3.select(this._root)
+		const svg = d3
+			.select(this._root)
 			.append('svg')
 			.attr('viewBox', `0 0 ${W} ${H}`)
 			.attr('role', 'img')
@@ -105,23 +112,40 @@ class DeckChartBarGrouped extends DeckElement {
 		const rPx = this.cssVarPx('--radius-control');
 		const r = pxToViewBoxUnits(rPx, svg.node(), W);
 
-		const iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+		const iw = W - M.left - M.right,
+			ih = H - M.top - M.bottom;
 		const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
 
-		const x0 = d3.scaleBand().domain(data.map((d) => d.label)).range([0, iw]).padding(0.2);
+		const x0 = d3
+			.scaleBand()
+			.domain(data.map((d) => d.label))
+			.range([0, iw])
+			.padding(0.2);
 		const x1 = d3.scaleBand().domain(keys).range([0, x0.bandwidth()]).padding(0.1);
-		const y = d3.scaleLinear()
+		const y = d3
+			.scaleLinear()
 			.domain([0, d3.max(data, (d) => d3.max(keys, (k) => d[k] || 0))])
-			.nice().range([ih, 0]);
+			.nice()
+			.range([ih, 0]);
 
-		g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x0));
+		g.append('g')
+			.attr('class', 'axis')
+			.attr('transform', `translate(0,${ih})`)
+			.call(d3.axisBottom(x0));
 		g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5));
 
-		const groups = g.selectAll('g.group').data(data).join('g')
+		const groups = g
+			.selectAll('g.group')
+			.data(data)
+			.join('g')
 			.attr('class', 'group')
 			.attr('transform', (d) => `translate(${x0(d.label)},0)`);
 
-		groups.selectAll('path.bar').data((d) => keys.map((k, i) => ({ key: k, value: d[k] || 0, color: color(i), label: d.label })))
+		groups
+			.selectAll('path.bar')
+			.data((d) =>
+				keys.map((k, i) => ({ key: k, value: d[k] || 0, color: color(i), label: d.label }))
+			)
 			.join('path')
 			.attr('class', 'bar')
 			.attr('d', (d) => roundedRectPath(x1(d.key), y(d.value), x1.bandwidth(), ih - y(d.value), r))

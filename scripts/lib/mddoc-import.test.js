@@ -95,16 +95,29 @@ describe('parseDeck', () => {
 	});
 	it('honours slide_split and warns on unknown layouts', () => {
 		const h1 = parseDeck('---\nslide_split: h1\n---\n# A\n\n## stays\n\n# B\n');
-		assert.deepEqual(h1.slides.map((s) => s.title), ['A', 'B']);
-		const marker = parseDeck('---\nslide_split: marker\n---\n## a\n\n## b\n\n<!-- slide -->\n\n## c\n');
+		assert.deepEqual(
+			h1.slides.map((s) => s.title),
+			['A', 'B']
+		);
+		const marker = parseDeck(
+			'---\nslide_split: marker\n---\n## a\n\n## b\n\n<!-- slide -->\n\n## c\n'
+		);
 		assert.equal(marker.slides.length, 2);
 		const bad = parseDeck('<!-- slide: sparkles -->\n\n## X\n');
 		assert.match(bad.warnings[0], /unknown layout "sparkles"/);
 		assert.equal(bad.slides[0].layout, '');
 	});
 	it('makes a title slide from `title` when there is no H1, and resolves {{ variables }}', () => {
-		const { slides: s } = parseDeck('---\ntitle: From meta\nversion: 2\n---\n## Release {{ version }}\n');
-		assert.deepEqual(s.map((x) => [x.kind, x.title]), [['title', 'From meta'], ['content', 'Release 2']]);
+		const { slides: s } = parseDeck(
+			'---\ntitle: From meta\nversion: 2\n---\n## Release {{ version }}\n'
+		);
+		assert.deepEqual(
+			s.map((x) => [x.kind, x.title]),
+			[
+				['title', 'From meta'],
+				['content', 'Release 2'],
+			]
+		);
 	});
 });
 
@@ -119,28 +132,48 @@ describe('renderSlide', () => {
 		assert.match(text[2], /^<!-- \.slide: data-background-color="#1b4f72" -->\n\n# The Numbers\n$/);
 	});
 	it('stat bullets become .box tiles with a .stat number', () => {
-		assert.match(text[3], /<div class="flex-cols">\n<div class="box"><span class="stat">47%<\/span>revenue growth<\/div>/);
+		assert.match(
+			text[3],
+			/<div class="flex-cols">\n<div class="box"><span class="stat">47%<\/span>revenue growth<\/div>/
+		);
 	});
 	it('columns split on <!-- col --> into .flex-cols with Markdown still parsed', () => {
-		assert.match(text[4], /<div class="flex-cols">\n\n<div>\n\n\*\*Shipped\*\*\n\n- Ingestion\n\n<\/div>\n\n<div>\n\n\*\*Watch\*\*/);
+		assert.match(
+			text[4],
+			/<div class="flex-cols">\n\n<div>\n\n\*\*Shipped\*\*\n\n- Ingestion\n\n<\/div>\n\n<div>\n\n\*\*Watch\*\*/
+		);
 		assert.doesNotMatch(text[4], /<!-- col -->/);
 	});
 	it('quote becomes blockquote.quote with a cite', () => {
-		assert.match(text[5], /<blockquote class="quote">\n\nTwo days to twenty minutes\.\n\n<cite>— VP Data, Stormfront<\/cite>/);
+		assert.match(
+			text[5],
+			/<blockquote class="quote">\n\nTwo days to twenty minutes\.\n\n<cite>— VP Data, Stormfront<\/cite>/
+		);
 	});
 	it('image and center layouts are centred; Mermaid fences get a label', () => {
 		assert.match(text[6], /<div class="text-center">\n\n```mermaid label="Pipeline"\n/);
-		assert.match(text[8], /data-background-color="#000000"[\s\S]*<div class="text-center">\n\n\*\*Questions\?\*\*/);
+		assert.match(
+			text[8],
+			/data-background-color="#000000"[\s\S]*<div class="text-center">\n\n\*\*Questions\?\*\*/
+		);
 	});
 });
 
 describe('planImport and images', () => {
 	it('numbers files in steps of 10 from startMajor, with unique slugs from titles or first words', () => {
-		const parsed = parseDeck('# T\n\n## Same\n\n## Same\n\n<!-- slide: quote -->\n\n> Short and sweet quote here today\n');
+		const parsed = parseDeck(
+			'# T\n\n## Same\n\n## Same\n\n<!-- slide: quote -->\n\n> Short and sweet quote here today\n'
+		);
 		const plan = planImport(parsed, { startMajor: 40, takenSlugs: new Set(['same']) });
-		assert.deepEqual(plan.map((p) => p.file), ['040-title.md', '050-same-2.md', '060-same-3.md', '070-short-and-sweet-quote-here.md']);
+		assert.deepEqual(
+			plan.map((p) => p.file),
+			['040-title.md', '050-same-2.md', '060-same-3.md', '070-short-and-sweet-quote-here.md']
+		);
 	});
 	it('finds local images only', () => {
-		assert.deepEqual(localImages('![a](img/x.png) ![b](https://e.com/y.png) <img src="z.svg"> ![c](/abs.png)'), ['img/x.png', 'z.svg']);
+		assert.deepEqual(
+			localImages('![a](img/x.png) ![b](https://e.com/y.png) <img src="z.svg"> ![c](/abs.png)'),
+			['img/x.png', 'z.svg']
+		);
 	});
 });

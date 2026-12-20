@@ -14,7 +14,7 @@ import { readout } from './balance.js';
 
 const COL_W = 230;
 const COL_GAP = 80;
-const MID = 70;          // gap between the two root columns
+const MID = 70; // gap between the two root columns
 const MAX_H = 640;
 const scales = new WeakMap();
 

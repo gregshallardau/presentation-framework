@@ -39,4 +39,6 @@ if (drift.length) {
 	process.exit(1);
 }
 
-console.log(`✓ shared vocabulary in sync (${sharedNames.length} region${sharedNames.length === 1 ? '' : 's'}: ${sharedNames.join(', ')})`);
+console.log(
+	`✓ shared vocabulary in sync (${sharedNames.length} region${sharedNames.length === 1 ? '' : 's'}: ${sharedNames.join(', ')})`
+);

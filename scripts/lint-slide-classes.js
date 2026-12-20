@@ -30,8 +30,12 @@ const { issues, slideFiles, vocab } = await lintSlides(root);
 const { frameworkClasses, components: registeredComponentNames } = vocab;
 
 if (issues.length) {
-	console.error(issues.map(({ file, line, message }) => `✗ ${file}:${line} — ${message}`).join('\n'));
+	console.error(
+		issues.map(({ file, line, message }) => `✗ ${file}:${line} — ${message}`).join('\n')
+	);
 	process.exit(1);
 }
 
-console.log(`✓ ${slideFiles.length} slide file${slideFiles.length === 1 ? '' : 's'} clean (${frameworkClasses.size} known classes, ${registeredComponentNames.size} registered <deck-*> component${registeredComponentNames.size === 1 ? '' : 's'})`);
+console.log(
+	`✓ ${slideFiles.length} slide file${slideFiles.length === 1 ? '' : 's'} clean (${frameworkClasses.size} known classes, ${registeredComponentNames.size} registered <deck-*> component${registeredComponentNames.size === 1 ? '' : 's'})`
+);

@@ -84,7 +84,9 @@ export function addHtmlCue(text, offset, spec) {
 	if (aside) {
 		// above the notes, at the aside's own indent (its siblings')
 		const at = innerStart + aside.index;
-		return text.slice(0, at) + /^[ \t]*/.exec(aside[0])[0] + cueFragment(spec) + '\n' + text.slice(at);
+		return (
+			text.slice(0, at) + /^[ \t]*/.exec(aside[0])[0] + cueFragment(spec) + '\n' + text.slice(at)
+		);
 	}
 	const lineStart = text.lastIndexOf('\n', innerEnd - 1) + 1;
 	const lead = text.slice(lineStart, innerEnd);
@@ -132,7 +134,8 @@ export function setMdCue(text, line, spec) {
 	if (spec === null) {
 		lines.splice(line - 1, 1);
 		// don't leave a doubled blank line where the cue was
-		if (!lines[line - 2]?.trim() && !lines[line - 1]?.trim() && line - 2 >= 0) lines.splice(line - 1, 1);
+		if (!lines[line - 2]?.trim() && !lines[line - 1]?.trim() && line - 2 >= 0)
+			lines.splice(line - 1, 1);
 	} else lines[line - 1] = lines[line - 1].replace(MD_CUE, cueFragment(spec));
 	return lines.join('\n');
 }

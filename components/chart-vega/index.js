@@ -11,7 +11,16 @@
 // deck theme (see src/lib/vega.js).
 import { DeckElement } from '@/components/deck-element.js';
 import { SHARED_STYLES } from '@/components/shared-styles.js';
-import { isFixedLayout, isVega, loadEmbed, prepareFixed, prepareSpec, readTokens, resolveBuiltinData, vegaConfig } from '@/lib/vega.js';
+import {
+	isFixedLayout,
+	isVega,
+	loadEmbed,
+	prepareFixed,
+	prepareSpec,
+	readTokens,
+	resolveBuiltinData,
+	vegaConfig,
+} from '@/lib/vega.js';
 import { nearSlide } from '@/lib/near-slide.js';
 
 const SAMPLE = {
@@ -80,11 +89,16 @@ class DeckChartVega extends DeckElement {
 		this._applyRatio();
 		this._draw();
 
-		this._ro = new ResizeObserver(() => { if (this.view && !this._fixed) this.view.resize().runAsync(); });
+		this._ro = new ResizeObserver(() => {
+			if (this.view && !this._fixed) this.view.resize().runAsync();
+		});
 		this._ro.observe(this);
 		// Re-theme live when [data-theme] / class changes on the root.
 		this._mo = new MutationObserver(() => this._draw());
-		this._mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+		this._mo.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-theme', 'class'],
+		});
 	}
 
 	disconnectedCallback() {
@@ -104,7 +118,8 @@ class DeckChartVega extends DeckElement {
 	/** Scale a fixed-layout chart's SVG to the box (keeping its proportions). */
 	_fitSvg() {
 		const svg = this._chart.querySelector('svg');
-		const w = parseFloat(svg?.getAttribute('width')), h = parseFloat(svg?.getAttribute('height'));
+		const w = parseFloat(svg?.getAttribute('width')),
+			h = parseFloat(svg?.getAttribute('height'));
 		if (!svg || !w || !h) return;
 		svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 		svg.style.width = '100%';
@@ -142,12 +157,16 @@ class DeckChartVega extends DeckElement {
 			// box and its type is scaled up for the 1920px slide.
 			const fixed = (this._fixed = isFixedLayout(resolved));
 			const config = vegaConfig(readTokens(this, fixed ? 1 : SLIDE_SCALE));
-			const result = await embed(this._chart, fixed ? prepareFixed(resolved) : prepareSpec(resolved), {
-				mode: isVega(resolved) ? 'vega' : 'vega-lite',
-				renderer: 'svg',
-				actions: false,
-				config,
-			});
+			const result = await embed(
+				this._chart,
+				fixed ? prepareFixed(resolved) : prepareSpec(resolved),
+				{
+					mode: isVega(resolved) ? 'vega' : 'vega-lite',
+					renderer: 'svg',
+					actions: false,
+					config,
+				}
+			);
 			if (token !== this._token) {
 				result.finalize();
 				return;

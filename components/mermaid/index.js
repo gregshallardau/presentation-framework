@@ -17,8 +17,18 @@ const SLIDE_FONT_PX = 24; // md-doc draws labels at 12px; a 1920px slide is ~2x 
 
 function mix(a, b, f) {
 	const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-	const ra = p(a), rb = p(b);
-	return '#' + ra.map((v, i) => Math.round(v + (rb[i] - v) * f).toString(16).padStart(2, '0')).join('');
+	const ra = p(a),
+		rb = p(b);
+	return (
+		'#' +
+		ra
+			.map((v, i) =>
+				Math.round(v + (rb[i] - v) * f)
+					.toString(16)
+					.padStart(2, '0')
+			)
+			.join('')
+	);
 }
 
 function luminance(hex) {
@@ -30,10 +40,12 @@ let seq = 0;
 let mermaidPromise;
 // ELK (orthogonal edge routing, like md-doc's renderer) is fetched with Mermaid, on first use.
 const loadMermaid = () =>
-	(mermaidPromise ??= Promise.all([import('mermaid'), import('@mermaid-js/layout-elk')]).then(([m, elk]) => {
-		m.default.registerLayoutLoaders(elk.default);
-		return m.default;
-	}));
+	(mermaidPromise ??= Promise.all([import('mermaid'), import('@mermaid-js/layout-elk')]).then(
+		([m, elk]) => {
+			m.default.registerLayoutLoaders(elk.default);
+			return m.default;
+		}
+	));
 
 class DeckMermaid extends HTMLElement {
 	static tag = 'deck-mermaid';
@@ -47,7 +59,10 @@ class DeckMermaid extends HTMLElement {
 		}
 		this._draw();
 		this._mo ??= new MutationObserver(() => this._draw());
-		this._mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+		this._mo.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-theme'],
+		});
 	}
 
 	disconnectedCallback() {
@@ -65,16 +80,26 @@ class DeckMermaid extends HTMLElement {
 		// reads the same in a document and on a slide.
 		const c = t.dark
 			? {
-					nodeFill: mix(t.primary, bg, 0.78), nodeStroke: mix(t.primary, bg, 0.25),
-					diamondFill: mix(t.secondary, bg, 0.8), diamondStroke: mix(t.secondary, bg, 0.2),
-					panelFill: mix(t.primary, bg, 0.93), panelStroke: mix(t.primary, bg, 0.7),
-					edge: '#7d8590', ink2: '#b1bac4', shadow: 0,
+					nodeFill: mix(t.primary, bg, 0.78),
+					nodeStroke: mix(t.primary, bg, 0.25),
+					diamondFill: mix(t.secondary, bg, 0.8),
+					diamondStroke: mix(t.secondary, bg, 0.2),
+					panelFill: mix(t.primary, bg, 0.93),
+					panelStroke: mix(t.primary, bg, 0.7),
+					edge: '#7d8590',
+					ink2: '#b1bac4',
+					shadow: 0,
 				}
 			: {
-					nodeFill: mix(t.primary, bg, 0.94), nodeStroke: mix(t.primary, bg, 0.55),
-					diamondFill: mix(t.secondary, bg, 0.9), diamondStroke: mix(t.secondary, bg, 0.35),
-					panelFill: mix(t.primary, bg, 0.975), panelStroke: mix(t.primary, bg, 0.82),
-					edge: '#8a939d', ink2: t.ink2, shadow: 0.07,
+					nodeFill: mix(t.primary, bg, 0.94),
+					nodeStroke: mix(t.primary, bg, 0.55),
+					diamondFill: mix(t.secondary, bg, 0.9),
+					diamondStroke: mix(t.secondary, bg, 0.35),
+					panelFill: mix(t.primary, bg, 0.975),
+					panelStroke: mix(t.primary, bg, 0.82),
+					edge: '#8a939d',
+					ink2: t.ink2,
+					shadow: 0.07,
 				};
 		const term = luminance(t.primary) < 0.4 ? '#ffffff' : '#1f2328';
 		const css = `
@@ -107,7 +132,14 @@ class DeckMermaid extends HTMLElement {
 				textColor: t.ink,
 				edgeLabelBackground: bg,
 			},
-			flowchart: { useMaxWidth: false, htmlLabels: true, curve: this.getAttribute('curve') || 'rounded', padding: 16, nodeSpacing: 44, rankSpacing: 64 },
+			flowchart: {
+				useMaxWidth: false,
+				htmlLabels: true,
+				curve: this.getAttribute('curve') || 'rounded',
+				padding: 16,
+				nodeSpacing: 44,
+				rankSpacing: 64,
+			},
 		});
 		let svg;
 		try {
@@ -126,7 +158,11 @@ class DeckMermaid extends HTMLElement {
 		// Never taller than the slide: 72% of its height (room for a heading), or the
 		// space Reveal leaves it under .r-stretch. Wider diagrams scale down to fit.
 		const slideHeight = window.Reveal?.getConfig?.().height;
-		const cap = this.matches('.r-stretch, .stretch') ? '100%' : slideHeight ? `${Math.round(slideHeight * 0.72)}px` : '';
+		const cap = this.matches('.r-stretch, .stretch')
+			? '100%'
+			: slideHeight
+				? `${Math.round(slideHeight * 0.72)}px`
+				: '';
 		if (cap) el?.style.setProperty('max-height', cap);
 		this._markTerminals(el);
 		if (this.hasAttribute('steps')) this._applySteps(el);
@@ -174,7 +210,8 @@ class DeckMermaid extends HTMLElement {
 		if (!m) return undefined;
 		const parts = m[1].split('_');
 		for (let k = 1; k < parts.length; k++) {
-			const from = parts.slice(0, k).join('_'), to = parts.slice(k).join('_');
+			const from = parts.slice(0, k).join('_'),
+				to = parts.slice(k).join('_');
 			if (step.has(from) && step.has(to)) return Math.max(step.get(from), step.get(to)); // wait for both ends
 		}
 		return undefined;

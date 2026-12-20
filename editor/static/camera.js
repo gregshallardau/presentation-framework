@@ -53,8 +53,7 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 	/** The slide on screen, if it has a camera mounted. */
 	function cameraSection() {
 		const slide = probe()?.current();
-		return slide?.matches('section[data-camera]') &&
-			slide.querySelector(':scope > .camera-world')
+		return slide?.matches('section[data-camera]') && slide.querySelector(':scope > .camera-world')
 			? slide
 			: null;
 	}
@@ -87,19 +86,28 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 		const items = [];
 
 		const start = c.view(section, section.getAttribute('data-camera'));
-		if (start && now.cue) items.push({ rect: frame(start), color: COLORS.path, dashed: true, label: 'start' });
+		if (start && now.cue)
+			items.push({ rect: frame(start), color: COLORS.path, dashed: true, label: 'start' });
 		steps.forEach((step, i) => {
 			const cue = cueOf(step);
 			if (!cue || cue === now.cue) return;
 			const view = c.view(section, cue.getAttribute('data-camera'));
-			if (view) items.push({ rect: frame(view), color: COLORS.path, dashed: true, label: String(i + 1) });
+			if (view)
+				items.push({ rect: frame(view), color: COLORS.path, dashed: true, label: String(i + 1) });
 		});
 
 		const view = c.view(section, now.spec);
 		if (view) {
 			const owner = now.cue ? steps.findIndex((s) => s.elements.includes(now.cue)) : -1;
-			const who = !now.cue ? 'Start' : `${owner === position ? 'Step' : 'Holding step'} ${owner + 1}`;
-			items.push({ rect: frame(view), color: COLORS.active, mask: true, label: `${who} · ${labelOf(now.spec)}` });
+			const who = !now.cue
+				? 'Start'
+				: `${owner === position ? 'Step' : 'Holding step'} ${owner + 1}`;
+			items.push({
+				rect: frame(view),
+				color: COLORS.active,
+				mask: true,
+				label: `${who} · ${labelOf(now.spec)}`,
+			});
 		}
 		p.drawFrames(items, 'cam');
 	}
@@ -238,9 +246,13 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 			}
 		}
 		const src = await api.elementSource(cue, slide);
-		await api.commit([{ ...src, change: { set: { 'data-camera': null } } }], 'Camera move removed', {
-			keepStep: true,
-		});
+		await api.commit(
+			[{ ...src, change: { set: { 'data-camera': null } } }],
+			'Camera move removed',
+			{
+				keepStep: true,
+			}
+		);
 	}
 
 	/** A new step with nothing to show but a camera move, after the last one. */
@@ -308,7 +320,8 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 		const onMove = (event) => {
 			if (!directing || !cameraSection()) return;
 			if (!down) {
-				const found = sectionOf(event) && p.selectable(doc.elementFromPoint(event.clientX, event.clientY));
+				const found =
+					sectionOf(event) && p.selectable(doc.elementFromPoint(event.clientX, event.clientY));
 				hover(found && cameraSection().contains(found) ? found : null);
 				return;
 			}
@@ -440,7 +453,11 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 
 		if (!on) {
 			lane.append(
-				el('span', 'tl-note', 'Turn on to push in, pan and pull back over this slide, one step at a time.')
+				el(
+					'span',
+					'tl-note',
+					'Turn on to push in, pan and pull back over this slide, one step at a time.'
+				)
 			);
 			row.append(lane);
 			return row;
@@ -484,7 +501,8 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 		home.title = 'Frame the whole slide at this step';
 		home.onclick = api.attempt(() => writeCue('home'));
 		const revealed = el('button', 'button ghost small', 'Revealed');
-		revealed.title = 'Frame everything shown so far: the camera follows the reveal, widening as each step adds more';
+		revealed.title =
+			'Frame everything shown so far: the camera follows the reveal, widening as each step adds more';
 		revealed.onclick = api.attempt(() => writeCue('revealed'));
 		const clear = el('button', 'button ghost small', 'Clear');
 		clear.title = 'Remove this step’s camera move (the camera holds the previous framing)';
@@ -496,7 +514,11 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 		lane.append(target, home, revealed, clear, add);
 
 		lane.append(
-			el('span', 'tl-note', 'Click an element, or drag a region, on the slide to aim the camera at this step.')
+			el(
+				'span',
+				'tl-note',
+				'Click an element, or drag a region, on the slide to aim the camera at this step.'
+			)
 		);
 		row.append(lane);
 		syncChrome();
@@ -529,7 +551,13 @@ export function createCameraTools({ host, api, el, icon, toast }) {
 			make('Start', section?.getAttribute('data-camera') || '', true, -1, position < 0),
 			...steps.map((step, i) => {
 				const cue = cueOf(step);
-				return make(`Step ${i + 1}`, cue?.getAttribute('data-camera'), !!cue, step.index, i === position);
+				return make(
+					`Step ${i + 1}`,
+					cue?.getAttribute('data-camera'),
+					!!cue,
+					step.index,
+					i === position
+				);
 			})
 		);
 		if (document.activeElement !== target) target.value = labelOf(now.spec);

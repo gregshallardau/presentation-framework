@@ -5,7 +5,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, it } from 'node:test';
-import { applySkin, extractBrand, loadCssWithImports, luminance, mix, toHex } from './theme-import.js';
+import {
+	applySkin,
+	extractBrand,
+	loadCssWithImports,
+	luminance,
+	mix,
+	toHex,
+} from './theme-import.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const real = {
@@ -44,8 +51,13 @@ describe('extractBrand', () => {
 			h3 { color: #5d6d7e; }
 		`);
 		assert.deepEqual(brand, {
-			primary: '#1b4f72', accent: '#7f8c9a', text: '#1a1a2e', muted: '#5d6d7e',
-			surface: null, font: "'Brand Sans', Arial, sans-serif", dark: false,
+			primary: '#1b4f72',
+			accent: '#7f8c9a',
+			text: '#1a1a2e',
+			muted: '#5d6d7e',
+			surface: null,
+			font: "'Brand Sans', Arial, sans-serif",
+			dark: false,
 		});
 	});
 	it('explicit --mddoc-diagram-* properties win, and a dark surface makes a dark skin', () => {
@@ -62,7 +74,10 @@ describe('extractBrand', () => {
 	});
 	it('follows local @imports', () => {
 		writeFileSync(join(tmp, 'brand.css'), 'h1 { color: #1b4f72; }');
-		writeFileSync(join(tmp, 'client.css'), '@import "brand.css";\n@import url("https://example.com/x.css");\nh2 { color: #e67e22; }');
+		writeFileSync(
+			join(tmp, 'client.css'),
+			'@import "brand.css";\n@import url("https://example.com/x.css");\nh2 { color: #e67e22; }'
+		);
 		const brand = extractBrand(loadCssWithImports(join(tmp, 'client.css')));
 		assert.equal(brand.primary, '#1b4f72');
 		assert.equal(brand.accent, '#e67e22');
@@ -70,21 +85,39 @@ describe('extractBrand', () => {
 });
 
 describe('applySkin', () => {
-	const brand = { primary: '#1b4f72', accent: '#f2c94c', text: '#1a1a2e', muted: null, surface: null, font: 'Inter, sans-serif', dark: false };
+	const brand = {
+		primary: '#1b4f72',
+		accent: '#f2c94c',
+		text: '#1a1a2e',
+		muted: null,
+		surface: null,
+		font: 'Inter, sans-serif',
+		dark: false,
+	};
 
 	it('adds primitives inside :root and a [data-theme] block of var() references', () => {
 		const out = applySkin(real, 'acme', brand, 'acme/_theme.css');
-		assert.match(out.primitivesCss, /--color-acme-primary: #1b4f72;\n[\s\S]*\/\* end deck theme import: acme \*\/\n\t\}\n\}\n?$/);
+		assert.match(
+			out.primitivesCss,
+			/--color-acme-primary: #1b4f72;\n[\s\S]*\/\* end deck theme import: acme \*\/\n\t\}\n\}\n?$/
+		);
 		const block = out.semanticCss.match(/\[data-theme="acme"\] \{([^}]*)\}/)[1];
-		for (const line of block.trim().split('\n')) assert.match(line.trim(), /^--[\w-]+: var\(--[\w-]+\);$/);
+		for (const line of block.trim().split('\n'))
+			assert.match(line.trim(), /^--[\w-]+: var\(--[\w-]+\);$/);
 		assert.match(block, /--primary-fg: var\(--color-paper-000\)/); // white on dark navy
 		assert.match(block, /--secondary-fg: var\(--color-ink-900\)/); // ink on light yellow
 		assert.match(block, /--font-body: var\(--font-acme\)/);
-		assert.ok(out.semanticCss.startsWith(real.semanticCss.slice(0, real.semanticCss.lastIndexOf('}') - 2)));
+		assert.ok(
+			out.semanticCss.startsWith(real.semanticCss.slice(0, real.semanticCss.lastIndexOf('}') - 2))
+		);
 	});
 	it('importing again replaces the block instead of adding a second one', () => {
 		const once = applySkin(real, 'acme', brand);
-		const twice = applySkin({ primitivesCss: once.primitivesCss, semanticCss: once.semanticCss }, 'acme', { ...brand, primary: '#000080' });
+		const twice = applySkin(
+			{ primitivesCss: once.primitivesCss, semanticCss: once.semanticCss },
+			'acme',
+			{ ...brand, primary: '#000080' }
+		);
 		assert.equal(twice.semanticCss.split('[data-theme="acme"]').length, 2);
 		assert.equal(twice.primitivesCss.split('--color-acme-primary:').length, 2);
 		assert.match(twice.primitivesCss, /--color-acme-primary: #000080;/);

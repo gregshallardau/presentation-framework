@@ -25,7 +25,8 @@ const { chrome, theme, ...revealConfig } = deckConfig;
 
 // deck.config.js `theme` names a [data-theme] skin (src/styles/vars/semantic.css).
 // An explicit <html data-theme> in index.html still wins.
-if (theme && !document.documentElement.dataset.theme) document.documentElement.dataset.theme = theme;
+if (theme && !document.documentElement.dataset.theme)
+	document.documentElement.dataset.theme = theme;
 
 const deck = new Reveal({
 	// A slide is one PDF page: content past the frame (a camera slide's world) is

@@ -62,7 +62,8 @@ class DeckChartDonut extends DeckElement {
 		const colors = readPalette(SERIES_VARS);
 		const color = (i) => colors[i % colors.length];
 
-		const svg = d3.select(this._root)
+		const svg = d3
+			.select(this._root)
 			.append('svg')
 			.attr('viewBox', `0 0 ${SIZE} ${SIZE}`)
 			.attr('role', 'img')
@@ -73,11 +74,21 @@ class DeckChartDonut extends DeckElement {
 		const r = pxToViewBoxUnits(rPx, svg.node(), SIZE);
 
 		const R = SIZE / 2 - 8;
-		const arc = d3.arc().innerRadius(R * 0.6).outerRadius(R).cornerRadius(r).padAngle(0.015);
-		const pie = d3.pie().value((d) => d.value).sort(null);
+		const arc = d3
+			.arc()
+			.innerRadius(R * 0.6)
+			.outerRadius(R)
+			.cornerRadius(r)
+			.padAngle(0.015);
+		const pie = d3
+			.pie()
+			.value((d) => d.value)
+			.sort(null);
 
 		const g = svg.append('g').attr('transform', `translate(${SIZE / 2},${SIZE / 2})`);
-		g.selectAll('path.wedge').data(pie(data)).join('path')
+		g.selectAll('path.wedge')
+			.data(pie(data))
+			.join('path')
 			.attr('class', 'wedge')
 			.attr('d', arc)
 			.attr('fill', (d, i) => color(i));

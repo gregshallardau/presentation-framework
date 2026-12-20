@@ -8,7 +8,10 @@ const themeFiles = fs
 	.filter((file) => file.endsWith('.scss'));
 
 const themeEntries = themeFiles.reduce((acc, file) => {
-	acc[`theme/${file.replace('.scss', '')}`] = resolve(__dirname, `vendor/reveal.js/css/theme/${file}`);
+	acc[`theme/${file.replace('.scss', '')}`] = resolve(
+		__dirname,
+		`vendor/reveal.js/css/theme/${file}`
+	);
 	return acc;
 }, {});
 

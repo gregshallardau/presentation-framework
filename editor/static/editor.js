@@ -1325,7 +1325,11 @@
 				editChart: (chartEl) => {
 					const inline = chartEl.querySelector('script[type="application/json"]');
 					let spec;
-					try { spec = JSON.parse(chartEl.getAttribute('spec') || (inline && inline.textContent)); } catch { return toast('That chart’s spec could not be read.', true); }
+					try {
+						spec = JSON.parse(chartEl.getAttribute('spec') || (inline && inline.textContent));
+					} catch {
+						return toast('That chart’s spec could not be read.', true);
+					}
 					window.ChartWizard.edit(chartHost(), { spec });
 				},
 				refreshPreview: () => schedulePreview(0),
@@ -2089,8 +2093,18 @@
 				)
 			);
 		body.append(
-			option('Chart…', 'A step-by-step Vega-Lite chart builder (bar, line, pie, scatter, heatmap…)', 'component', () => chartWizard()),
-			option('Edit chart at cursor', 'Reopen the wizard on the chart block the cursor is in', 'component', () => editChart()),
+			option(
+				'Chart…',
+				'A step-by-step Vega-Lite chart builder (bar, line, pie, scatter, heatmap…)',
+				'component',
+				() => chartWizard()
+			),
+			option(
+				'Edit chart at cursor',
+				'Reopen the wizard on the chart block the cursor is in',
+				'component',
+				() => editChart()
+			),
 			option('Jump link to a slide', 'Links to #/<slug>', 'link', () => linkMenu()),
 			option('Background colour', 'data-background-color on this slide', 'palette', () =>
 				insertText(
@@ -2112,7 +2126,17 @@
 			datasetBase: '/__editor/vendor/vega-datasets',
 			getConfig: async () => {
 				const mod = await import('/src/lib/vega.js');
-				return mod.vegaConfig({ dark: false, scale: 1, font: 'Inter, Helvetica, Arial, sans-serif', ink: '#0b0c0e', ink2: '#5b616e', line: '#9aa0ac', grid: '#cdd0d6', primary: '#2563eb', secondary: '#3a3f4a' });
+				return mod.vegaConfig({
+					dark: false,
+					scale: 1,
+					font: 'Inter, Helvetica, Arial, sans-serif',
+					ink: '#0b0c0e',
+					ink2: '#5b616e',
+					line: '#9aa0ac',
+					grid: '#cdd0d6',
+					primary: '#2563eb',
+					secondary: '#3a3f4a',
+				});
 			},
 			onInsert: (code) => insertText('\n' + code),
 			getSource() {
@@ -2125,7 +2149,10 @@
 			replaceRange(start, end, code) {
 				if (state.editor) {
 					const model = state.editor.getModel();
-					const range = monaco.Range.fromPositions(model.getPositionAt(start), model.getPositionAt(end));
+					const range = monaco.Range.fromPositions(
+						model.getPositionAt(start),
+						model.getPositionAt(end)
+					);
 					state.editor.executeEdits('deck-studio', [{ range, text: code }]);
 					state.editor.focus();
 				} else {
@@ -2133,7 +2160,8 @@
 					changed(state.fallback.value);
 				}
 			},
-			parseSpec: async (source) => (await api('/api/charts/parse', { method: 'POST', body: JSON.stringify({ source }) })).spec,
+			parseSpec: async (source) =>
+				(await api('/api/charts/parse', { method: 'POST', body: JSON.stringify({ source }) })).spec,
 			notify: (message) => toast(message, true),
 		};
 	}

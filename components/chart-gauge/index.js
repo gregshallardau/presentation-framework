@@ -58,8 +58,11 @@ class DeckChartGauge extends DeckElement {
 	_setValue(value) {
 		const max = this.max;
 		const pct = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
-		this.shadowRoot.querySelector('.fill').style.strokeDashoffset = String(CIRCUMFERENCE * (1 - pct));
-		this.shadowRoot.querySelector('text').textContent = max === 100 ? `${Math.round(value)}%` : `${value}`;
+		this.shadowRoot.querySelector('.fill').style.strokeDashoffset = String(
+			CIRCUMFERENCE * (1 - pct)
+		);
+		this.shadowRoot.querySelector('text').textContent =
+			max === 100 ? `${Math.round(value)}%` : `${value}`;
 	}
 }
 

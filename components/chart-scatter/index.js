@@ -5,11 +5,19 @@ import { DeckElement } from '@/components/deck-element.js';
 import { SHARED_STYLES } from '@/components/shared-styles.js';
 import { d3, readPalette } from '@/lib/d3.js';
 
-const W = 800, H = 400, M = { top: 16, right: 16, bottom: 32, left: 40 };
+const W = 800,
+	H = 400,
+	M = { top: 16, right: 16, bottom: 32, left: 40 };
 
 const SAMPLE = [
-	{ x: 3, y: 8 }, { x: 5, y: 12 }, { x: 7, y: 10 }, { x: 9, y: 18 },
-	{ x: 4, y: 6 }, { x: 8, y: 15 }, { x: 6, y: 14 }, { x: 2, y: 4 },
+	{ x: 3, y: 8 },
+	{ x: 5, y: 12 },
+	{ x: 7, y: 10 },
+	{ x: 9, y: 18 },
+	{ x: 4, y: 6 },
+	{ x: 8, y: 15 },
+	{ x: 6, y: 14 },
+	{ x: 2, y: 4 },
 ];
 
 class DeckChartScatter extends DeckElement {
@@ -64,7 +72,8 @@ class DeckChartScatter extends DeckElement {
 		this._root.innerHTML = '';
 		if (!data.length) return;
 
-		const svg = d3.select(this._root)
+		const svg = d3
+			.select(this._root)
 			.append('svg')
 			.attr('viewBox', `0 0 ${W} ${H}`)
 			.attr('role', 'img')
@@ -77,19 +86,39 @@ class DeckChartScatter extends DeckElement {
 
 		const [primary] = readPalette(['--primary']);
 
-		const iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+		const iw = W - M.left - M.right,
+			ih = H - M.top - M.bottom;
 		const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
 
-		const x = d3.scaleLinear().domain(d3.extent(data, (d) => d.x)).nice().range([0, iw]);
-		const y = d3.scaleLinear().domain(d3.extent(data, (d) => d.y)).nice().range([ih, 0]);
+		const x = d3
+			.scaleLinear()
+			.domain(d3.extent(data, (d) => d.x))
+			.nice()
+			.range([0, iw]);
+		const y = d3
+			.scaleLinear()
+			.domain(d3.extent(data, (d) => d.y))
+			.nice()
+			.range([ih, 0]);
 		const hasR = data.some((d) => d.r != null);
-		const rScale = hasR ? d3.scaleSqrt().domain([0, d3.max(data, (d) => d.r || 0)]).range([2, 16]) : null;
+		const rScale = hasR
+			? d3
+					.scaleSqrt()
+					.domain([0, d3.max(data, (d) => d.r || 0)])
+					.range([2, 16])
+			: null;
 
-		g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x));
+		g.append('g')
+			.attr('class', 'axis')
+			.attr('transform', `translate(0,${ih})`)
+			.call(d3.axisBottom(x));
 		g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5));
 
-		g.selectAll('circle').data(data).join('circle')
-			.attr('cx', (d) => x(d.x)).attr('cy', (d) => y(d.y))
+		g.selectAll('circle')
+			.data(data)
+			.join('circle')
+			.attr('cx', (d) => x(d.x))
+			.attr('cy', (d) => y(d.y))
 			.attr('r', (d) => (rScale ? rScale(d.r || 0) : 5))
 			.attr('fill', primary)
 			.attr('fill-opacity', 0.7)

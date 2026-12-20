@@ -30,13 +30,13 @@ export default {
 		'rent-chart': { at: 'rent', side: 'outer', w: 560, h: 330 },
 	},
 	beats: [
-		/* 0 */ { show: 'in,out', camera: 'in,out' },          // two numbers
-		/* 1 */ { show: 'root', camera: 'auto' },              // on a seesaw, in balance
-		/* 2 */ { set: { rent: '+1200' } },                    // Out grows: it tips
-		/* 3 */ { hint: ['raise:in', 'lower:out'] },           // two ways back
-		/* 4 */ { expand: 'in,out', camera: 'auto' },          // what's inside each side
-		/* 5 */ { expand: 'in.*,out.*', camera: 'auto' },      // and inside those
-		/* 6 */ { camera: 'rent,rent-chart' },                 // why: rent's trend
+		/* 0 */ { show: 'in,out', camera: 'in,out' }, // two numbers
+		/* 1 */ { show: 'root', camera: 'auto' }, // on a seesaw, in balance
+		/* 2 */ { set: { rent: '+1200' } }, // Out grows: it tips
+		/* 3 */ { hint: ['raise:in', 'lower:out'] }, // two ways back
+		/* 4 */ { expand: 'in,out', camera: 'auto' }, // what's inside each side
+		/* 5 */ { expand: 'in.*,out.*', camera: 'auto' }, // and inside those
+		/* 6 */ { camera: 'rent,rent-chart' }, // why: rent's trend
 		/* 7 */ { set: { freelance: '+1200' }, hide: 'rent-chart', camera: 'auto' }, // raise In: balance again
 		/* 8 */ { collapse: '*', camera: 'in,out,root' }, // fold it all back
 	],

@@ -46,6 +46,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Docs coverage test.** `npm test` fails when a command, flag, npm script, config key,
   component, attribute, guide or skill is undocumented, or a relative link is broken.
 
+- **`npm run format`**, and a format step in `deck test`: the repo is in Prettier's style and
+  stays so. Third-party code, generated files, the chart files shared with md-doc and
+  authored Markdown and HTML are left alone (`.prettierignore`).
+
 ### Changed
 - **First load is 10× smaller** (4.2 MB to 422 KB):
   - highlight.js and Alpine load only when a slide needs them;

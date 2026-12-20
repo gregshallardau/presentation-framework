@@ -50,6 +50,8 @@ compatibility: Needs a checkout of the presentation framework with Node 20.19+ t
 
 Match the message against [troubleshooting.md](references/troubleshooting.md). Fix the source
 (slide, `deck.css`, `deck.config.js`), never the check. Never skip or delete a test to get green.
+A failed `format` step in `npm test` is fixed by `npm run format`; a file that must keep its
+exact bytes (third-party, generated, shared with md-doc) goes in `.prettierignore` instead.
 
 ## Rules
 

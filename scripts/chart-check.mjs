@@ -16,12 +16,27 @@ import * as vl from 'vega-lite';
 
 const STATIC = new URL('../editor/static/', import.meta.url);
 export function loadCatalog() {
-	const files = readdirSync(STATIC).filter((f) => /^chart-(core|templates|geo-data|types-.*)\.js$/.test(f)).sort((a, b) => { const rank = (f) => (f.includes('core') ? 0 : f.includes('templates') ? 1 : f.includes('upstream') ? 3 : f.includes('custom') ? 4 : 2); return rank(a) - rank(b) || a.localeCompare(b); });
+	const files = readdirSync(STATIC)
+		.filter((f) => /^chart-(core|templates|geo-data|types-.*)\.js$/.test(f))
+		.sort((a, b) => {
+			const rank = (f) =>
+				f.includes('core')
+					? 0
+					: f.includes('templates')
+						? 1
+						: f.includes('upstream')
+							? 3
+							: f.includes('custom')
+								? 4
+								: 2;
+			return rank(a) - rank(b) || a.localeCompare(b);
+		});
 	const ctx = { console };
 	ctx.window = ctx;
 	ctx.globalThis = ctx;
 	vm.createContext(ctx);
-	for (const f of files) vm.runInContext(readFileSync(new URL(f, STATIC), 'utf8'), ctx, { filename: f });
+	for (const f of files)
+		vm.runInContext(readFileSync(new URL(f, STATIC), 'utf8'), ctx, { filename: f });
 	return ctx.ChartCatalog;
 }
 
@@ -42,7 +57,9 @@ function inlineDatasets(node, datasets) {
 	const bare = typeof node.url === 'string' && /^data\/(world-110m|us-10m)\.json$/.exec(node.url); // upstream's own basemap url
 	if (typeof node.url === 'string' && (node.url.startsWith('vega-datasets:') || bare)) {
 		const name = bare ? bare[1] : node.url.slice('vega-datasets:'.length);
-		node.values = datasets[name] ??= JSON.parse(readFileSync(new URL(`../src/lib/data/${name}.json`, import.meta.url), 'utf8'));
+		node.values = datasets[name] ??= JSON.parse(
+			readFileSync(new URL(`../src/lib/data/${name}.json`, import.meta.url), 'utf8')
+		);
 		delete node.url;
 	}
 	for (const v of Object.values(node)) inlineDatasets(v, datasets);
@@ -55,7 +72,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 	const C = loadCatalog();
 	if (out) mkdirSync(out, { recursive: true });
 	const only = args.filter((a) => !a.startsWith('-'));
-	let bad = 0, n = 0;
+	let bad = 0,
+		n = 0;
 	const datasets = {};
 	for (const t of C.TYPES) {
 		if (only.length && !only.includes(t.id)) continue;
@@ -63,7 +81,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 		try {
 			const spec = C.sampleSpec(t);
 			if (out) writeFileSync(`${out}/${t.id}.json`, JSON.stringify(spec));
-			if (t.browserOnly) { console.log(`skip ${t.id.padEnd(22)} ${t.browserOnly} (browser only)`); n--; continue; }
+			if (t.browserOnly) {
+				console.log(`skip ${t.id.padEnd(22)} ${t.browserOnly} (browser only)`);
+				n--;
+				continue;
+			}
 			const svg = await renderSpec(spec, datasets);
 			const marks = (svg.match(/<(path|rect|circle|text|line)\b/g) || []).length;
 			if (marks < 3) throw new Error(`rendered almost nothing (${marks} elements)`);

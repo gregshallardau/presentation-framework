@@ -1,7 +1,19 @@
-js/**/*.js
-plugin/**/*.js
-**/*.md
-test/**/*.html
-examples/**/*.md
-dist/**/*
+# Third-party code, kept as upstream wrote it
+vendor/
+public/plugin/
+# Build output and generated files
+deck-dist/
+deck-single/
+.deck-visual/
+visual-baselines/
+package-lock.json
+.agents/skills/*/references/
+# Authored content: Markdown prose, slide HTML and a deck's own deck.css keep their author's layout
+/deck.css
+/deck.config.js
+decks/
+*.md
 *.html
+# Shared byte-for-byte with md-doc-pipeline (SHA-256 manifest) and data files
+editor/static/chart-*.js
+src/lib/data/

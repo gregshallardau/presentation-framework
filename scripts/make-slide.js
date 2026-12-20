@@ -38,8 +38,14 @@ function parseArgs(argv) {
 	const args = { format: 'md' };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
-		if (a === '--dry-run') { args.dryRun = true; continue; }
-		if (a === '--end') { args.end = true; continue; }
+		if (a === '--dry-run') {
+			args.dryRun = true;
+			continue;
+		}
+		if (a === '--end') {
+			args.end = true;
+			continue;
+		}
 		if (!a.startsWith('--')) continue;
 		const key = a.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 		args[key] = argv[++i];
@@ -65,7 +71,9 @@ function movePath(fromRel, toRel) {
 	const from = resolve(SLIDES_DIR, fromRel);
 	const to = resolve(SLIDES_DIR, toRel);
 	if (isGitTracked(`${SLIDES_REL}/${fromRel}`)) {
-		execFileSync('git', ['mv', `${SLIDES_REL}/${fromRel}`, `${SLIDES_REL}/${toRel}`], { cwd: root });
+		execFileSync('git', ['mv', `${SLIDES_REL}/${fromRel}`, `${SLIDES_REL}/${toRel}`], {
+			cwd: root,
+		});
 	} else {
 		renameSync(from, to);
 	}
@@ -85,11 +93,14 @@ const { renames: pendingRenames, newFile, body, rebalanced } = plan;
 
 console.log(args.dryRun ? '(dry run - no files touched)' : 'Applying:');
 if (rebalanced) {
-	console.log(`  [gap exhausted - rebalancing ${pendingRenames.length} file(s) to round step-10 numbers first]`);
+	console.log(
+		`  [gap exhausted - rebalancing ${pendingRenames.length} file(s) to round step-10 numbers first]`
+	);
 } else if (pendingRenames.length) {
 	console.log(`  [promoting the bare major to .1 so it can take a vertical sibling]`);
 }
-for (const { from, to } of pendingRenames) console.log(`  git mv ${SLIDES_REL}/${from} ${SLIDES_REL}/${to}`);
+for (const { from, to } of pendingRenames)
+	console.log(`  git mv ${SLIDES_REL}/${from} ${SLIDES_REL}/${to}`);
 console.log(`  write ${SLIDES_REL}/${newFile}`);
 
 if (args.dryRun) process.exit(0);

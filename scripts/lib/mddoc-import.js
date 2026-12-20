@@ -31,7 +31,9 @@ export function splitFrontMatter(text) {
 
 /** `{{ key }}` replaced from `vars` (md-doc's Jinja variables); unknown ones are left as written. */
 function substitute(text, vars) {
-	return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (all, key) => (vars[key] != null ? String(vars[key]) : all));
+	return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (all, key) =>
+		vars[key] != null ? String(vars[key]) : all
+	);
 }
 
 /** Parses directive arguments: "stat background=#1b4f72" -> { layout, background }. */
@@ -62,7 +64,15 @@ export function parseDeck(text) {
 	let sawTitle = false;
 
 	const open = (props) => {
-		const slide = { kind: 'content', layout: '', background: '', title: '', body: [], notes: [], ...props };
+		const slide = {
+			kind: 'content',
+			layout: '',
+			background: '',
+			title: '',
+			body: [],
+			notes: [],
+			...props,
+		};
 		slides.push(slide);
 		return slide;
 	};
@@ -83,8 +93,13 @@ export function parseDeck(text) {
 		const directive = trimmed.match(DIRECTIVE);
 		if (directive) {
 			const { layout, background } = parseDirective(directive[1]);
-			if (layout && !LAYOUTS.has(layout)) warnings.push(`unknown layout "${layout}" - imported as a plain slide`);
-			cur = open({ kind: layout === 'section' ? 'section' : 'content', layout: LAYOUTS.has(layout) ? layout : '', background });
+			if (layout && !LAYOUTS.has(layout))
+				warnings.push(`unknown layout "${layout}" - imported as a plain slide`);
+			cur = open({
+				kind: layout === 'section' ? 'section' : 'content',
+				layout: LAYOUTS.has(layout) ? layout : '',
+				background,
+			});
 			pendingTitle = true;
 			continue;
 		}
@@ -123,21 +138,41 @@ export function parseDeck(text) {
 	}
 
 	// md-doc: a deck with a `title` and no leading H1 still opens with a title slide
-	if (meta.title && !(slides[0]?.kind === 'title')) slides.unshift({ kind: 'title', layout: '', background: '', title: String(meta.title), body: [], notes: [] });
+	if (meta.title && !(slides[0]?.kind === 'title'))
+		slides.unshift({
+			kind: 'title',
+			layout: '',
+			background: '',
+			title: String(meta.title),
+			body: [],
+			notes: [],
+		});
 	for (const s of slides) {
 		while (s.body.length && !s.body[0].trim()) s.body.shift();
 		while (s.body.length && !s.body.at(-1).trim()) s.body.pop();
 	}
-	return { meta, slides: slides.filter((s) => s.title || s.body.length || s.notes.length), warnings };
+	return {
+		meta,
+		slides: slides.filter((s) => s.title || s.body.length || s.notes.length),
+		warnings,
+	};
 }
 
-const blocks = (lines) => lines.join('\n').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+const blocks = (lines) =>
+	lines
+		.join('\n')
+		.split(/\n{2,}/)
+		.map((b) => b.trim())
+		.filter(Boolean);
 
 /** A wrapper div whose Markdown content is still parsed (blank lines around it). */
 const wrap = (cls, inner) => `<div class="${cls}">\n\n${inner}\n\n</div>`;
 
 function renderColumns(body) {
-	const cols = body.join('\n').split(/^\s*<!--\s*col\s*-->\s*$/m).map((c) => c.trim());
+	const cols = body
+		.join('\n')
+		.split(/^\s*<!--\s*col\s*-->\s*$/m)
+		.map((c) => c.trim());
 	return wrap('flex-cols', cols.map((c) => `<div>\n\n${c}\n\n</div>`).join('\n\n'));
 }
 
@@ -158,12 +193,21 @@ function renderQuote(body) {
 	let cite = '';
 	const other = [];
 	for (const block of blocks(body)) {
-		if (block.startsWith('>')) quote.push(block.split('\n').map((l) => l.replace(/^>\s?/, '')).join('\n'));
+		if (block.startsWith('>'))
+			quote.push(
+				block
+					.split('\n')
+					.map((l) => l.replace(/^>\s?/, ''))
+					.join('\n')
+			);
 		else if (/^(—|--|-)\s/.test(block)) cite = block.replace(/^(—|--|-)\s*/, '');
 		else other.push(block);
 	}
 	const citeHtml = cite ? `\n\n<cite>— ${cite}</cite>` : '';
-	return [...other, `<blockquote class="quote">\n\n${quote.join('\n\n')}${citeHtml}\n\n</blockquote>`].join('\n\n');
+	return [
+		...other,
+		`<blockquote class="quote">\n\n${quote.join('\n\n')}${citeHtml}\n\n</blockquote>`,
+	].join('\n\n');
 }
 
 /** One slide as the text of a framework .md slide file. */
@@ -175,26 +219,40 @@ export function renderSlide(slide, meta = {}) {
 	const level = slide.kind === 'content' ? '##' : '#';
 	if (slide.title) out.push(`${level} ${slide.title}`, '');
 	if (slide.kind === 'title') {
-		const by = [meta.product, meta.author, meta.date].filter((v) => v != null && v !== '' && String(v) !== slide.title);
+		const by = [meta.product, meta.author, meta.date].filter(
+			(v) => v != null && v !== '' && String(v) !== slide.title
+		);
 		if (by.length) out.push(`<p class="text-muted">${by.join(' · ')}</p>`, '');
 	}
 	// <deck-mermaid> needs a label for screen readers (deck check); md-doc has none, so use the slide title
 	const label = (slide.title || 'Diagram').replace(/"/g, "'");
-	slide = { ...slide, body: slide.body.map((l) => (/^\s*(```|~~~)mermaid\s*$/.test(l) ? `${l.trimEnd()} label="${label}"` : l)) };
+	slide = {
+		...slide,
+		body: slide.body.map((l) =>
+			/^\s*(```|~~~)mermaid\s*$/.test(l) ? `${l.trimEnd()} label="${label}"` : l
+		),
+	};
 	let body = slide.body.join('\n');
 	if (slide.layout === 'columns') body = renderColumns(slide.body);
 	else if (slide.layout === 'stat') body = renderStat(slide.body);
 	else if (slide.layout === 'quote') body = renderQuote(slide.body);
-	else if ((slide.layout === 'image' || slide.layout === 'center') && body.trim()) body = wrap('text-center', body);
+	else if ((slide.layout === 'image' || slide.layout === 'center') && body.trim())
+		body = wrap('text-center', body);
 	if (body.trim()) out.push(body, '');
 	if (slide.notes.length) out.push('Note:', slide.notes.join('\n\n'), '');
-	return out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+	return (
+		out
+			.join('\n')
+			.replace(/\n{3,}/g, '\n\n')
+			.trimEnd() + '\n'
+	);
 }
 
 /** Local image paths in a slide's Markdown or HTML (not URLs, data: or root-absolute). */
 export function localImages(text) {
 	const found = new Set();
-	for (const m of text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) found.add(m[1]);
+	for (const m of text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g))
+		found.add(m[1]);
 	for (const m of text.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi)) found.add(m[1]);
 	return [...found].filter((p) => !/^([a-z]+:|\/|#)/i.test(p));
 }
@@ -205,12 +263,21 @@ export function localImages(text) {
  */
 export function planImport(parsed, { startMajor = 0, takenSlugs = new Set() } = {}) {
 	return parsed.slides.map((slide, i) => {
-		const words = (slide.title || slide.body.join(' ').replace(/<[^>]+>|[*_`>#\[\]()!-]/g, ' ')).trim().split(/\s+/).slice(0, 5).join(' ');
+		const words = (slide.title || slide.body.join(' ').replace(/<[^>]+>|[*_`>#\[\]()!-]/g, ' '))
+			.trim()
+			.split(/\s+/)
+			.slice(0, 5)
+			.join(' ');
 		const base = slide.kind === 'title' ? 'title' : kebabCase(words) || `slide-${i + 1}`;
 		let slug = base;
 		for (let n = 2; takenSlugs.has(slug); n++) slug = `${base}-${n}`;
 		takenSlugs.add(slug);
-		const file = formatSlideFilename({ major: startMajor + i * MAJOR_STEP, minor: null, slug, ext: 'md' });
+		const file = formatSlideFilename({
+			major: startMajor + i * MAJOR_STEP,
+			minor: null,
+			slug,
+			ext: 'md',
+		});
 		return { file, slug, title: slide.title || slug, text: renderSlide(slide, parsed.meta) };
 	});
 }

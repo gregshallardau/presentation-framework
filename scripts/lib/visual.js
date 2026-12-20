@@ -27,9 +27,15 @@ export function comparePng(baselineBuf, actualBuf) {
 	const a = PNG.sync.read(baselineBuf);
 	const b = PNG.sync.read(actualBuf);
 	if (a.width !== b.width || a.height !== b.height)
-		return { sizeMismatch: true, expected: `${a.width}x${a.height}`, actual: `${b.width}x${b.height}` };
+		return {
+			sizeMismatch: true,
+			expected: `${a.width}x${a.height}`,
+			actual: `${b.width}x${b.height}`,
+		};
 	const diff = new PNG({ width: a.width, height: a.height });
-	const diffPixels = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: PIXEL_THRESHOLD });
+	const diffPixels = pixelmatch(a.data, b.data, diff.data, a.width, a.height, {
+		threshold: PIXEL_THRESHOLD,
+	});
 	const total = a.width * a.height;
 	return { diffPixels, total, ratio: (diffPixels / total) * 100, diff: PNG.sync.write(diff) };
 }
@@ -39,11 +45,17 @@ export function comparePng(baselineBuf, actualBuf) {
  * With update, writes the shots as the new baselines and removes stale ones.
  * Returns { failures: [{ name, message }], updated, removed, compared }.
  */
-export function compareShots(dir, shots, { update = false, tolerance = DEFAULT_TOLERANCE, baselineDir = BASELINE_DIR } = {}) {
+export function compareShots(
+	dir,
+	shots,
+	{ update = false, tolerance = DEFAULT_TOLERANCE, baselineDir = BASELINE_DIR } = {}
+) {
 	const baselines = resolve(dir, baselineDir);
 	const out = resolve(dir, OUTPUT_DIR);
 	const names = new Set(shots.map((s) => s.name));
-	const existing = existsSync(baselines) ? readdirSync(baselines).filter((f) => f.endsWith('.png')) : [];
+	const existing = existsSync(baselines)
+		? readdirSync(baselines).filter((f) => f.endsWith('.png'))
+		: [];
 	const stale = existing.filter((f) => !names.has(f));
 	const result = { failures: [], updated: 0, removed: 0, compared: 0 };
 
@@ -84,9 +96,16 @@ export function compareShots(dir, shots, { update = false, tolerance = DEFAULT_T
 			result.failures.push({ name, message: `size changed: ${cmp.expected} -> ${cmp.actual}` });
 		} else if (cmp.ratio > tolerance) {
 			keep(name, png, cmp.diff);
-			result.failures.push({ name, message: `${cmp.ratio.toFixed(2)}% of pixels differ (tolerance ${tolerance}%)` });
+			result.failures.push({
+				name,
+				message: `${cmp.ratio.toFixed(2)}% of pixels differ (tolerance ${tolerance}%)`,
+			});
 		}
 	}
-	for (const f of stale) result.failures.push({ name: f, message: 'baseline for a slide that no longer exists (run `deck visual --update`)' });
+	for (const f of stale)
+		result.failures.push({
+			name: f,
+			message: 'baseline for a slide that no longer exists (run `deck visual --update`)',
+		});
 	return result;
 }
